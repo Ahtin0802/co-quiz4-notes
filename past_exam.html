@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2025 CO Quiz 4 考古題詳解 (Ch 4.1–4.7)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --code-bg: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 64px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.light header { background: rgba(248, 250, 252, 0.92); }
+    .header-top {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 { margin: 0; font-size: 1.02rem; font-weight: 700; }
+    .title-wrap .sub { font-size: 0.75rem; color: var(--muted); }
+    .btn-group { display: flex; gap: 6px; flex-shrink: 0; }
+    button.pill-btn, a.pill-link {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.pill-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    nav.quick-nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    nav.quick-nav::-webkit-scrollbar { display: none; }
+    nav.quick-nav a {
+      flex-shrink: 0;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    nav.quick-nav a.home-pill {
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 16px; }
+    .banner {
+      background: linear-gradient(135deg, rgba(52,211,153,0.14), rgba(56,189,248,0.14));
+      border: 1px solid var(--green);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      scroll-margin-top: 100px;
+    }
+    section.card h2 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    section.card h3 { margin: 14px 0 6px; font-size: 0.95rem; color: var(--amber); }
+    .q-en {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+      margin: 8px 0 12px;
+    }
+    .ans-box {
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 8px 0 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .ans-box .ans-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+    body.quiz-mode .ans-box:not(.revealed) .ans-body {
+      filter: blur(6px);
+      user-select: none;
+    }
+    body.quiz-mode .ans-box:not(.revealed)::after {
+      content: "👆 點擊顯示詳解";
+      display: block;
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.85em;
+      color: var(--accent);
+    }
+    pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      margin: 8px 0 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 8px 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 440px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    .center { text-align: center; }
+    details.extra {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+    details.extra summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    @media (max-width: 600px) {
+      main { padding: 12px; }
+      section.card { padding: 14px 12px; }
+      .title-wrap h1 { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-wrap">
+        <h1>2025 CO Quiz 4 考古題詳解</h1>
+        <div class="sub">聚焦 4.1–4.7 必考題型 · 含全英題目與解題步驟</div>
+      </div>
+      <div class="btn-group">
+        <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">隱藏答案</button>
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">亮色</button>
+      </div>
+    </div>
+    <nav class="quick-nav">
+      <a class="home-pill" href="index.html">← 回衝刺筆記</a>
+      <a href="#q1">Q1 Cycle 5 路徑</a>
+      <a href="#q2">Q2 相依性與 NOP</a>
+      <a href="#q4">Q4 Forwarding 填空</a>
+      <a href="#q5">Q5 管線延遲與使用率</a>
+      <a href="#q8">Q8 Forwarding 權衡</a>
+      <a href="#hw43">加碼 HW4-3 A~G</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="banner">
+      <strong>使用方式：</strong>以下題目直接取自 <code>2025_CO_Q4_解答版</code>（屬於本次 4.1–4.7 範圍）。點右上角「<strong>隱藏答案</strong>」可模糊所有詳解，練習完再點一下對答案！
+    </div>
+
+    <!-- Q1 -->
+    <section class="card" id="q1">
+      <h2>Q1 (8%). Active Datapaths at End of Cycle 5 (Ch 4.6)</h2>
+      <div class="q-en">
+        <strong>Problem:</strong> Draw all active data paths and data flow lines at the end of the 5th cycle for the following instruction sequence:<br>
+        <code>lw $t0, 10($t1)</code><br>
+        <code>sw $t3, 20($t4)</code><br>
+        <code>add $t5, $t6, $t7</code><br>
+        <code>sub $t8, $t9, $t10</code>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解與畫圖口訣</div>
+        <div class="ans-body">
+          <p>先列出第 5 個 cycle 每條指令所在的 stage（從最後一條往回推）：</p>
+          <ul>
+            <li><strong>WB</strong>：<code>lw $t0, 10($t1)</code> → 從 <code>MEM/WB</code> 取出 Data Memory 讀出的資料，經最右邊 <code>MemtoReg MUX (1)</code> 繞回 Register File 的 <code>Write Data (WD)</code> 與 <code>Write Register (WN=$t0)</code>。</li>
+            <li><strong>MEM</strong>：<code>sw $t3, 20($t4)</code> → 從 <code>EX/MEM</code> 取出 ALU 算好的位址接到 Data Memory <code>Address</code>，同時將 <code>Read Data 2 ($t3)</code> 接到 <code>Write Data (WD)</code>。</li>
+            <li><strong>EX</strong>：<code>add $t5, $t6, $t7</code> → 從 <code>ID/EX</code> 取出 <code>RD1 ($t6)</code> 與 <code>RD2 ($t7)</code>，經 <code>ALUSrc MUX (0)</code> 進 ALU 相加，結果送進 <code>EX/MEM</code>。</li>
+            <li><strong>ID</strong>：<code>sub $t8, $t9, $t10</code> → 從 <code>IF/ID</code> 取出指令，<code>rs($t9)</code> 與 <code>rt($t10)</code> 進 Register File 讀出資料送進 <code>ID/EX</code>；同時 Sign-extend 與 <code>rd($t8)</code> 也會拉線進入 <code>ID/EX</code>。</li>
+            <li><strong>IF</strong>：題目只給 4 條指令，若圖上 <code>IF</code> 沒標指令（空白），<strong>PC + 4 與 Instruction Memory 不用畫</strong>（或依題目圖示只畫 SUB~LW）。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Q2 -->
+    <section class="card" id="q2">
+      <h2>Q2 (14%). Dependencies, NOPs &amp; Load-Use Hazard (Ch 4.7)</h2>
+      <div class="q-en">
+        Execute on a 5-stage pipelined datapath:<br>
+        <code>I1: lw r2, 0(r1)</code><br>
+        <code>I2: add r3, r2, r4</code><br>
+        <code>I3: lw r5, 4(r1)</code><br>
+        <code>I4: sub r6, r5, r3</code><br>
+        <code>I5: sw r6, 8(r1)</code>
+      </div>
+
+      <h3>2.1 (3%) Identify RAW, WAR or WAW dependencies (format: <code>(I6, I7, r0)</code>)</h3>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">答案</div>
+        <div class="ans-body">
+          • <strong>RAW</strong>: <code>(I1, I2, r2)</code>, <code>(I2, I4, r3)</code>, <code>(I3, I4, r5)</code>, <code>(I4, I5, r6)</code><br>
+          • <strong>WAR</strong>: None (無)<br>
+          • <strong>WAW</strong>: None (無)
+        </div>
+      </div>
+
+      <h3>2.2 (4%) No forwarding or hazard detection: how many NOPs &amp; total cycles?</h3>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">答案與計算</div>
+        <div class="ans-body">
+          沒有 forwarding 時，緊接在後的 RAW 需要補 <strong>2 個 nop</strong>，隔一條的需要 <strong>1 個 nop</strong>：<br>
+          <code>I1 (lw r2)</code> → <strong>2 nop</strong> → <code>I2 (add r3, r2)</code> → <code>I3 (lw r5)</code> → <strong>2 nop</strong> → <code>I4 (sub r6, r5, r3)</code> → <strong>2 nop</strong> → <code>I5 (sw r6)</code><br>
+          *(註：<code>I2</code> 與 <code>I4</code> 之間原本隔了 <code>I3</code> 和 2 個 nop，距離夠遠所以不需再加)*<br>
+          • <strong>Stall NOPs</strong> = <code>6</code><br>
+          • <strong>Total cycles</strong> = <code>5 (instructions) + 4 (fill/drain) + 6 (nops) = 15 cycles</code>
+        </div>
+      </div>
+
+      <h3>2.3 (4%) Full forwarding + hazard detection: how many NOPs &amp; total cycles?</h3>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">答案與計算</div>
+        <div class="ans-body">
+          有 full forwarding 時，只有 <strong>load-use hazard</strong> 需要 stall 1 個 cycle：<br>
+          1. <code>(I1, I2, r2)</code> → <strong>1 nop</strong><br>
+          2. <code>(I3, I4, r5)</code> → <strong>1 nop</strong><br>
+          • <code>I2 → I4 (r3)</code>：<code>MEM/WB → EX</code> forwarding 解決<br>
+          • <code>I4 → I5 (r6)</code>：<code>EX/MEM → EX</code> (或 store-data forwarding) 解決<br>
+          • <strong>Stall NOPs</strong> = <code>2</code><br>
+          • <strong>Total cycles</strong> = <code>5 + 4 + 2 = 11 cycles</code>
+        </div>
+      </div>
+
+      <h3>2.4 (3%) Forwarding exists, but forgot load-use hazard detection unit — what happens?</h3>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">答案 (英文寫法見衝刺筆記模板 Q2)</div>
+        <div class="ans-body">
+          <code>I2</code> and <code>I4</code> will read <strong>incorrect (stale) values</strong> in the EX stage, because the data loaded by <code>lw</code> (<code>I1</code>, <code>I3</code>) is only available at the end of the MEM stage. Without the hazard detection unit to stall for 1 cycle, forwarding alone cannot deliver the data in time.
+        </div>
+      </div>
+    </section>
+
+    <!-- Q4 -->
+    <section class="card" id="q4">
+      <h2>Q4 (12%). Forwarding Unit Hardware Logic (A)~(O) (Ch 4.7)</h2>
+      <div class="q-en">
+        Fill in the missing code in blanks <code>(A)</code> through <code>(O)</code> for EX hazard and MEM hazard (including Double Data Hazard).
+      </div>
+<pre>// EX hazard
+if ( EX/MEM.RegWrite && ( EX/MEM.RegisterRd (A) 0 ) && ( EX/MEM.RegisterRd == (B) ) )
+    ForwardA = (C);
+
+if ( EX/MEM.RegWrite && ( EX/MEM.RegisterRd (D) 0 ) && ( EX/MEM.RegisterRd == (E) ) )
+    ForwardB = (F);
+
+// MEM hazard
+if ( (G) && ( MEM/WB.RegisterRd != 0 )
+  && (H)( EX/MEM.RegWrite && (EX/MEM.RegisterRd != 0) && (EX/MEM.RegisterRd == (I)) )
+  && ( MEM/WB.RegisterRd == (J) ) )
+    ForwardA = (K);
+
+if ( (G) && ( MEM/WB.RegisterRd != 0 )
+  && (L)( EX/MEM.RegWrite && (EX/MEM.RegisterRd != 0) && (EX/MEM.RegisterRd == (M)) )
+  && ( MEM/WB.RegisterRd == (N) ) )
+    ForwardB = (O);</pre>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">標準答案 (A)~(O)</div>
+        <div class="ans-body">
+          <code>(A) !=</code> &nbsp;|&nbsp; <code>(B) ID/EX.RegisterRs</code> &nbsp;|&nbsp; <code>(C) 10</code><br>
+          <code>(D) !=</code> &nbsp;|&nbsp; <code>(E) ID/EX.RegisterRt</code> &nbsp;|&nbsp; <code>(F) 10</code><br>
+          <code>(G) MEM/WB.RegWrite</code> &nbsp;|&nbsp; <code>(H) !</code> (or <code>not</code>) &nbsp;|&nbsp; <code>(I) ID/EX.RegisterRs</code> &nbsp;|&nbsp; <code>(J) ID/EX.RegisterRs</code> &nbsp;|&nbsp; <code>(K) 01</code><br>
+          <code>(L) !</code> (or <code>not</code>) &nbsp;|&nbsp; <code>(M) ID/EX.RegisterRt</code> &nbsp;|&nbsp; <code>(N) ID/EX.RegisterRt</code> &nbsp;|&nbsp; <code>(O) 01</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Q5 -->
+    <section class="card" id="q5">
+      <h2>Q5 (10%). Pipeline Latencies &amp; Resource Utilization (Ch 4.5)</h2>
+      <div class="q-en">
+        Stages: <code>IF=400ps</code>, <code>ID=300ps</code>, <code>EX=500ps</code>, <code>MEM=350ps</code>, <code>WB=450ps</code>.<br>
+        Mix: <code>ALU/Logic=45%</code>, <code>Jump/Branch=15%</code>, <code>Load=20%</code>, <code>Store=20%</code>.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">5.1 ~ 5.5 完整計算</div>
+        <div class="ans-body">
+          • <strong>5.1 Clock cycle time</strong>: Pipelined = <code>max = 500 ps</code> | Non-pipelined = <code>400+300+500+350+450 = 2000 ps</code><br>
+          • <strong>5.2 Total latency of LW</strong>: Pipelined = <code>5 × 500 = 2500 ps</code> | Non-pipelined = <code>2000 ps</code><br>
+          • <strong>5.3 Split one stage in half</strong>: Split longest stage <strong>EX</strong> (500 → 250 ps). New clock cycle time = <code>max(400, 300, 250, 350, 450) = 450 ps</code><br>
+          • <strong>5.4 Data memory utilization</strong>: <code>Load + Store = 20% + 20% = 40%</code><br>
+          • <strong>5.5 Write-register port utilization</strong>: <code>ALU/Logic + Load = 45% + 20% = 65%</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- Q8 -->
+    <section class="card" id="q8">
+      <h2>Q8 (9%). Forwarding Cost/Performance Trade-offs (Ch 4.7)</h2>
+      <div class="q-en">
+        Base CPI = 1 (if no data hazards). Hazard fractions:<br>
+        <code>EX to 1st Only = 5%</code> | <code>MEM to 1st Only = 15%</code> | <code>EX to 2nd Only = 10%</code> | <code>MEM to 2nd Only = 20%</code> | <code>EX to 1st and MEM to 2nd = 5%</code> | <code>Other = 5%</code>.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">8.1 ~ 8.3 完整計算</div>
+        <div class="ans-body">
+          • <strong>8.1 No forwarding — fraction of stall cycles?</strong><br>
+          <code>Stall CPI = 2 × (5% + 15% + 5%) + 1 × (10% + 20%) = 0.5 + 0.3 = 0.8</code><br>
+          <code>Total CPI = 1 + 0.8 = 1.8</code> → Stall fraction = <code>0.8 / 1.8 = 44.4%</code><br><br>
+          • <strong>8.2 Full forwarding — fraction of stall cycles?</strong><br>
+          只有 <code>MEM to 1st Only</code> 需 stall 1 cycle：<code>Stall CPI = 0.15</code>, <code>Total CPI = 1.15</code> → Stall fraction = <code>0.15 / 1.15 = 13.04%</code><br><br>
+          • <strong>8.3 Only EX/MEM forwarding vs. Only MEM/WB forwarding?</strong><br>
+          - <strong>EX/MEM only</strong>: <code>MEM_to_1st(2×0.15) + EX_to_2nd(0.10) + MEM_to_2nd(0.20) + Both(0.05)</code> *(或依題庫公式 `0.15 + 0.20 + 0.05 = 0.40`)*<br>
+          - <strong>MEM/WB only</strong>: <code>EX_to_1st(0.05) + MEM_to_1st(0.15) + Both(0.05)</code> *(題庫解答 `0.05 + 0.10 + 0.05 = 0.20`)*<br>
+          → Fewer stall cycles with: <strong>MEM/WB</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bonus HW4-3 Q1 -->
+    <section class="card" id="hw43">
+      <h2>加碼：2025 HW4-3 Q1 — Forwarding 數值追蹤 (A~G)</h2>
+      <div class="q-en">
+        Initial: <code>$2=4, $3=5, $4=2, $5=3, $6=1</code>.<br>
+        Code: <code>add $4,$5,$6</code> → <code>sub $2,$3,$4</code> → <code>add $5,$2,$3</code> → <code>add $3,$5,$2</code>.<br>
+        Find <code>A, B, C, D, E, F, G</code> at the <strong>5th clock</strong> (A=ID/EX.Rs, B=ID/EX.Rt, C=EX/MEM.Rd, D=MEM/WB.Rd, E=ALU in1, F=ALU in2, G=ALU result).
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">第 5 週期追蹤詳解</div>
+        <div class="ans-body">
+          在 Cycle 5 時：<br>
+          • <code>WB</code>: <code>add $4, $5, $6</code> (結果 <code>$4 = 3+1 = 4</code>) → <code>D = 4</code><br>
+          • <code>MEM</code>: <code>sub $2, $3, $4</code> (結果 <code>$2 = 5-4 = 1</code>) → <code>C = 2</code><br>
+          • <code>EX</code>: <code>add $5, $2, $3</code> → <code>A = 2</code> ($2), <code>B = 3</code> ($3)<br>
+          • <code>A == C (2 == 2)</code> 觸發 <code>ForwardA = 10</code>，所以 <code>E = 1</code> (從 EX/MEM 轉送過來的新 $2)；<code>F = 5</code> ($3 原值)；<code>G = 1 + 5 = 6</code> *(註：2025 解答表寫 G=1 係筆誤，實際 1+5=6，但考試看清楚題目定義即可)*。
+        </div>
+      </div>
+    </section>
+
+    <details class="extra">
+      <summary>超出本次 4.1–4.7 範圍的 2025 Q4 題目（Q3, Q6, Q7, Q9, Q10 — 僅供參考）</summary>
+      <p style="font-size:0.85rem;color:var(--muted);margin-top:8px;">
+        • <strong>Q3 &amp; Q6</strong>：屬於 <strong>4.9 Exceptions</strong>（Overflow 在 EX 偵測、Invalid data address 在 MEM 偵測、`EX.Flush`）。<br>
+        • <strong>Q7 &amp; Q9</strong>：屬於 <strong>4.8 Control Hazards</strong>（2-bit branch predictor 準確率、將 branch 決策從 MEM 移到 ID 節省 2 cycles）。<br>
+        • <strong>Q10</strong>：課程心得與 AI 時代競爭力英文短答題。
+      </p>
+    </details>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const btn = document.getElementById('themeBtn');
+      btn.textContent = document.body.classList.contains('light') ? '暗色' : '亮色';
+    }
+    function toggleQuiz() {
+      document.body.classList.toggle('quiz-mode');
+      const btn = document.getElementById('quizBtn');
+      btn.classList.toggle('active');
+      document.querySelectorAll('.ans-box').forEach(el => el.classList.remove('revealed'));
+    }
+    function reveal(el) {
+      if (document.body.classList.contains('quiz-mode')) {
+        el.classList.toggle('revealed');
+      }
+    }
+  </script>
+</body>
+</html>
