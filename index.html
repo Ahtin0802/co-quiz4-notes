@@ -269,6 +269,149 @@
       section.card { padding: 14px 12px; }
       .title-wrap h1 { font-size: 0.96rem; }
     }
+    /* Interactive SVG & Simulator Styles */
+    .sim-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+    .sim-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .sim-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sim-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .sim-btn.play {
+      background: var(--green);
+      color: #0f172a;
+      border-color: var(--green);
+    }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    svg.dp-svg {
+      width: 100%;
+      min-width: 560px;
+      height: auto;
+      display: block;
+    }
+    .wire {
+      fill: none;
+      stroke: #475569;
+      stroke-width: 2;
+      transition: stroke 0.25s, stroke-width 0.25s;
+    }
+    .wire.active {
+      stroke: #38bdf8;
+      stroke-width: 3;
+      stroke-dasharray: 8 5;
+      animation: flowDash 0.8s linear infinite;
+    }
+    .wire.fwd-ex {
+      stroke: #fbbf24;
+      stroke-width: 3.5;
+      stroke-dasharray: 8 4;
+      animation: flowDash 0.65s linear infinite;
+    }
+    .wire.fwd-mem {
+      stroke: #34d399;
+      stroke-width: 3.5;
+      stroke-dasharray: 8 4;
+      animation: flowDash 0.65s linear infinite;
+    }
+    .wire.stall {
+      stroke: #f87171;
+      stroke-width: 3;
+      stroke-dasharray: 5 4;
+    }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -26; }
+    }
+    .unit-box {
+      fill: #1e293b;
+      stroke: #64748b;
+      stroke-width: 1.8;
+      rx: 5;
+      transition: stroke 0.25s, fill 0.25s;
+    }
+    .unit-box.active {
+      stroke: #38bdf8;
+      fill: #0c4a6e;
+    }
+    .unit-box.stall {
+      stroke: #f87171;
+      fill: #450a0a;
+    }
+    .pipe-reg {
+      fill: #334155;
+      stroke: #94a3b8;
+      stroke-width: 1.5;
+    }
+    .svg-lbl {
+      fill: #e2e8f0;
+      font-size: 11px;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+    .svg-sub {
+      fill: #94a3b8;
+      font-size: 9px;
+      font-family: ui-monospace, monospace;
+      text-anchor: middle;
+    }
+    .stage-pill {
+      font-size: 10px;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+    .sim-status {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .sig-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sig-chip {
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .sig-chip.hi { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+    .sig-chip.warn { border-color: var(--red); color: var(--red); font-weight: 700; }
+    .sig-chip.ok { border-color: var(--green); color: var(--green); font-weight: 700; }
   </style>
 </head>
 <body>
@@ -418,6 +561,79 @@
         <li><strong>Register Write-port utilization</strong> = <code>ALU/Logic% + Load%</code> *(Jump/Branch/Store 不寫暫存器)*</li>
         <li><strong>Sign-extend needed</strong> = <code>Load% + Store% + Branch% (+ addi%)</code> *(<code>add</code> 時 Sign-extend 仍會產生輸出，只是 ALU MUX 選 0 不使用)*</li>
       </ul>
+
+      <h3>1.5 動態圖解：Single-Cycle Datapath 資料流</h3>
+      <div class="sim-box">
+        <div class="sim-controls">
+          <button class="sim-btn active" onclick="setSC('add', this)">add (R-type)</button>
+          <button class="sim-btn" onclick="setSC('lw', this)">lw (Load)</button>
+          <button class="sim-btn" onclick="setSC('sw', this)">sw (Store)</button>
+          <button class="sim-btn" onclick="setSC('beq', this)">beq (Branch Taken)</button>
+        </div>
+        <div class="svg-wrap">
+          <svg class="dp-svg" viewBox="0 0 760 270" id="scSvg">
+            <!-- Wires -->
+            <path id="sc-pc-im" class="wire active" d="M 55 125 L 90 125" />
+            <path id="sc-pc-add4" class="wire active" d="M 72 125 L 72 45 L 115 45" />
+            <path id="sc-add4-mux" class="wire active" d="M 165 45 L 555 45 L 555 30 L 635 30" />
+            <path id="sc-im-reg" class="wire active" d="M 170 125 L 220 125" />
+            <path id="sc-im-se" class="wire" d="M 195 125 L 195 210 L 235 210" />
+            <path id="sc-reg1-alu" class="wire active" d="M 310 105 L 405 105" />
+            <path id="sc-reg2-mux" class="wire active" d="M 310 140 L 350 140" />
+            <path id="sc-se-mux" class="wire" d="M 295 210 L 365 210 L 365 160" />
+            <path id="sc-mux-alu" class="wire active" d="M 380 150 L 405 150" />
+            <path id="sc-alu-dmem" class="wire" d="M 465 130 L 515 130" />
+            <path id="sc-reg2-dmem" class="wire" d="M 330 140 L 330 185 L 495 185 L 495 160 L 515 160" />
+            <path id="sc-dmem-wb" class="wire" d="M 605 135 L 635 135" />
+            <path id="sc-alu-wb" class="wire active" d="M 485 130 L 485 235 L 620 235 L 620 155 L 635 155" />
+            <path id="sc-wb-reg" class="wire active" d="M 665 145 L 690 145 L 690 252 L 205 252 L 205 155 L 220 155" />
+            <path id="sc-se-br" class="wire" d="M 295 210 L 315 210 L 315 70 L 430 70" />
+            <path id="sc-br-mux" class="wire" d="M 480 65 L 635 65" />
+            <path id="sc-pcmux-pc" class="wire active" d="M 665 48 L 710 48 L 710 12 L 25 12 L 25 125 L 30 125" />
+
+            <!-- Units -->
+            <rect id="sc-u-pc" class="unit-box active" x="30" y="100" width="25" height="50" />
+            <text class="svg-lbl" x="42.5" y="129">PC</text>
+
+            <rect id="sc-u-add4" class="unit-box active" x="115" y="25" width="50" height="36" />
+            <text class="svg-lbl" x="140" y="47">PC+4</text>
+
+            <rect id="sc-u-im" class="unit-box active" x="90" y="90" width="80" height="70" />
+            <text class="svg-lbl" x="130" y="122">Instr</text>
+            <text class="svg-lbl" x="130" y="136">Mem</text>
+
+            <rect id="sc-u-reg" class="unit-box active" x="220" y="85" width="90" height="85" />
+            <text class="svg-lbl" x="265" y="125">Registers</text>
+            <text class="svg-sub" x="265" y="142">RN1 RN2 WN</text>
+
+            <rect id="sc-u-se" class="unit-box" x="235" y="192" width="60" height="34" />
+            <text class="svg-lbl" x="265" y="213">SignExt</text>
+
+            <rect id="sc-u-muxalu" class="unit-box active" x="350" y="130" width="30" height="40" />
+            <text class="svg-sub" x="365" y="153">MUX</text>
+
+            <rect id="sc-u-alu" class="unit-box active" x="405" y="95" width="60" height="70" />
+            <text class="svg-lbl" x="435" y="134">ALU</text>
+
+            <rect id="sc-u-bradd" class="unit-box" x="430" y="48" width="50" height="34" />
+            <text class="svg-sub" x="455" y="68">BrAdd</text>
+
+            <rect id="sc-u-dmem" class="unit-box" x="515" y="105" width="90" height="70" />
+            <text class="svg-lbl" x="560" y="137">Data</text>
+            <text class="svg-lbl" x="560" y="151">Mem</text>
+
+            <rect id="sc-u-muxwb" class="unit-box active" x="635" y="125" width="30" height="40" />
+            <text class="svg-sub" x="650" y="148">MUX</text>
+
+            <rect id="sc-u-muxpc" class="unit-box active" x="635" y="24" width="30" height="48" />
+            <text class="svg-sub" x="650" y="51">PC</text>
+          </svg>
+        </div>
+        <div class="sim-status" id="scStatus">
+          <strong>add $rd, $rs, $rt</strong>: 讀取 $rs, $rt → ALU 運算 → 寫回 $rd (不讀寫 Data Memory)
+          <div class="sig-row" id="scSignals"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Section 2: Pipelined Datapath -->
@@ -519,6 +735,95 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
       <h3>3.6 Code Scheduling 消除 Load-Use Stall</h3>
       <p>把後面獨立的 <code>lw</code> 往前移到第一個 <code>lw</code> 與 <code>add</code> 之間，讓所有 <code>lw</code> 與使用它的 <code>add</code> 至少間隔 1 條指令，即可將 stall 降為 0。</p>
+
+      <h3>3.7 動態模擬：5-Stage Pipeline / Forwarding / Load-Use Stall</h3>
+      <div class="sim-box">
+        <div class="sim-controls">
+          <button class="sim-btn active" onclick="setPipeScenario('normal', this)">1. 正常管線 (Cycle 5 全滿)</button>
+          <button class="sim-btn" onclick="setPipeScenario('fwd', this)">2. EX/MEM Forwarding</button>
+          <button class="sim-btn" onclick="setPipeScenario('loaduse', this)">3. Load-Use Stall (Bubble)</button>
+        </div>
+        <div class="sim-controls">
+          <button class="sim-btn play" id="pipePlayBtn" onclick="togglePipePlay()">▶ 自動播放</button>
+          <button class="sim-btn" onclick="stepPipe(-1)">◀ 上一週期</button>
+          <button class="sim-btn" onclick="stepPipe(1)">下一週期 ▶</button>
+          <button class="sim-btn" onclick="resetPipe()">重置</button>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--accent);margin-left:4px;" id="pipeCycleLbl">Cycle 1</span>
+        </div>
+
+        <div class="svg-wrap">
+          <svg class="dp-svg" viewBox="0 0 760 245" id="pipeSvg">
+            <!-- Stage headers -->
+            <text class="stage-pill" x="65" y="18" fill="#38bdf8">IF</text>
+            <text class="stage-pill" x="210" y="18" fill="#38bdf8">ID</text>
+            <text class="stage-pill" x="380" y="18" fill="#38bdf8">EX</text>
+            <text class="stage-pill" x="545" y="18" fill="#38bdf8">MEM</text>
+            <text class="stage-pill" x="690" y="18" fill="#38bdf8">WB</text>
+
+            <!-- Active instruction labels in each stage -->
+            <text class="svg-sub" id="st-if" x="65" y="34" fill="#f8fafc">-</text>
+            <text class="svg-sub" id="st-id" x="210" y="34" fill="#f8fafc">-</text>
+            <text class="svg-sub" id="st-ex" x="380" y="34" fill="#f8fafc">-</text>
+            <text class="svg-sub" id="st-mem" x="545" y="34" fill="#f8fafc">-</text>
+            <text class="svg-sub" id="st-wb" x="690" y="34" fill="#f8fafc">-</text>
+
+            <!-- Normal pipeline wires -->
+            <path id="pw-if-id" class="wire" d="M 105 110 L 135 110" />
+            <path id="pw-id-ex" class="wire" d="M 255 110 L 290 110" />
+            <path id="pw-ex-mem" class="wire" d="M 435 110 L 465 110" />
+            <path id="pw-mem-wb" class="wire" d="M 595 110 L 630 110" />
+            <path id="pw-wb-reg" class="wire" d="M 710 110 L 735 110 L 735 225 L 165 225 L 165 145" />
+
+            <!-- Forwarding Wires -->
+            <path id="pw-fwd-ex" class="wire" d="M 472 110 L 472 185 L 330 185 L 330 135" />
+            <path id="pw-fwd-mem" class="wire" d="M 637 110 L 637 205 L 320 205 L 320 135" />
+            <text x="400" y="180" class="svg-sub" fill="#fbbf24">EX/MEM → EX (10)</text>
+            <text x="480" y="200" class="svg-sub" fill="#34d399">MEM/WB → EX (01)</text>
+
+            <!-- Functional Units -->
+            <rect id="pu-if" class="unit-box" x="25" y="75" width="80" height="70" />
+            <text class="svg-lbl" x="65" y="108">I-Mem</text>
+            <text class="svg-sub" x="65" y="124">PC + 4</text>
+
+            <rect class="pipe-reg" x="135" y="55" width="14" height="120" rx="3" />
+            <text class="svg-sub" x="142" y="49">IF/ID</text>
+
+            <rect id="pu-id" class="unit-box" x="170" y="75" width="85" height="70" />
+            <text class="svg-lbl" x="212" y="108">RegFile</text>
+            <text class="svg-sub" x="212" y="124">Decode</text>
+
+            <rect class="pipe-reg" x="290" y="55" width="14" height="120" rx="3" />
+            <text class="svg-sub" x="297" y="49">ID/EX</text>
+
+            <rect id="pu-mux" class="unit-box" x="315" y="85" width="28" height="50" />
+            <text class="svg-sub" x="329" y="113">Fwd</text>
+
+            <rect id="pu-ex" class="unit-box" x="360" y="75" width="75" height="70" />
+            <text class="svg-lbl" x="397" y="113">ALU</text>
+
+            <rect class="pipe-reg" x="465" y="55" width="14" height="120" rx="3" />
+            <text class="svg-sub" x="472" y="49">EX/MEM</text>
+
+            <rect id="pu-mem" class="unit-box" x="500" y="75" width="95" height="70" />
+            <text class="svg-lbl" x="547" y="113">D-Mem</text>
+
+            <rect class="pipe-reg" x="630" y="55" width="14" height="120" rx="3" />
+            <text class="svg-sub" x="637" y="49">MEM/WB</text>
+
+            <rect id="pu-wb" class="unit-box" x="665" y="85" width="45" height="50" />
+            <text class="svg-lbl" x="687" y="113">WB</text>
+          </svg>
+        </div>
+
+        <div class="table-wrap" style="margin-top:8px;">
+          <table id="pipeTable" style="min-width:420px;"></table>
+        </div>
+
+        <div class="sim-status" id="pipeStatus">
+          <div id="pipeDesc"></div>
+          <div class="sig-row" id="pipeSignals"></div>
+        </div>
+      </div>
     </section>
 
     <!-- Section 4: English Answer Templates -->
@@ -564,6 +869,217 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
         el.classList.toggle('revealed');
       }
     }
+
+    // ===== 1. Single-Cycle Datapath Animator =====
+    const scConfig = {
+      add: {
+        desc: '<strong>add $rd, $rs, $rt</strong>：讀取 $rs, $rt → ALU 運算 → 寫回 $rd (不讀寫 Data Memory)',
+        wires: ['sc-pc-im','sc-pc-add4','sc-add4-mux','sc-im-reg','sc-reg1-alu','sc-reg2-mux','sc-mux-alu','sc-alu-wb','sc-wb-reg','sc-pcmux-pc'],
+        units: ['sc-u-pc','sc-u-add4','sc-u-im','sc-u-reg','sc-u-muxalu','sc-u-alu','sc-u-muxwb','sc-u-muxpc'],
+        sigs: { RegDst:'1', ALUSrc:'0', MemtoReg:'0', RegWrite:'1', MemRead:'0', MemWrite:'0', Branch:'0', ALUOp:'10' }
+      },
+      lw: {
+        desc: '<strong>lw $rt, offset($rs)</strong>：讀取 $rs + SignExt(offset) → ALU 算位址 → Data Mem 讀取 → 寫回 $rt',
+        wires: ['sc-pc-im','sc-pc-add4','sc-add4-mux','sc-im-reg','sc-im-se','sc-reg1-alu','sc-se-mux','sc-mux-alu','sc-alu-dmem','sc-dmem-wb','sc-wb-reg','sc-pcmux-pc'],
+        units: ['sc-u-pc','sc-u-add4','sc-u-im','sc-u-reg','sc-u-se','sc-u-muxalu','sc-u-alu','sc-u-dmem','sc-u-muxwb','sc-u-muxpc'],
+        sigs: { RegDst:'0', ALUSrc:'1', MemtoReg:'1', RegWrite:'1', MemRead:'1', MemWrite:'0', Branch:'0', ALUOp:'00' }
+      },
+      sw: {
+        desc: '<strong>sw $rt, offset($rs)</strong>：ALU 算位址 ($rs + SignExt) → $rt 資料寫入 Data Mem (不寫暫存器)',
+        wires: ['sc-pc-im','sc-pc-add4','sc-add4-mux','sc-im-reg','sc-im-se','sc-reg1-alu','sc-se-mux','sc-mux-alu','sc-alu-dmem','sc-reg2-dmem','sc-pcmux-pc'],
+        units: ['sc-u-pc','sc-u-add4','sc-u-im','sc-u-reg','sc-u-se','sc-u-muxalu','sc-u-alu','sc-u-dmem','sc-u-muxpc'],
+        sigs: { RegDst:'X', ALUSrc:'1', MemtoReg:'X', RegWrite:'0', MemRead:'0', MemWrite:'1', Branch:'0', ALUOp:'00' }
+      },
+      beq: {
+        desc: '<strong>beq $rs, $rt, offset (Taken)</strong>：ALU 減法比對 $rs - $rt (Zero=1) → Branch Adder 算目標位址 → 寫入 PC',
+        wires: ['sc-pc-im','sc-pc-add4','sc-im-reg','sc-im-se','sc-reg1-alu','sc-reg2-mux','sc-mux-alu','sc-se-br','sc-br-mux','sc-pcmux-pc'],
+        units: ['sc-u-pc','sc-u-add4','sc-u-im','sc-u-reg','sc-u-se','sc-u-muxalu','sc-u-alu','sc-u-bradd','sc-u-muxpc'],
+        sigs: { RegDst:'X', ALUSrc:'0', MemtoReg:'X', RegWrite:'0', MemRead:'0', MemWrite:'0', Branch:'1', ALUOp:'01' }
+      }
+    };
+
+    function setSC(mode, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const cfg = scConfig[mode];
+      document.querySelectorAll('#scSvg .wire').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('#scSvg .unit-box').forEach(el => el.classList.remove('active'));
+      cfg.wires.forEach(id => document.getElementById(id)?.classList.add('active'));
+      cfg.units.forEach(id => document.getElementById(id)?.classList.add('active'));
+      const sigHtml = Object.entries(cfg.sigs).map(([k, v]) => {
+        const cls = v === '1' ? 'sig-chip hi' : 'sig-chip';
+        return `<span class="${cls}">${k}=${v}</span>`;
+      }).join('');
+      document.getElementById('scStatus').innerHTML = `${cfg.desc}<div class="sig-row">${sigHtml}</div>`;
+    }
+    setSC('add');
+
+    // ===== 2. 5-Stage Pipeline / Forwarding / Load-Use Simulator =====
+    const pipeScenarios = {
+      normal: {
+        insts: ['lw $t0, 10($t1)', 'sw $t3, 20($t4)', 'add $t5, $t6, $t7', 'sub $t8, $t9, $t10', 'or $s0, $s1, $s2'],
+        cycles: [
+          { if:'lw', id:'-', ex:'-', mem:'-', wb:'-', desc:'Cycle 1: lw 進入 IF 讀取指令。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'sw', id:'lw', ex:'-', mem:'-', wb:'-', desc:'Cycle 2: sw 進入 IF；lw 進入 ID 讀取 $t1 與 sign-extend(10)。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'add', id:'sw', ex:'lw', mem:'-', wb:'-', desc:'Cycle 3: add 進入 IF；sw 進入 ID；lw 在 EX 計算位址 ($t1+10)。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'sub', id:'add', ex:'sw', mem:'lw', wb:'-', desc:'Cycle 4: sub 進入 IF；add 在 ID；sw 在 EX；lw 在 MEM 讀取資料。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'or', id:'sub', ex:'add', mem:'sw', wb:'lw', desc:'Cycle 5 (2025 Q4 Q1 考點！): 5 個 stage 全部滿載！lw 在 WB 寫回 $t0，sw 寫入 D-Mem，add 用 ALU，sub 讀暫存器。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'or', ex:'sub', mem:'add', wb:'sw', desc:'Cycle 6: Pipeline 開始 drain (清空)，sw 在 WB (無動作)。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'or', mem:'sub', wb:'add', desc:'Cycle 7: add 在 WB 寫回 $t5。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'-', mem:'or', wb:'sub', desc:'Cycle 8: sub 在 WB 寫回 $t8。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'-', mem:'-', wb:'or', desc:'Cycle 9: or 在 WB 寫回 $s0。全部完成 (n+k-1 = 5+5-1 = 9 cycles)！', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } }
+        ]
+      },
+      fwd: {
+        insts: ['sub $2, $1, $3', 'and $12, $2, $5', 'or $13, $6, $2'],
+        cycles: [
+          { if:'sub', id:'-', ex:'-', mem:'-', wb:'-', desc:'Cycle 1: sub 進入 IF。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'and', id:'sub', ex:'-', mem:'-', wb:'-', desc:'Cycle 2: and 進入 IF；sub 在 ID 讀 $1, $3。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'or', id:'and', ex:'sub', mem:'-', wb:'-', desc:'Cycle 3: or 進入 IF；and 在 ID 讀到舊的 $2；sub 在 EX 算出新 $2。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'or', ex:'and', mem:'sub', wb:'-', fwdEx:true, desc:'Cycle 4 (EX Hazard!): sub 在 MEM (EX/MEM)，and 在 EX 需要 $2 (Rs) → 觸發 EX/MEM → EX Forwarding (ForwardA=10)！', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'10', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'or', mem:'and', wb:'sub', fwdMem:true, desc:'Cycle 5 (MEM Hazard!): sub 在 WB (MEM/WB)，or 在 EX 需要 $2 (Rt) → 觸發 MEM/WB → EX Forwarding (ForwardB=01)！', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'01' } },
+          { if:'-', id:'-', ex:'-', mem:'or', wb:'and', desc:'Cycle 6: and 在 WB 寫回 $12。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'-', mem:'-', wb:'or', desc:'Cycle 7: or 在 WB 寫回 $13。0 個 stall 完成！', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } }
+        ]
+      },
+      loaduse: {
+        insts: ['lw $2, 20($1)', 'and $4, $2, $5', 'or $8, $2, $6'],
+        cycles: [
+          { if:'lw', id:'-', ex:'-', mem:'-', wb:'-', desc:'Cycle 1: lw 進入 IF。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'and', id:'lw', ex:'-', mem:'-', wb:'-', desc:'Cycle 2: and 進入 IF；lw 進入 ID。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'or', id:'and', ex:'lw', mem:'-', wb:'-', stall:true, desc:'Cycle 3 (Load-Use 偵測！): lw 在 EX (ID/EX.MemRead=1)，and 在 ID (Rs=$2)。Hazard Detection Unit 設 PCWrite=0、IF/IDWrite=0、ID/EX 控訊號清 0！', sigs:{ PCWrite:0, 'IF/IDWrite':0, ForwardA:'00', ForwardB:'00' } },
+          { if:'or*', id:'and*', ex:'bubble', mem:'lw', wb:'-', stall:true, desc:'Cycle 4 (Stall 1 cycle!): and 與 or 原地踏步重複 ID/IF，EX 執行 bubble (nop)，lw 在 MEM 讀出資料。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'or', ex:'and', mem:'bubble', wb:'lw', fwdMem:true, desc:'Cycle 5 (Forwarding 救援成功!): lw 在 WB (MEM/WB)，and 進入 EX → 透過 MEM/WB → EX Forwarding (ForwardA=01) 拿到正確的 $2！', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'01', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'or', mem:'and', wb:'bubble', desc:'Cycle 6: or 進入 EX (已直接從 RegFile 讀到 lw 寫入的新 $2)。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'-', mem:'or', wb:'and', desc:'Cycle 7: and 在 WB 寫回 $4。', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } },
+          { if:'-', id:'-', ex:'-', mem:'-', wb:'or', desc:'Cycle 8: or 在 WB 寫回 $8。總共 3+5-1 + 1 stall = 8 cycles！', sigs:{ PCWrite:1, 'IF/IDWrite':1, ForwardA:'00', ForwardB:'00' } }
+        ]
+      }
+    };
+
+    let curPipeKey = 'normal';
+    let curCycleIdx = 0;
+    let pipeTimer = null;
+
+    function setPipeScenario(key, btn) {
+      if (btn) {
+        btn.parentElement.querySelectorAll('.sim-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      stopPipePlay();
+      curPipeKey = key;
+      curCycleIdx = 0;
+      renderPipe();
+    }
+
+    function stepPipe(delta) {
+      const max = pipeScenarios[curPipeKey].cycles.length - 1;
+      curCycleIdx = Math.max(0, Math.min(max, curCycleIdx + delta));
+      renderPipe();
+    }
+
+    function resetPipe() {
+      stopPipePlay();
+      curCycleIdx = 0;
+      renderPipe();
+    }
+
+    function togglePipePlay() {
+      if (pipeTimer) {
+        stopPipePlay();
+      } else {
+        document.getElementById('pipePlayBtn').textContent = '⏸ 暫停';
+        pipeTimer = setInterval(() => {
+          const max = pipeScenarios[curPipeKey].cycles.length - 1;
+          if (curCycleIdx >= max) curCycleIdx = 0;
+          else curCycleIdx++;
+          renderPipe();
+        }, 1400);
+      }
+    }
+
+    function stopPipePlay() {
+      if (pipeTimer) {
+        clearInterval(pipeTimer);
+        pipeTimer = null;
+      }
+      const btn = document.getElementById('pipePlayBtn');
+      if (btn) btn.textContent = '▶ 自動播放';
+    }
+
+    function renderPipe() {
+      const sc = pipeScenarios[curPipeKey];
+      const c = sc.cycles[curCycleIdx];
+      document.getElementById('pipeCycleLbl').textContent = `Cycle ${curCycleIdx + 1} / ${sc.cycles.length}`;
+
+      document.getElementById('st-if').textContent = c.if;
+      document.getElementById('st-id').textContent = c.id;
+      document.getElementById('st-ex').textContent = c.ex;
+      document.getElementById('st-mem').textContent = c.mem;
+      document.getElementById('st-wb').textContent = c.wb;
+
+      const toggleUnit = (id, active, stall) => {
+        const el = document.getElementById(id);
+        el.classList.remove('active', 'stall');
+        if (stall) el.classList.add('stall');
+        else if (active) el.classList.add('active');
+      };
+
+      toggleUnit('pu-if', c.if !== '-', c.stall && (c.if === 'or' || c.if === 'or*'));
+      toggleUnit('pu-id', c.id !== '-', c.stall && (c.id === 'and' || c.id === 'and*'));
+      toggleUnit('pu-ex', c.ex !== '-' && c.ex !== 'bubble', c.ex === 'bubble');
+      toggleUnit('pu-mux', c.fwdEx || c.fwdMem, false);
+      toggleUnit('pu-mem', c.mem !== '-' && c.mem !== 'bubble', false);
+      toggleUnit('pu-wb', c.wb !== '-' && c.wb !== 'bubble', false);
+
+      const setWire = (id, cls, on) => {
+        const el = document.getElementById(id);
+        el.classList.remove('active', 'fwd-ex', 'fwd-mem', 'stall');
+        if (on) el.classList.add(cls);
+      };
+      setWire('pw-if-id', c.stall ? 'stall' : 'active', c.if !== '-' || c.id !== '-');
+      setWire('pw-id-ex', 'active', c.id !== '-' && c.ex !== '-');
+      setWire('pw-ex-mem', 'active', c.ex !== '-' && c.mem !== '-');
+      setWire('pw-mem-wb', 'active', c.mem !== '-' && c.wb !== '-');
+      setWire('pw-wb-reg', 'active', c.wb !== '-' && c.wb !== 'bubble');
+      setWire('pw-fwd-ex', 'fwd-ex', !!c.fwdEx);
+      setWire('pw-fwd-mem', 'fwd-mem', !!c.fwdMem);
+
+      // Render cycle timeline table
+      let thead = '<thead><tr><th>Cycle</th>';
+      sc.cycles.forEach((_, idx) => {
+        const bg = idx === curCycleIdx ? 'style="background:var(--accent);color:#0f172a;"' : '';
+        thead += `<th class="center" ${bg}><a href="javascript:void(0)" onclick="curCycleIdx=${idx};renderPipe();" style="color:inherit;text-decoration:none;">C${idx+1}</a></th>`;
+      });
+      thead += '</tr></thead>';
+      const stages = [['IF','if'],['ID','id'],['EX','ex'],['MEM','mem'],['WB','wb']];
+      let tbody = '<tbody>';
+      stages.forEach(([label, key]) => {
+        tbody += `<tr><td><strong>${label}</strong></td>`;
+        sc.cycles.forEach((cyc, idx) => {
+          const val = cyc[key];
+          const hi = idx === curCycleIdx ? 'font-weight:700;color:var(--accent);' : '';
+          const bad = (val === 'bubble' || val.includes('*')) ? 'color:var(--red);' : '';
+          tbody += `<td class="center" style="${hi}${bad}">${val}</td>`;
+        });
+        tbody += '</tr>';
+      });
+      tbody += '</tbody>';
+      document.getElementById('pipeTable').innerHTML = thead + tbody;
+
+      // Status & Signals
+      document.getElementById('pipeDesc').innerHTML = c.desc;
+      const sigHtml = Object.entries(c.sigs).map(([k, v]) => {
+        let cls = 'sig-chip';
+        if ((k === 'PCWrite' || k === 'IF/IDWrite') && v === 0) cls += ' warn';
+        else if ((k === 'ForwardA' || k === 'ForwardB') && v !== '00') cls += ' ok';
+        return `<span class="${cls}">${k}=${v}</span>`;
+      }).join('');
+      document.getElementById('pipeSignals').innerHTML = sigHtml;
+    }
+    renderPipe();
   </script>
 </body>
 </html>
