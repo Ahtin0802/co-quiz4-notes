@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO Quiz 4 (Ch 4.1–4.7) — 全英出題衝刺筆記</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --code-bg: #0b1120;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --code-bg: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 64px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    body.light header {
+      background: rgba(248, 250, 252, 0.92);
+    }
+    .header-top {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-wrap .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    button.pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.pill-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    nav.quick-nav {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 16px 10px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    nav.quick-nav::-webkit-scrollbar { display: none; }
+    nav.quick-nav a {
+      flex-shrink: 0;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    nav.quick-nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    .banner {
+      background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(129,140,248,0.15));
+      border: 1px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      font-size: 0.88rem;
+    }
+    .banner strong { color: var(--accent); }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      scroll-margin-top: 100px;
+    }
+    section.card h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    section.card h3 {
+      margin: 16px 0 8px;
+      font-size: 0.98rem;
+      color: var(--amber);
+    }
+    p, li { font-size: 0.92rem; }
+    ul, ol { padding-left: 20px; margin: 6px 0 10px; }
+    li { margin-bottom: 4px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.85em;
+      color: var(--accent);
+    }
+    pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      margin: 8px 0 12px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin: 8px 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      min-width: 480px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    .center { text-align: center; }
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      font-family: ui-monospace, monospace;
+    }
+    .b1 { background: rgba(52, 211, 153, 0.18); color: var(--green); }
+    .b0 { background: rgba(148, 163, 184, 0.18); color: var(--muted); }
+    .bx { background: rgba(251, 191, 36, 0.18); color: var(--amber); }
+    .formula-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent-2);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 8px 0 12px;
+      font-size: 0.9rem;
+    }
+    .warn-box {
+      background: rgba(248, 113, 113, 0.1);
+      border-left: 4px solid var(--red);
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 8px 0 12px;
+      font-size: 0.88rem;
+    }
+    .template-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .template-card .q {
+      font-weight: 700;
+      color: var(--amber);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+    .template-card .a {
+      font-size: 0.88rem;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 48px;
+      padding: 0 6px;
+      border-radius: 5px;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    body.quiz-mode .blank:not(.revealed) {
+      background: var(--accent);
+      color: transparent;
+      user-select: none;
+    }
+    body.quiz-mode .blank:not(.revealed)::after {
+      content: "?";
+      color: #0f172a;
+      margin-left: -6px;
+    }
+    @media (max-width: 600px) {
+      main { padding: 12px; }
+      section.card { padding: 14px 12px; }
+      .title-wrap h1 { font-size: 0.96rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="title-wrap">
+        <h1>CO Quiz 4 (Ch 4.1–4.7) 衝刺筆記</h1>
+        <div class="sub">全英出題專用 · Scope: 4.1 至 4.7（不含 4.8–4.10）</div>
+      </div>
+      <div class="btn-group">
+        <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">考前遮罩</button>
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">亮色</button>
+      </div>
+    </div>
+    <nav class="quick-nav">
+      <a href="#vocab">0. 關鍵字彙</a>
+      <a href="#sec1">1. Single-Cycle (4.1–4.4)</a>
+      <a href="#sec2">2. Pipeline 基礎 (4.5–4.6)</a>
+      <a href="#sec3">3. Data Hazards (4.7)</a>
+      <a href="#sec4">4. 全英簡答模板</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="banner">
+      <strong>考試提醒：</strong>全英出題，答案須寫在答案紙上並附上<strong>計算過程</strong>。可點擊右上角「<strong>考前遮罩</strong>」，把藍色空格藏起來自我測驗（點一下空格即可顯示答案）。
+    </div>
+
+    <!-- Section 0: Vocabulary -->
+    <section class="card" id="vocab">
+      <h2>0. High-Frequency English Vocabulary (考題關鍵英文字彙)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>English Term</th><th>中文</th><th>Exam Meaning / Trap</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Asserted / Deasserted</code></td><td>設為 1 / 設為 0</td><td>訊號有效 (1) 或無效 (0)</td></tr>
+            <tr><td><code>Critical Path</code></td><td>關鍵路徑</td><td>決定最小 clock cycle time 的最長延遲路徑</td></tr>
+            <tr><td><code>Effective Address (EA)</code></td><td>有效位址</td><td><code>R[rs] + SignExt(imm16)</code></td></tr>
+            <tr><td><code>Utilization</code></td><td>使用率</td><td>某硬體單元在所有指令週期中被使用的比例</td></tr>
+            <tr><td><code>Throughput vs. Latency</code></td><td>吞吐量 vs. 延遲</td><td>Pipeline 提升 <strong>throughput</strong>，不會減少單一指令 <strong>latency</strong></td></tr>
+            <tr><td><code>Bubble / Stall (NOP)</code></td><td>氣泡 / 停頓</td><td>為解決 hazard 插入的空週期</td></tr>
+            <tr><td><code>Forwarding / Bypassing</code></td><td>資料前遞 / 旁路</td><td>將 ALU 或 MEM 輸出直接送回較早階段的輸入</td></tr>
+            <tr><td><code>Load-Use Hazard</code></td><td>載入-使用危障</td><td><code>lw</code> 緊接著使用其目標暫存器的指令，即使有 forwarding 仍須 stall 1 cycle</td></tr>
+            <tr><td><code>Double Data Hazard</code></td><td>雙重資料危障</td><td>同時符合 EX hazard 與 MEM hazard，須優先使用較新的 <code>EX/MEM</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 1: Single-Cycle -->
+    <section class="card" id="sec1">
+      <h2>1. Single-Cycle Datapath, Timing &amp; Control (4.1–4.4)</h2>
+
+      <h3>1.1 MIPS 32-bit Instruction Formats</h3>
+      <ul>
+        <li><strong>R-type</strong> (<code>add, sub, and, or, slt</code>): <code>op(6) | rs(5) | rt(5) | rd(5) | shamt(5) | funct(6)</code></li>
+        <li><strong>I-type</strong> (<code>lw, sw, beq</code>): <code>op(6) | rs(5) | rt(5) | immediate(16)</code></li>
+        <li><strong>J-type</strong> (<code>j</code>): <code>op(6) | target(26)</code></li>
+        <li><strong>Sign-extension</strong>: Copy bit 15 into bits <code>[31:16]</code> to preserve signed byte offset.</li>
+        <li><strong>Branch Target</strong>: <code>(PC + 4) + (SignExt(imm16) &lt;&lt; 2)</code> = <code>(PC + 4) + 4 × signed_word_offset</code>.</li>
+      </ul>
+
+      <h3>1.2 Critical Path &amp; Next-PC Timing (HW4-1 Q1)</h3>
+      <div class="formula-box">
+        <strong>Full Single-Cycle Critical Path (<code>lw</code>):</strong><br>
+        <code>I-Mem + RegRead + MUX(ALUSrc) + ALU + D-Mem + MUX(MemtoReg)</code><br>
+        <small>(若題目有給 PC Clk-to-Q、Reg Setup、Clock Skew 則一併加上；未列元件延遲視為 0)</small>
+      </div>
+      <ul>
+        <li><strong>Sequential (<code>PC + 4</code> only)</strong>: <code>PC → PC+4 Adder → PC MUX → PC</code></li>
+        <li><strong>Unconditional <code>beq $zero, $zero, Target</code></strong>: <code>max(T_PC+4, T_IMem + T_SignExt + T_ShiftLeft2) + T_TargetAdder + T_PC_MUX</code></li>
+        <li><strong>Conditional <code>beq</code></strong>: <code>max(Branch-target path, Branch-condition path)</code>，其中 Branch-condition path = <code>I-Mem → RegRead → Operand MUX → ALU → PC MUX</code>。</li>
+        <li><strong>Shift-left-2</strong>: <code>beq</code> 需要它；但只有在「目標位址路徑 &gt; 條件判斷路徑」時才在 Critical Path 上。</li>
+      </ul>
+
+      <h3>1.3 Main Control &amp; ALU Control Truth Tables (必背)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Instr</th><th class="center">RegDst</th><th class="center">ALUSrc</th><th class="center">MemtoReg</th>
+              <th class="center">RegWrite</th><th class="center">MemRead</th><th class="center">MemWrite</th>
+              <th class="center">Branch</th><th class="center">ALUOp1</th><th class="center">ALUOp0</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>R-type</strong></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>lw</code></strong></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>sw</code></strong></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">X</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">X</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>beq</code></strong></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">X</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">X</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">0</span></td>
+              <td class="center"><span class="blank" onclick="reveal(this)">1</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><strong>4-bit ALU Control</strong>: <code>0000</code> AND | <code>0001</code> OR | <code>0010</code> add (<code>lw/sw/add</code>) | <code>0110</code> sub (<code>beq/sub</code>) | <code>0111</code> slt | <code>1100</code> NOR.</li>
+      </ul>
+
+      <h3>1.4 Hardware Utilization (使用率必考公式)</h3>
+      <ul>
+        <li><strong>Data Memory utilization</strong> = <code>Load% + Store%</code></li>
+        <li><strong>Register Write-port utilization</strong> = <code>ALU/Logic% + Load%</code> *(Jump/Branch/Store 不寫暫存器)*</li>
+        <li><strong>Sign-extend needed</strong> = <code>Load% + Store% + Branch% (+ addi%)</code> *(<code>add</code> 時 Sign-extend 仍會產生輸出，只是 ALU MUX 選 0 不使用)*</li>
+      </ul>
+    </section>
+
+    <!-- Section 2: Pipelined Datapath -->
+    <section class="card" id="sec2">
+      <h2>2. Pipelined Datapath, Timing &amp; Control (4.5–4.6)</h2>
+
+      <h3>2.1 Pipeline Performance Formulas</h3>
+      <div class="formula-box">
+        • <strong>Clock Cycle Time</strong>: Non-pipelined = <code>Σ T_stage</code> | Pipelined = <code>max(T_stage)</code><br>
+        • <strong>Total Latency of 1 <code>lw</code></strong>: Non-pipelined = <code>Σ T_stage</code> | Pipelined = <code>k × T_pipe</code><br>
+        • <strong>Split 1 stage in half</strong>: 挑<strong>最長</strong>的 stage 切半 → <code>T_new = max(其餘 stages, T_max / 2)</code><br>
+        • <strong>Cycles for <em>n</em> instructions (<em>k</em> stages, no stalls)</strong>: Pipelined = <code>n + k - 1</code> | Multi-cycle = <code>n × k</code><br>
+        • <strong>Speedup</strong> = <code>(Cycles_old × T_cycle_old) / (Cycles_new × T_cycle_new)</code>
+      </div>
+
+      <h3>2.2 Why MIPS ISA Makes Pipelining Easier</h3>
+      <ol>
+        <li><strong>Fixed instruction length (32-bit)</strong>: Easy to fetch and decode in 1 cycle; <code>PC + 4</code> needs no decoding.</li>
+        <li><strong>Few and regular formats</strong>: Source registers (<code>rs, rt</code>) are always in the same bit positions, so register read happens in parallel with opcode decode.</li>
+        <li><strong>Memory operands only in <code>lw/sw</code></strong>: Address calculation in EX and memory access in MEM fit cleanly.</li>
+        <li><strong>Aligned memory operands</strong>: Memory access takes 1 cycle.</li>
+      </ol>
+
+      <h3>2.3 Five Stages &amp; Pipeline Registers</h3>
+      <p><code>IF</code> → <strong>[IF/ID]</strong> → <code>ID</code> → <strong>[ID/EX]</strong> → <code>EX</code> → <strong>[EX/MEM]</strong> → <code>MEM</code> → <strong>[MEM/WB]</strong> → <code>WB</code></p>
+      <div class="warn-box">
+        <strong>高頻陷阱題：</strong>Why must <code>WriteReg#</code> (<code>rt</code> or <code>rd</code>) pass through <code>ID/EX → EX/MEM → MEM/WB</code>?<br>
+        因為當指令到達 <code>WB</code> 時，<code>IF/ID</code> 已經被後面的指令覆寫了！若直接從 <code>IF/ID</code> 讀取寫入暫存器編號，就會寫錯暫存器。
+      </div>
+
+      <h3>2.4 Tracing Active Datapaths at Cycle 5 (2025 Q4 Q1)</h3>
+      <p>若指令依序為 <code>I1; I2; I3; I4</code>，在 <strong>Cycle 5 結束時</strong>：</p>
+      <ul>
+        <li><code>I1</code> 在 <strong>WB</strong>（Data Mem / ALU → MemtoReg MUX → Register File WriteData &amp; WriteReg）</li>
+        <li><code>I2</code> 在 <strong>MEM</strong>（EX/MEM → Data Memory Address/WriteData → MEM/WB）</li>
+        <li><code>I3</code> 在 <strong>EX</strong>（ID/EX → ALUSrc MUX → ALU → EX/MEM）</li>
+        <li><code>I4</code> 在 <strong>ID</strong>（IF/ID → Register File Read + Sign-Extend → ID/EX）</li>
+      </ul>
+    </section>
+
+    <!-- Section 3: Data Hazards -->
+    <section class="card" id="sec3">
+      <h2>3. Data Hazards: Forwarding vs. Stalling (4.7)</h2>
+
+      <h3>3.1 Structural, RAW, WAR, WAW</h3>
+      <ul>
+        <li><strong>Structural Hazard</strong>: 單一記憶體同時要給 IF 與 MEM 用。<strong>插入 NOP 無法解決</strong>（因為 NOP 本身也要從記憶體 fetch），解法是拆成 <strong>Instruction Memory (I-Cache)</strong> 與 <strong>Data Memory (D-Cache)</strong>。</li>
+        <li><strong>RAW (Read After Write)</strong>: 唯一會在 5-stage in-order MIPS pipeline 造成 data hazard 的相依性。</li>
+        <li><strong>WAR / WAW</strong>: Name dependencies。<strong>不會</strong>在 5-stage in-order MIPS pipeline 造成 hazard，因為讀取固定在 <strong>ID</strong>、寫入固定在 <strong>WB</strong>，且依程式順序執行。</li>
+      </ul>
+
+      <h3>3.2 NOP &amp; Stall Rules (寫入在前半週期，讀取在後半週期)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Configuration</th><th><code>ALU → 1st</code></th><th><code>ALU → 2nd</code></th><th><code>lw → 1st</code></th><th><code>lw → 2nd</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>No Forwarding</strong></td><td>2 NOPs</td><td>1 NOP</td><td>2 NOPs</td><td>1 NOP</td></tr>
+            <tr><td><strong>Full Forwarding</strong></td><td>0 stall</td><td>0 stall</td><td><strong>1 stall (Load-Use)</strong></td><td>0 stall</td></tr>
+            <tr><td><strong>ALU-ALU FW Only</strong> (<code>EX/MEM→EX</code>)</td><td>0 NOP</td><td>1 NOP</td><td>2 NOPs</td><td>1 NOP</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><small>註：若沒有 Load-Use Hazard Detection Unit，<code>lw</code> 後緊接的指令會在 EX 階段讀到 Register File 的舊值（錯誤值）。</small></p>
+
+      <h3>3.3 Forwarding Unit 邏輯 (2025 Q4 Q4 填空必考！)</h3>
+      <p>MUX 控制值：<code>00</code> = ID/EX (原值) | <code>10</code> = EX/MEM (前 1 條 ALU) | <code>01</code> = MEM/WB (前 2 條 WB)</p>
+<pre>// 1. EX Hazard (隔 1 條指令)
+if (EX/MEM.RegWrite && (EX/MEM.RegisterRd <span class="blank" onclick="reveal(this)">!=</span> 0) && (EX/MEM.RegisterRd == <span class="blank" onclick="reveal(this)">ID/EX.RegisterRs</span>))
+    ForwardA = <span class="blank" onclick="reveal(this)">10</span>;
+
+if (EX/MEM.RegWrite && (EX/MEM.RegisterRd <span class="blank" onclick="reveal(this)">!=</span> 0) && (EX/MEM.RegisterRd == <span class="blank" onclick="reveal(this)">ID/EX.RegisterRt</span>))
+    ForwardB = <span class="blank" onclick="reveal(this)">10</span>;
+
+// 2. MEM Hazard (隔 2 條指令 — 必須排除 Double Data Hazard！)
+if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB.RegisterRd != 0)
+    && <span class="blank" onclick="reveal(this)">!</span>(EX/MEM.RegWrite && (EX/MEM.RegisterRd != 0) && (EX/MEM.RegisterRd == <span class="blank" onclick="reveal(this)">ID/EX.RegisterRs</span>))
+    && (MEM/WB.RegisterRd == <span class="blank" onclick="reveal(this)">ID/EX.RegisterRs</span>))
+    ForwardA = <span class="blank" onclick="reveal(this)">01</span>;
+
+if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB.RegisterRd != 0)
+    && <span class="blank" onclick="reveal(this)">!</span>(EX/MEM.RegWrite && (EX/MEM.RegisterRd != 0) && (EX/MEM.RegisterRd == <span class="blank" onclick="reveal(this)">ID/EX.RegisterRt</span>))
+    && (MEM/WB.RegisterRd == <span class="blank" onclick="reveal(this)">ID/EX.RegisterRt</span>))
+    ForwardB = <span class="blank" onclick="reveal(this)">01</span>;</pre>
+
+      <h3>3.4 Load-Use Hazard Detection Unit (in ID Stage)</h3>
+<pre>if (ID/EX.MemRead && ((ID/EX.RegisterRt == IF/ID.RegisterRs) || (ID/EX.RegisterRt == IF/ID.RegisterRt))) {
+    // Stall 1 cycle: PCWrite = 0, IF/IDWrite = 0, ID/EX control = 0 (insert bubble)
+}</pre>
+
+      <h3>3.5 Forwarding Trade-off CPI 計算 (2025 Q4 Q8 / Q4.12)</h3>
+      <ul>
+        <li><strong>No Forwarding</strong>: <code>Stall = 2×(EX_to_1st + MEM_to_1st + Both) + 1×(EX_to_2nd + MEM_to_2nd)</code>，<code>CPI = 1 + Stall</code>，<code>Stall% = Stall / CPI</code></li>
+        <li><strong>Full Forwarding</strong>: 只有 <code>MEM_to_1st_Only</code> 會 stall 1 cycle → <code>CPI = 1 + MEM_to_1st_Only</code></li>
+        <li><strong>EX/MEM Only</strong>: <code>EX_to_1st=0</code>, <code>MEM_to_1st=2</code>, <code>EX_to_2nd=1</code>, <code>MEM_to_2nd=1</code>, <code>Both=1</code> (若未排程則 2)</li>
+        <li><strong>MEM/WB Only</strong>: <code>EX_to_2nd=0</code>, <code>MEM_to_2nd=0</code>, <code>EX_to_1st=1</code>, <code>MEM_to_1st=1</code>, <code>Both=1</code>（通常 <code>MEM/WB Only</code> stall 較少）</li>
+      </ul>
+
+      <h3>3.6 Code Scheduling 消除 Load-Use Stall</h3>
+      <p>把後面獨立的 <code>lw</code> 往前移到第一個 <code>lw</code> 與 <code>add</code> 之間，讓所有 <code>lw</code> 與使用它的 <code>add</code> 至少間隔 1 條指令，即可將 stall 降為 0。</p>
+    </section>
+
+    <!-- Section 4: English Answer Templates -->
+    <section class="card" id="sec4">
+      <h2>4. Ready-to-Use English Exam Templates (全英簡答題萬用模板)</h2>
+
+      <div class="template-card">
+        <div class="q">Q1. Why do WAR and WAW not cause data hazards in a 5-stage MIPS pipeline?</div>
+        <div class="a">Only <strong>RAW</strong> dependencies can cause data hazards. WAR and WAW cannot occur in a conventional in-order 5-stage MIPS pipeline because all register reads occur in the <strong>ID</strong> stage and all register writes occur in the <strong>WB</strong> stage in strict program order.</div>
+      </div>
+
+      <div class="template-card">
+        <div class="q">Q2. What happens if forwarding is implemented, but the load-use hazard detection unit is missing?</div>
+        <div class="a">The instruction immediately following a <code>lw</code> instruction will read an <strong>incorrect (stale) value</strong> in the EX stage, because the data loaded by <code>lw</code> is not available until the end of the <strong>MEM</strong> stage. Without the hazard detection unit to stall for one cycle, forwarding alone cannot supply the data in time.</div>
+      </div>
+
+      <div class="template-card">
+        <div class="q">Q3. Why must the destination register number be passed through ID/EX → EX/MEM → MEM/WB?</div>
+        <div class="a">Because multiple instructions are in the pipeline simultaneously. When an instruction reaches the WB stage, <code>IF/ID</code> already holds a different (later) instruction. Passing the destination register number through the pipeline registers ensures the result is written to the correct register.</div>
+      </div>
+
+      <div class="template-card">
+        <div class="q">Q4. Can a single-memory structural hazard (IF vs. MEM) be resolved by inserting NOPs in code?</div>
+        <div class="a"><strong>No.</strong> Even a <code>nop</code> instruction must be fetched from memory during the IF stage, so it still conflicts with a concurrent data memory access in the MEM stage. It must be resolved by hardware (separating Instruction Memory and Data Memory).</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('light');
+      const btn = document.getElementById('themeBtn');
+      btn.textContent = document.body.classList.contains('light') ? '暗色' : '亮色';
+    }
+    function toggleQuiz() {
+      document.body.classList.toggle('quiz-mode');
+      const btn = document.getElementById('quizBtn');
+      btn.classList.toggle('active');
+      document.querySelectorAll('.blank').forEach(el => el.classList.remove('revealed'));
+    }
+    function reveal(el) {
+      if (document.body.classList.contains('quiz-mode')) {
+        el.classList.toggle('revealed');
+      }
+    }
+  </script>
+</body>
+</html>
