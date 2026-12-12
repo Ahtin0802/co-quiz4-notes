@@ -6,32 +6,34 @@
   <title>CO Quiz 4 (Ch 4.1–4.7) — 全英出題衝刺筆記</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273449;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --green: #34d399;
-      --amber: #fbbf24;
-      --red: #f87171;
-      --code-bg: #0b1120;
-    }
-    body.light {
-      --bg: #f8fafc;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #cbd5e1;
-      --accent: #0284c7;
-      --accent-2: #4f46e5;
-      --green: #059669;
-      --amber: #d97706;
-      --red: #dc2626;
-      --code-bg: #1e293b;
+      --surface-2: #f4f4f5;
+      --text: #09090b;
+      --muted: #52525b;
+      --border: #d4d4d8;
+      --accent: #09090b;
+      --accent-2: #27272a;
+      --green: #09090b;
+      --amber: #09090b;
+      --red: #09090b;
+      --code-bg: #18181b;
+      --inv-text: #ffffff;
+    }
+    body.dark {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #171717;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --accent: #fafafa;
+      --accent-2: #d4d4d8;
+      --green: #fafafa;
+      --amber: #fafafa;
+      --red: #fafafa;
+      --code-bg: #111111;
+      --inv-text: #09090b;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
@@ -47,12 +49,12 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    body.light header {
-      background: rgba(248, 250, 252, 0.92);
+    body.dark header {
+      background: rgba(0, 0, 0, 0.92);
     }
     .header-top {
       max-width: 960px;
@@ -90,7 +92,7 @@
     }
     button.pill-btn.active {
       background: var(--accent);
-      color: #0f172a;
+      color: var(--inv-text);
       border-color: var(--accent);
     }
     nav.quick-nav {
@@ -125,8 +127,8 @@
       padding: 16px;
     }
     .banner {
-      background: linear-gradient(135deg, rgba(56,189,248,0.15), rgba(129,140,248,0.15));
-      border: 1px solid var(--accent);
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
       border-radius: 12px;
       padding: 12px 14px;
       margin-bottom: 18px;
@@ -220,8 +222,8 @@
       font-size: 0.9rem;
     }
     .warn-box {
-      background: rgba(248, 113, 113, 0.1);
-      border-left: 4px solid var(--red);
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
       padding: 10px 12px;
       border-radius: 0 10px 10px 0;
       margin: 8px 0 12px;
@@ -248,7 +250,8 @@
       min-width: 48px;
       padding: 0 6px;
       border-radius: 5px;
-      background: rgba(56, 189, 248, 0.2);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       color: var(--accent);
       font-weight: 700;
       cursor: pointer;
@@ -261,7 +264,7 @@
     }
     body.quiz-mode .blank:not(.revealed)::after {
       content: "?";
-      color: #0f172a;
+      color: var(--inv-text);
       margin-left: -6px;
     }
     @media (max-width: 600px) {
@@ -296,13 +299,13 @@
     }
     .sim-btn.active {
       background: var(--accent);
-      color: #0f172a;
+      color: var(--inv-text);
       border-color: var(--accent);
     }
     .sim-btn.play {
-      background: var(--green);
-      color: #0f172a;
-      border-color: var(--green);
+      background: var(--accent);
+      color: var(--inv-text);
+      border-color: var(--accent);
     }
     .svg-wrap {
       width: 100%;
@@ -423,7 +426,7 @@
       </div>
       <div class="btn-group">
         <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">考前遮罩</button>
-        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">亮色</button>
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">黑底</button>
       </div>
     </div>
     <nav class="quick-nav">
@@ -855,9 +858,9 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
   <script>
     function toggleTheme() {
-      document.body.classList.toggle('light');
+      document.body.classList.toggle('dark');
       const btn = document.getElementById('themeBtn');
-      btn.textContent = document.body.classList.contains('light') ? '暗色' : '亮色';
+      btn.textContent = document.body.classList.contains('dark') ? '白底' : '黑底';
     }
     function toggleQuiz() {
       document.body.classList.toggle('quiz-mode');
