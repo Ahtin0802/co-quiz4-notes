@@ -238,7 +238,8 @@
       <a href="#q4">Q4 Forwarding 填空</a>
       <a href="#q5">Q5 管線延遲與使用率</a>
       <a href="#q8">Q8 Forwarding 權衡</a>
-      <a href="#hw43">加碼 HW4-3 A~G</a>
+      <a href="#hw43">HW4-3 A~G</a>
+      <a href="#ca04-ex">講義例題 Q4.3~4.13</a>
     </nav>
   </header>
 
@@ -421,6 +422,133 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
           • <code>MEM</code>: <code>sub $2, $3, $4</code> (結果 <code>$2 = 5-4 = 1</code>) → <code>C = 2</code><br>
           • <code>EX</code>: <code>add $5, $2, $3</code> → <code>A = 2</code> ($2), <code>B = 3</code> ($3)<br>
           • <code>A == C (2 == 2)</code> 觸發 <code>ForwardA = 10</code>，所以 <code>E = 1</code> (從 EX/MEM 轉送過來的新 $2)；<code>F = 5</code> ($3 原值)；<code>G = 1 + 5 = 6</code> *(註：2025 解答表寫 G=1 係筆誤，實際 1+5=6，但考試看清楚題目定義即可)*。
+        </div>
+      </div>
+    </section>
+
+    <!-- CA04 Lecture Exercises (Q4.3 - Q4.13) -->
+    <section class="card" id="ca04-ex">
+      <h2>講義 CA04 例題精選 (Q4.3 ~ Q4.13, Ch 4.1–4.7)</h2>
+
+      <h3>Ex Q4.3 — ALU 加乘法器的 Cost/Performance 權衡</h3>
+      <div class="q-en">
+        <code>I-Mem=400(1000)</code>, <code>Add=100(30)</code>, <code>Mux=30(10)</code>, <code>ALU=120(100)</code>, <code>Regs=200(200)</code>, <code>D-Mem=350(2000)</code>, <code>Control=100(500)</code>.<br>
+        Adding a multiplier adds <code>300 ps</code> to ALU latency and <code>600</code> to ALU cost, but reduces executed instructions by <code>5%</code>. Find cycle time, speedup, and cost/performance ratio.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Cycle time (<code>lw</code> critical path)</strong>: Before = <code>400+200+30+120+350+30 = 1130 ps</code> | After = <code>1130+300 = 1430 ps</code><br>
+          • <strong>Speedup</strong>: <code>(1 / 0.95) × (1130 / 1430) = 0.83</code> (反而變慢)<br>
+          • <strong>Cost/Performance</strong>: Old cost = <code>1000+200+500+100+2000+2×30+3×10 = 3890</code> → New = <code>4490</code> (<code>1.15×</code>). Ratio = <code>1.15 / 0.83 = 1.39</code> (花更多錢卻變慢).
+        </div>
+      </div>
+
+      <h3>Ex Q4.4 — Next-PC Critical Path 與 Shift-left-2</h3>
+      <div class="q-en">
+        <code>I-Mem=200, Add=70, Mux=20, ALU=90, Regs=90, D-Mem=250, SignExt=15, ShiftLeft2=10</code>.<br>
+        Find cycle time for: (1) consecutive fetch, (2) unconditional PC-relative branch, (3) conditional PC-relative branch. When does <code>Shift-left-2</code> latency affect cycle time if only <code>beq</code> and <code>add</code> are supported?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>(1) Fetch consecutive</strong>: <code>200 ps</code> (I-Mem)<br>
+          • <strong>(2) Unconditional branch</strong>: <code>200 + 15 + 10 + 70 + 20 = 315 ps</code> (Shift-left-2 在關鍵路徑上)<br>
+          • <strong>(3) Conditional branch</strong>: <code>max(315, 200+90+20+90+20 = 420) = 420 ps</code><br>
+          • <strong>Shift-left-2 影響門檻</strong>: <code>420 - 315 = 105 ps</code>。只有當 Shift-left-2 延遲增加超過 <code>105 ps</code> 時，紅色目標路徑才會超越 <code>420 ps</code> 成為新的 Critical Path。
+        </div>
+      </div>
+
+      <h3>Ex Q4.5 — Sign-Extend 與 Data Memory 使用率</h3>
+      <div class="q-en">
+        Mix: <code>add 20%, addi 20%, not 0%, beq 25%, lw 25%, sw 10%</code>. Fraction of cycles using Data Memory? Fraction needing Sign-Extend?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Data Memory</strong>: <code>lw + sw = 25% + 10% = 35%</code><br>
+          • <strong>Sign-extend needed</strong>: <code>addi + beq + lw + sw = 20% + 25% + 25% + 10% = 80%</code> (每個 cycle 都在算，但 <code>add/not</code> 不用其結果).
+        </div>
+      </div>
+
+      <h3>Ex Q4.7 — 32-bit 機器碼的 Sign-Extend 與 ALU Control Inputs</h3>
+      <div class="q-en">
+        Instruction: <code>0000 0001 0100 1000 0100 1000 0010 0000</code> (<code>add $9, $10, $8</code>).<br>
+        Find outputs of Sign-extend &amp; Jump Shift-left-2, and inputs to ALU control unit.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Sign-extend (bits 15–0)</strong>: <code>0000 0000 0000 0000 0100 1000 0010 0000</code><br>
+          • <strong>Jump Shift-left-2 (bits 25–0 &lt;&lt; 2)</strong>: <code>0101 0010 0001 0010 0000 1000 0000</code><br>
+          • <strong>ALU control inputs</strong>: <code>ALUOp = 10</code> (R-type), <code>Funct[5:0] = 10 0000</code> (32).
+        </div>
+      </div>
+
+      <h3>Ex Q4.8 — Single-Cycle vs. Multi-Cycle vs. Pipelined</h3>
+      <div class="q-en">
+        <code>IF=250, ID=350, EX=150, MEM=300, WB=200</code>. Mix: <code>alu 45%, beq 20%, lw 20%, sw 15%</code>.<br>
+        Compare execution time of Single-cycle, Multi-cycle (<code>lw</code> 5 cycles, others 4 cycles), and Pipelined.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Single-cycle</strong>: <code>250+350+150+300+200 = 1250 ps</code><br>
+          • <strong>Pipelined</strong>: <code>T_pipe = 350 ps</code> (切最長 ID 後變 <code>300 ps</code>); <code>LW latency = 5×350 = 1750 ps</code>; 穩態每指令 ≈ <code>350 ps</code><br>
+          • <strong>Multi-cycle</strong>: <code>T_cycle = 350 ps</code>, <code>Avg CPI = 0.2×5 + 0.8×4 = 4.2</code> → <code>4.2 × 350 = 1470 ps/instr</code>.
+        </div>
+      </div>
+
+      <h3>Ex Q4.9 — ALU-ALU Forwarding Only 的陷阱！</h3>
+      <div class="q-en">
+        <code>I1: or r1,r2,r3</code> | <code>I2: or r2,r1,r4</code> | <code>I3: or r1,r1,r2</code>.<br>
+        Cycle times: No FW = <code>250ps</code>, Full FW = <code>300ps</code>, ALU-ALU FW only (<code>EX/MEM→EX</code> only, no <code>MEM/WB→EX</code>) = <code>290ps</code>.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解 (重點！為何 ALU-ALU Only 要補 2 個 NOP)</div>
+        <div class="ans-body">
+          • <strong>Dependencies</strong>: RAW <code>(I1,I2,r1), (I1,I3,r1), (I2,I3,r2)</code> | WAR <code>(I1,I2,r2), (I2,I3,r1)</code> | WAW <code>(I1,I3,r1)</code><br>
+          • <strong>No FW</strong>: <code>I1, nop, nop, I2, nop, nop, I3</code> → <code>(7+4)×250 = 2750 ps</code><br>
+          • <strong>Full FW</strong>: 0 NOP → <code>(3+4)×300 = 2100 ps</code> (Speedup = <code>1.31</code>)<br>
+          • <strong>ALU-ALU FW Only</strong>: <code>I1→I3 (r1)</code> 原本需 <code>MEM/WB→EX</code>，現在沒有所以要在 <code>I3</code> 前插 NOP。但插 1 個 NOP 後，<code>I2→I3 (r2)</code> 又變成隔 2 條無法用 <code>EX/MEM→EX</code>！所以必須插 <strong>2 個 NOP</strong> 讓 <code>I1</code>、<code>I2</code> 都完成 WB → <code>(5+4)×290 = 2610 ps</code> (Speedup = <code>1.05</code>).
+        </div>
+      </div>
+
+      <h3>Ex Q4.10 (1–2) — Single Memory Structural Hazard &amp; 4-Stage Pipeline</h3>
+      <div class="q-en">
+        <code>sw r16,12(r6); lw r16,8(r6); beq r5,r4,Label; add r5,r1,r4; slt r5,r15,r4</code>.<br>
+        (1) Single memory (both IF &amp; MEM): total cycles? Can NOPs eliminate it? (2) If EX and MEM overlap (4 stages), speedup?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>(1) Single memory</strong>: <code>sw</code> 與 <code>lw</code> 進入 MEM 時會擋住 <code>add</code> 與 <code>slt</code> 的 IF，共 stall 2 次 → <code>5 + 4 + 2 = 11 cycles</code>。<strong>不能用程式碼插 NOP 解決</strong>（NOP 也要 fetch），只能靠硬體偵測 stall 或拆開 I-Cache/D-Cache。<br>
+          • <strong>(2) 4-stage pipeline</strong>: Cycles <code>5+4=9</code> → <code>5+3=8</code>，Speedup = <code>9/8 = 1.13</code> (若新 stage 為 <code>max(150,190)+20 = 210ps</code>，則 <code>(9×200)/(8×210) = 1.07</code>).
+        </div>
+      </div>
+
+      <h3>Ex Q4.11 &amp; Q4.12 — Loop Stall 與 Forwarding 權衡</h3>
+      <div class="q-en">
+        <strong>Q4.11:</strong> <code>loop: lw r1,0(r1); and r1,r1,r2; lw r1,0(r1); lw r1,0(r1); beq r1,r0,loop</code> (perfect branch, full FW).<br>
+        <strong>Q4.12:</strong> <code>EX to 1st=5%, MEM to 1st=20%, EX to 2nd=5%, MEM to 2nd=10%, Both=10%</code>; <code>EX(no FW)=120, EX(full)=150</code>.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q4.11</strong>: 每次迴圈 5 指令 + 3 個 load-use stall (<code>lw→and</code>, <code>lw→lw</code>, <code>lw→beq</code>) = <strong>8 cycles/iter</strong>；所有 5 個 stage 同時做有用功的比例 = <strong>0%</strong>。<br>
+          • <strong>Q4.12</strong>: No FW <code>CPI = 1 + 2×0.35 + 0.15 = 1.85</code> (<code>46%</code> stall, <code>277.5 ps</code>) | Full FW <code>CPI = 1.20</code> (<code>17%</code> stall, <code>180 ps</code>, Speedup = <code>1.54</code>) | <code>EX/MEM only = 0.65 stalls (247.5 ps)</code> vs <code>MEM/WB only = 0.35 stalls (202.5 ps)</code>.
+        </div>
+      </div>
+
+      <h3>Ex Q4.13 — Reordering 與缺少 Hazard Detection Unit 的特例</h3>
+      <div class="q-en">
+        <code>I1: add r5,r2,r1</code> | <code>I2: lw r3,4(r5)</code> | <code>I3: lw r2,0(r2)</code> | <code>I4: or r3,r5,r3</code> | <code>I5: sw r3,0(r5)</code>.<br>
+        If processor has forwarding but NO hazard detection unit, what happens here?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • 雖然一般有 load-use hazard 時缺少偵測單元會出錯，但<strong>這段程式碼剛好會執行正確</strong>！因為 <code>I2 (lw r3)</code> 後面是 <code>I3 (lw r2)</code>，<code>I3 (lw r2)</code> 後面是 <code>I4 (or r3, r5, r3)</code>，沒有任何 <code>lw</code> 緊接著馬上被下一條指令讀取（有相依的 <code>I2→I4</code> 中間隔了 <code>I3</code>）。
         </div>
       </div>
     </section>
