@@ -403,6 +403,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
           <code>(D) !=</code> &nbsp;|&nbsp; <code>(E) ID/EX.RegisterRt</code> &nbsp;|&nbsp; <code>(F) 10</code><br>
           <code>(G) MEM/WB.RegWrite</code> &nbsp;|&nbsp; <code>(H) !</code> (or <code>not</code>) &nbsp;|&nbsp; <code>(I) ID/EX.RegisterRs</code> &nbsp;|&nbsp; <code>(J) ID/EX.RegisterRs</code> &nbsp;|&nbsp; <code>(K) 01</code><br>
           <code>(L) !</code> (or <code>not</code>) &nbsp;|&nbsp; <code>(M) ID/EX.RegisterRt</code> &nbsp;|&nbsp; <code>(N) ID/EX.RegisterRt</code> &nbsp;|&nbsp; <code>(O) 01</code>
+          <span class="zh">為什麼？(1) (A)(D) 寫 <code>!= 0</code> 是因為 <code>$0</code> 永遠為 0，不能轉送假值；(2) (C)(F) 寫 <code>10</code> 是因 MUX 選 <code>EX/MEM</code>（前 1 條 ALU 結果）；(3) (H)(L) 寫 <code>!</code> 是排除 Double Data Hazard，避免較舊的 <code>MEM/WB</code> 蓋過較新的 <code>EX/MEM</code>；(4) (K)(O) 寫 <code>01</code> 是選 <code>MEM/WB</code>。</span>
         </div>
       </div>
     </section>
@@ -418,11 +419,11 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">5.1 ~ 5.5 完整計算</div>
         <div class="ans-body">
-          • <strong>5.1 Clock cycle time</strong>: Pipelined = <code>max = 500 ps</code> | Non-pipelined = <code>400+300+500+350+450 = 2000 ps</code><br>
-          • <strong>5.2 Total latency of LW</strong>: Pipelined = <code>5 × 500 = 2500 ps</code> | Non-pipelined = <code>2000 ps</code><br>
-          • <strong>5.3 Split one stage in half</strong>: Split longest stage <strong>EX</strong> (500 → 250 ps). New clock cycle time = <code>max(400, 300, 250, 350, 450) = 450 ps</code><br>
-          • <strong>5.4 Data memory utilization</strong>: <code>Load + Store = 20% + 20% = 40%</code><br>
-          • <strong>5.5 Write-register port utilization</strong>: <code>ALU/Logic + Load = 45% + 20% = 65%</code>
+          • <strong>5.1 Clock cycle time</strong>: Pipelined = <code>max = 500 ps</code> | Non-pipelined = <code>400+300+500+350+450 = 2000 ps</code><span class="zh">管線所有 stage 共用一個 clock，只能遷就最慢的 EX (500 ps)；非管線必須跑完 5 個階段總和 (2000 ps)。</span>
+          • <strong>5.2 Total latency of LW</strong>: Pipelined = <code>5 × 500 = 2500 ps</code> | Non-pipelined = <code>2000 ps</code><span class="zh">LW 要經過 5 個 stage，管線化後每個 stage 都要等 500 ps，所以單一指令總延遲變長成 2500 ps。</span>
+          • <strong>5.3 Split one stage in half</strong>: Split longest stage <strong>EX</strong> (500 → 250 ps). New clock cycle time = <code>max(400, 300, 250, 350, 450) = 450 ps</code><span class="zh">切半最長的 EX (500→250) 後，新的瓶頸換成第二長的 WB (450 ps)。</span>
+          • <strong>5.4 Data memory utilization</strong>: <code>Load + Store = 20% + 20% = 40%</code><span class="zh">只有 lw (讀) 和 sw (寫) 會用到 Data Memory。</span>
+          • <strong>5.5 Write-register port utilization</strong>: <code>ALU/Logic + Load = 45% + 20% = 65%</code><span class="zh">只有 ALU 指令和 lw 會寫回暫存器（Jump/Branch/Store 不寫暫存器）。</span>
         </div>
       </div>
     </section>
@@ -440,12 +441,12 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
         <div class="ans-body">
           <img class="slide-img" src="img/q4_q6_overflow.png" alt="2025 Q4 Q6 Overflow" loading="lazy" />
           Cycle 6 時：<code>IF</code>=PC+4 後的下一個位置 (<code>54</code>), <code>ID</code>=<code>4C slt $15,$13,$8</code>, <code>EX</code>=<code>48 add</code>, <code>MEM</code>=<code>44 or</code>, <code>WB</code>=<code>40 and $14</code>：<br>
-          • <code>(f) = 54</code> (PC+4 output in IF/ID when PC=50 is fetched)<br>
-          • <code>(g) = $13</code> (ID stage `slt` Read register 1)<br>
-          • <code>(h) = $8</code> (ID stage `slt` Read register 2)<br>
-          • <code>(i) = $14</code> (WB stage `and` Write register from MEM/WB)<br>
-          • <code>(j) = $14</code> (Write register # passed into Register File)<br>
-          • <code>(k) = EX.Flush</code> (Control signal zeroing EX/MEM on overflow)
+          • <code>(f) = 54</code> (PC+4 output in IF/ID when PC=50 is fetched)<span class="zh">Cycle 6 時 IF 正在取 PC=50 的指令，所以 PC+4 加法器輸出 50+4 = 54。</span>
+          • <code>(g) = $13</code> (ID stage `slt` Read register 1)<span class="zh">ID 階段是 4C 的 <code>slt $15, $13, $8</code>，Rs 為 $13。</span>
+          • <code>(h) = $8</code> (ID stage `slt` Read register 2)<span class="zh">同一條指令的 Rt 為 $8。</span>
+          • <code>(i) = $14</code> (WB stage `and` Write register from MEM/WB)<span class="zh">WB 階段是 40 的 <code>and $14, $2, $5</code>，從 MEM/WB 傳出的目標暫存器是 $14。</span>
+          • <code>(j) = $14</code> (Write register # passed into Register File)<span class="zh">同一個目標暫存器編號 $14 繞回 Register File 的 Write Register 接腳。</span>
+          • <code>(k) = EX.Flush</code> (Control signal zeroing EX/MEM on overflow)<span class="zh">48 add 在 EX 溢位，必須用 EX.Flush 把 EX/MEM 控制訊號清 0，避免在 WB 寫入錯誤結果。</span>
         </div>
       </div>
     </section>
@@ -499,13 +500,16 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
         <div class="ans-body">
           • <strong>8.1 No forwarding — fraction of stall cycles?</strong><br>
           <code>Stall CPI = 2 × (5% + 15% + 5%) + 1 × (10% + 20%) = 0.5 + 0.3 = 0.8</code><br>
-          <code>Total CPI = 1 + 0.8 = 1.8</code> → Stall fraction = <code>0.8 / 1.8 = 44.4%</code><br><br>
+          <code>Total CPI = 1 + 0.8 = 1.8</code> → Stall fraction = <code>0.8 / 1.8 = 44.4%</code>
+          <span class="zh">為什麼？沒有 forwarding 時，任何「第 1 條就用到」的情況（EX to 1st, MEM to 1st, Both）都要停 2 個 cycle 等 WB；「第 2 條才用到」停 1 個 cycle。停頓佔比 = 停頓 CPI / 總 CPI = 0.8 / 1.8。</span><br>
           • <strong>8.2 Full forwarding — fraction of stall cycles?</strong><br>
-          只有 <code>MEM to 1st Only</code> 需 stall 1 cycle：<code>Stall CPI = 0.15</code>, <code>Total CPI = 1.15</code> → Stall fraction = <code>0.15 / 1.15 = 13.04%</code><br><br>
+          Only <code>MEM to 1st Only</code> stalls 1 cycle: <code>Stall CPI = 0.15</code>, <code>Total CPI = 1.15</code> → Stall fraction = <code>0.15 / 1.15 = 13.04%</code>
+          <span class="zh">為什麼？完整 forwarding 下只有 Load-Use（MEM to 1st Only, 15%）會停 1 個 cycle，其餘全靠前遞解決。</span><br>
           • <strong>8.3 Only EX/MEM forwarding vs. Only MEM/WB forwarding?</strong><br>
-          - <strong>EX/MEM only</strong>: <code>MEM_to_1st(2×0.15) + EX_to_2nd(0.10) + MEM_to_2nd(0.20) + Both(0.05)</code> *(或依題庫公式 `0.15 + 0.20 + 0.05 = 0.40`)*<br>
-          - <strong>MEM/WB only</strong>: <code>EX_to_1st(0.05) + MEM_to_1st(0.15) + Both(0.05)</code> *(題庫解答 `0.05 + 0.10 + 0.05 = 0.20`)*<br>
+          - <strong>EX/MEM only</strong>: <code>0.15 + 0.20 + 0.05 = 0.40</code><br>
+          - <strong>MEM/WB only</strong>: <code>0.05 + 0.10 + 0.05 = 0.20</code><br>
           → Fewer stall cycles with: <strong>MEM/WB</strong>
+          <span class="zh">為什麼？只有 EX/MEM 時，所有隔 2 條的相依（EX/MEM to 2nd）與 Load-Use 都無法前遞；只有 MEM/WB 時，所有隔 2 條的相依都能直接透過 MEM/WB 解決，所以 MEM/WB 停頓較少。</span>
         </div>
       </div>
     </section>
@@ -580,8 +584,8 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
           • <strong>(1) Always-T</strong>: <code>3 × (1 - 0.7) × 0.2 = 0.18</code><br>
           • <strong>(2) Always-NT</strong>: <code>3 × (1 - 0.3) × 0.2 = 0.42</code><br>
           • <strong>(3) 2-bit</strong>: <code>3 × (1 - 0.95) × 0.2 = 0.03</code><br>
-          • <strong>(4) Replace half branches with 1 ALU instr</strong>: <code>CPI = 1 + 0.03×0.5 = 1.015</code> → Speedup = <code>1.03 / 1.015 = 1.015</code><br>
-          • <strong>(5) Replace half branches with 2 ALU instrs</strong>: Extra 1 instr per replaced branch → <code>CPI = 1 + (1 + 3×0.05)×0.2×0.5 = 1.115</code> → Speedup = <code>1.03 / 1.115 = 0.910</code>
+          • <strong>(4) Replace half branches with 1 ALU instr</strong>: <code>CPI = 1 + 0.03×0.5 = 1.015</code> → Speedup = <code>1.03 / 1.015 = 1.015</code><span class="zh">1 條 branch 換 1 條 ALU，總指令數不變，但分支數量減半，所以 Extra CPI 減半（0.03 → 0.015），稍微加速。</span>
+          • <strong>(5) Replace half branches with 2 ALU instrs</strong>: Extra 1 instr per replaced branch → <code>CPI = 1 + (1 + 3×0.05)×0.2×0.5 = 1.115</code> → Speedup = <code>1.03 / 1.115 = 0.910</code><span class="zh">1 條 branch 換 2 條 ALU，每次替換多出 1 條指令（多 1 cycle），增加的週期比省下的 branch penalty 還多，所以反而變慢（Speedup &lt; 1）！</span>
         </div>
       </div>
 
