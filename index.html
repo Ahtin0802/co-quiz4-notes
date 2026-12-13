@@ -471,6 +471,7 @@
       <a href="#sec6">5. Exceptions (4.9)</a>
       <a href="#sec7">6. 畫圖題攻略</a>
       <a href="#sec4">7. 全英模板</a>
+      <a href="#sec8">8. 考場破題法</a>
     </nav>
   </header>
 
@@ -1047,6 +1048,98 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
         <div class="a">Understanding computer organization (pipelining, hazards, ILP, and hardware-software co-design) reveals how software maps to hardware execution. In the AI-driven era, where deep learning workloads are bottlenecked by compute throughput and memory bandwidth, this knowledge helps engineers write hardware-aware code, optimize parallel execution, and build efficient AI systems.
         <span class="zh">理解管線化、危障、指令級平行與軟硬體協同設計，能看清軟體如何映射到硬體執行。在以算力吞吐與記憶體頻寬為瓶頸的 AI 時代，這些知識能幫助工程師寫出硬體友善的程式、最佳化平行運算並打造高效能 AI 系統。</span></div>
       </div>
+    </section>
+
+    <section class="card" id="sec8">
+      <h2>8. Exam English Decoding Survival Guide <span class="zh">題目看不懂怎麼辦：考場 3 步驟破題法</span></h2>
+
+      <div class="warn-box">
+        <strong>Step 1 — Skip Background Fluff &amp; Jump to Action Verbs <span class="zh">先跳過廢話，直接找「問號 ?」與動作動詞</span></strong>
+        <p style="margin:6px 0 0;">Ignore long intro sentences like <em>"This exercise is intended to help you understand..."</em> or <em>"Consider a pipelined processor where..."</em>. Jump straight to the question mark or action verbs: <strong>Calculate / Determine / Identify / Draw / Explain / Fill in</strong>.</p>
+        <span class="zh">不要從第一字逐字翻譯！直接找最後的問號或動詞（計算 / 決定 / 找出 / 畫出 / 解釋 / 填入），90% 題型一看就知道考哪一題。</span>
+      </div>
+
+      <h3 style="margin-top:14px;">Step 2 — 12-Pattern Keyword-to-Solution Lookup Table <span class="zh">看到英文關鍵字 → 直接對應考法與解法</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Keyword in Question<span class="zh">題目關鍵字</span></th>
+              <th>What It Actually Asks<span class="zh">它其實在問什麼</span></th>
+              <th>Instant Action / Formula<span class="zh">考場直接動作 / 公式</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Draw all active data paths...</code></td>
+              <td>Highlight active datapath &amp; control signals for an instruction.<span class="zh">畫出某指令（如 LW / ADD / BEQ）走過的線並標控制訊號。</span></td>
+              <td>Trace IF → ID → EX → MEM → WB; write <code>RegDst / ALUSrc / MemtoReg / RegWrite / MemRead / MemWrite / Branch / ALUOp</code>.</td>
+            </tr>
+            <tr>
+              <td><code>Identify RAW, WAR or WAW</code></td>
+              <td>Find data dependencies between instructions.<span class="zh">找出指令間的相依性（真相依 vs 假相依）。</span></td>
+              <td>Look at <code>rd</code> (write) vs <code>rs1/rs2</code> (read): Write→Read = <strong>RAW</strong>, Read→Write = <strong>WAR</strong>, Write→Write = <strong>WAW</strong>.</td>
+            </tr>
+            <tr>
+              <td><code>no forwarding... how many nops</code></td>
+              <td>Insert <code>nop</code> bubbles without forwarding hardware.<span class="zh">沒有 Forwarding 時要插幾個 <code>nop</code> 才不會讀到舊值？</span></td>
+              <td>WB is at Cycle 5, ID is at Cycle 2 → distance &lt; 3 needs stalls: gap 1 = <strong>2 nops</strong>, gap 2 = <strong>1 nop</strong>, gap ≥ 3 = <strong>0 nop</strong>.</td>
+            </tr>
+            <tr>
+              <td><code>full forwarding... forgot hazard detection</code></td>
+              <td>Load-use hazard fails without a stall unit.<span class="zh">有 Forwarding 但忘了做 Load-Use 偵測時會發生什麼事？</span></td>
+              <td><code>lw</code> followed immediately by a consumer → consumer reads <strong>stale value</strong> at EX; must insert 1 <code>nop</code> or reorder.</td>
+            </tr>
+            <tr>
+              <td><code>Fill in the missing code (A)~(O)</code></td>
+              <td>Complete Forwarding / Hazard Detection Unit Verilog/C logic.<span class="zh">填空題：補齊 Forwarding Unit 或 Hazard Detection Unit 條件式。</span></td>
+              <td>Check EX/MEM (<code>10</code>) &amp; MEM/WB (<code>01</code>) with <code>RegWrite &amp;&amp; Rd != 0</code>; Load-Use sets <code>PCWrite=0, IF/IDWrite=0, mux=0</code>.</td>
+            </tr>
+            <tr>
+              <td><code>clock cycle time / latency of LW</code></td>
+              <td>Compare Single-Cycle vs Pipelined clock period &amp; latency.<span class="zh">比較 Single-Cycle 與 Pipeline 的時脈週期與單一指令延遲。</span></td>
+              <td>Single-Cycle period = <code>sum(all stages)</code>; Pipeline period = <code>max(stage latencies)</code>; Pipeline latency = <code>5 × clock_period</code>.</td>
+            </tr>
+            <tr>
+              <td><code>split one stage into two...</code></td>
+              <td>Recompute new pipeline clock period after splitting a bottleneck stage.<span class="zh">把最慢的那一階拆成兩半後，新的時脈週期是多少？</span></td>
+              <td>Halve that stage's latency, then take the new <code>max(...)</code> across all stages.</td>
+            </tr>
+            <tr>
+              <td><code>utilization of data memory / write-register</code></td>
+              <td>Fraction of instructions that actively use D-Mem or RegWrite.<span class="zh">多少比例的指令真的有用到資料記憶體或寫回暫存器？</span></td>
+              <td>D-Mem = <code>%lw + %sw</code>; RegWrite = <code>%ALU + %lw</code> (exclude <code>sw</code> &amp; <code>beq</code>).</td>
+            </tr>
+            <tr>
+              <td><code>What fraction of cycles are we stalling</code></td>
+              <td>Find extra stall cycles per instruction.<span class="zh">有多少比例的週期花在 Stall（發呆）？</span></td>
+              <td><code>Extra_stall_CPI / (1 + Extra_stall_CPI)</code> (e.g. Load-Use: <code>%lw × %hazard × 1</code>; Branch: <code>%branch × %mispredict × penalty</code>).</td>
+            </tr>
+            <tr>
+              <td><code>Which exceptions... stage detected</code></td>
+              <td>Identify exception type, stage detected, and pipeline flush action.<span class="zh">哪個階段偵測到哪種例外？硬體如何處理？</span></td>
+              <td>IF: Page fault / misaligned; ID: Undefined opcode; EX: Arithmetic overflow; MEM: Data access fault. Save <code>EPC/Cause</code>, flush, jump to handler.</td>
+            </tr>
+            <tr>
+              <td><code>two-bit predictor... top left</code></td>
+              <td>Trace 2-bit saturating counter states &amp; accuracy.<span class="zh">畫/算 2-bit 分支預測器狀態轉移與命中率。</span></td>
+              <td>Start at Strongly Taken / Not Taken as specified; Taken moves toward ST (+1, cap 3), Not Taken toward SNT (-1, floor 0).</td>
+            </tr>
+            <tr>
+              <td><code>move branch decision from MEM to ID</code></td>
+              <td>Effect of early branch resolution in ID stage.<span class="zh">把 Branch 判斷從 MEM 提前到 ID 會帶來什麼影響？</span></td>
+              <td>Branch penalty drops from <strong>3 cycles → 1 cycle</strong>, but adds comparator + forwarding in ID (may need 1–2 extra stall cycles before <code>beq</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:16px;">Step 3 — When Still Stuck on Exam Day <span class="zh">如果還是卡住，考場保命 3 招</span></h3>
+      <ul>
+        <li><strong>Read code, tables &amp; units first:</strong> Even if prose is hard, look at instruction lists (<code>ld/add/beq</code>), stage latencies (<code>ps</code>), or percentages (<code>%</code>) — the numbers tell you which formula applies.<span class="zh">先看程式碼、表格與單位（<code>ps</code>、<code>%</code>、<code>cycles</code>），數字本身就會告訴你該代哪個公式。</span></li>
+        <li><strong>Secure easy points first:</strong> Do drawing, <code>(A)~(O)</code> fill-in-the-blank, 2-bit predictor, and exception table questions before long word problems.<span class="zh">先拿穩畫圖題、填空題、2-bit 預測表與例外表格等必得分數。</span></li>
+        <li><strong>Write formulas &amp; steps for partial credit:</strong> Even if unsure of the final number, write down the equation (e.g., <code>CPI = 1 + stall</code>, <code>T_pipe = max(IF, ID, EX, MEM, WB)</code>) and intermediate steps.<span class="zh">不確定最後數字也要寫出公式與推導步驟，爭取步驟分。</span></li>
+      </ul>
     </section>
   </main>
 
