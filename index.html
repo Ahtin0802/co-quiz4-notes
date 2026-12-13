@@ -100,10 +100,8 @@
       margin: 0 auto;
       padding: 6px 16px 10px;
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     nav.quick-nav::-webkit-scrollbar { display: none; }
     nav.quick-nav a {
@@ -415,6 +413,20 @@
     .sig-chip.hi { border-color: var(--accent); color: var(--accent); font-weight: 700; }
     .sig-chip.warn { border-color: var(--red); color: var(--red); font-weight: 700; }
     .sig-chip.ok { border-color: var(--green); color: var(--green); font-weight: 700; }
+    .slide-img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0 12px;
+      background: #ffffff;
+      display: block;
+    }
+    .img-cap {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: -6px 0 12px;
+    }
   </style>
 </head>
 <body>
@@ -896,30 +908,31 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
     <!-- Section 7: 畫圖題必考攻略 -->
     <section class="card" id="sec7">
-      <h2>6. 畫圖題必考攻略 (Drawing &amp; Diagram Guide)</h2>
+      <h2>6. 畫圖題必考攻略 (講義原圖直接看)</h2>
 
-      <h3>圖型 A：Cycle N 結束時的 Active Datapath 畫線題 (2025 Q4 Q1)</h3>
-      <ol>
-        <li><strong>先寫出每個 Stage 的指令</strong>：從最後一條指令當作 <code>IF</code> 或 <code>ID</code> 往前排（注意題目給 4 條還是 5 條！若只給 4 條如 <code>lw; sw; add; sub</code>，Cycle 5 結束時 <code>lw=WB, sw=MEM, add=EX, sub=ID</code>，<strong>IF 是空的不要畫 PC+4/I-Mem</strong>）。</li>
-        <li><strong>由右往左畫（WB → MEM → EX → ID）</strong>：
-          <ul>
-            <li><strong>WB 指令</strong>：從 <code>MEM/WB</code> 拉線經過最右邊 <code>MemtoReg MUX</code>，沿下方長線繞回 <code>Register File</code> 的 <code>WD</code> 與 <code>WN</code>（<code>lw</code> 選 1，R-type 選 0）。</li>
-            <li><strong>MEM 指令</strong>：從 <code>EX/MEM</code> 拉進 <code>Data Memory</code> 的 <code>ADDR</code>（<code>sw</code> 還要把 <code>RD2</code> 拉進 <code>WD</code>；<code>lw</code> 從 <code>RD</code> 拉進 <code>MEM/WB</code>；R-type 繞過 Data Mem 直接進 <code>MEM/WB</code>）。</li>
-            <li><strong>EX 指令</strong>：從 <code>ID/EX</code> 進 <code>ALUSrc MUX</code>（R-type 選 <code>RD2</code>，<code>lw/sw</code> 選 <code>Sign-extend</code>）→ <code>ALU</code> → <code>EX/MEM</code>（別忘了左下角目標暫存器編號 <code>rt/rd</code> 的線也要進 <code>EX/MEM</code>）。</li>
-            <li><strong>ID 指令</strong>：從 <code>IF/ID</code> 拉 <code>RN1, RN2</code> 進 <code>Register File</code>，並拉低 16 位進 <code>Sign-extend</code>，再全部送進 <code>ID/EX</code>。</li>
-          </ul>
-        </li>
-      </ol>
+      <h3>圖型 A：Cycle 5 結束時的 Active Datapath 畫線題 (2025 Q4 Q1 &amp; CA04 p.165)</h3>
+      <img class="slide-img" src="img/q4_q1_cycle5.png" alt="2025 Q4 Q1 Cycle 5 Active Datapath" loading="lazy" />
+      <div class="img-cap">▲ 2025 Q4 Q1 原題與解答：注意 4 條指令在 Cycle 5 結束時只有 WB/MEM/EX/ID 有訊號線，IF 空白不畫！</div>
+      <img class="slide-img" src="img/ca04_cycle5.png" alt="CA04 p.165 Cycle 5" loading="lazy" />
+      <div class="img-cap">▲ 講義 CA04 p.165：對照 Cycle 5 各顏色路徑（橘=LW WB、藍=SW MEM、綠=ADD EX、黃=SUB ID）</div>
 
-      <h3>圖型 B：Multi-Clock-Cycle Pipeline 執行時序圖 (115 HW4-2 Q2/Q5, 2025 Q4 Q3.3)</h3>
-      <ul>
-        <li>每條指令佔一列，橫軸為 <code>CC1, CC2, CC3...</code>。</li>
-        <li>遇到 <strong>Load-Use Stall</strong>：該指令在 <code>ID</code> 重複一次（或寫 <code>ID*</code>），下一條在 <code>IF</code> 重複一次（<code>IF*</code>），中間插入一行 <code>nop / bubble</code>。</li>
-        <li>遇到 <strong>Branch Misprediction</strong> 或 <strong>Exception</strong>：錯誤路徑或觸發例外的指令後面畫 <code>nop (flushed)</code>，<strong>下一個 cycle</strong> 立即從正確目標或 Handler 第一條指令開始 <code>IF</code>！</li>
-      </ul>
+      <h3>圖型 B：Pipeline Datapath + Forwarding + Stall 原圖 (CA04 p.206, p.228)</h3>
+      <img class="slide-img" src="img/ca04_forwarding.png" alt="CA04 p.206 Forwarding Paths" loading="lazy" />
+      <div class="img-cap">▲ 講義 CA04 p.206：Forwarding Paths（EX/MEM→EX 與 MEM/WB→EX）</div>
+      <img class="slide-img" src="img/ca04_stall_cycle4.png" alt="CA04 p.228 Load-Use Stall" loading="lazy" />
+      <div class="img-cap">▲ 講義 CA04 p.228：Load-Use Hazard 觸發 Stall（PCWrite=0, IF/IDWrite=0, ID/EX 插入 bubble）</div>
 
-      <h3>圖型 C：2-Bit Branch Predictor 狀態機圖 (2025 Q4 Q7)</h3>
-      <p>考前直接記住四個圓圈的位置：<strong>左上 Strong Taken → 右上 Weak Taken → 右下 Weak Not Taken → 左下 Strong Not Taken</strong>，追蹤時畫 4 欄表格：<code>Outcome | State Before | Predict | C/I | Next State</code>，就能 100% 算對前 N 次與無限循環穩態準確率！</p>
+      <h3>圖型 C：Branch 移到 ID 階段 &amp; 2-Bit Branch Predictor (CA04 p.251, p.267)</h3>
+      <img class="slide-img" src="img/ca04_branch_id.png" alt="CA04 p.251 Branch in ID" loading="lazy" />
+      <div class="img-cap">▲ 講義 CA04 p.251：Branch 移到 ID（Branch Target Adder + Equality Test Comparator + IF.Flush）</div>
+      <img class="slide-img" src="img/ca04_2bit.png" alt="CA04 p.267 2-Bit Predictor" loading="lazy" />
+      <div class="img-cap">▲ 講義 CA04 p.267：2-Bit Branch Predictor 狀態圖（連續猜錯兩次才改變方向）</div>
+
+      <h3>圖型 D：Exception (Overflow in EX at Cycle 6) 原圖 (CA04 p.294 &amp; 2025 Q4 Q6)</h3>
+      <img class="slide-img" src="img/ca04_exception_ex6.png" alt="CA04 p.294 Exception Clock 6" loading="lazy" />
+      <div class="img-cap">▲ 講義 CA04 p.294：Clock 6 偵測到 add overflow，觸發 IF.Flush / ID.Flush / EX.Flush</div>
+      <img class="slide-img" src="img/q4_q6_overflow.png" alt="2025 Q4 Q6 Overflow" loading="lazy" />
+      <div class="img-cap">▲ 2025 Q4 Q6 考題原圖：(f)=54, (g)=$13, (h)=$8, (i)=$14, (j)=$14, (k)=EX.Flush</div>
     </section>
 
     <!-- Section 4: English Answer Templates -->

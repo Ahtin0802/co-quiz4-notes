@@ -87,10 +87,8 @@
       margin: 0 auto;
       padding: 6px 16px 10px;
       display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      flex-wrap: wrap;
+      gap: 6px;
     }
     nav.quick-nav::-webkit-scrollbar { display: none; }
     nav.quick-nav a {
@@ -201,6 +199,15 @@
     th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
     .center { text-align: center; }
+    .slide-img {
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 8px 0 12px;
+      background: #ffffff;
+      display: block;
+    }
     details.extra {
       background: var(--surface);
       border: 1px dashed var(--border);
@@ -269,6 +276,7 @@
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解與畫圖口訣</div>
         <div class="ans-body">
+          <img class="slide-img" src="img/q4_q1_cycle5.png" alt="2025 Q4 Q1 Cycle 5" loading="lazy" />
           <p>先列出第 5 個 cycle 每條指令所在的 stage（從最後一條往回推）：</p>
           <ul>
             <li><strong>WB</strong>：<code>lw $t0, 10($t1)</code> → 從 <code>MEM/WB</code> 取出 Data Memory 讀出的資料，經最右邊 <code>MemtoReg MUX (1)</code> 繞回 Register File 的 <code>Write Data (WD)</code> 與 <code>Write Register (WN=$t0)</code>。</li>
@@ -418,6 +426,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">答案 (f)~(k) 與位置對照</div>
         <div class="ans-body">
+          <img class="slide-img" src="img/q4_q6_overflow.png" alt="2025 Q4 Q6 Overflow" loading="lazy" />
           Cycle 6 時：<code>IF</code>=PC+4 後的下一個位置 (<code>54</code>), <code>ID</code>=<code>4C slt $15,$13,$8</code>, <code>EX</code>=<code>48 add</code>, <code>MEM</code>=<code>44 or</code>, <code>WB</code>=<code>40 and $14</code>：<br>
           • <code>(f) = 54</code> (PC+4 output in IF/ID when PC=50 is fetched)<br>
           • <code>(g) = $13</code> (ID stage `slt` Read register 1)<br>
@@ -439,6 +448,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">7.1 ~ 7.3 追蹤解答</div>
         <div class="ans-body">
+          <img class="slide-img" src="img/ca04_2bit.png" alt="2-Bit Branch Predictor" loading="lazy" />
           • <strong>7.1</strong>: Always-taken = <code>3/8 = 37.5%</code> | Always-not-taken = <code>5/8 = 62.5%</code><br>
           • <strong>7.2 (First 5, start 11)</strong>: Outcomes <code>T, NT, NT, T, NT</code> → States: <code>11(C)→11(I)→10(I)→00(I)→01(I)</code> → <code>C, I, I, I, I</code> → <strong>1/5 = 20%</strong><br>
           • <strong>7.3 (Forever)</strong>: First 8: <code>C, I, I, I, I, C, I, C</code>; steady-state loop repeats <code>I, C, C, I, C, C, I, C</code> → <strong>5/8 = 62.5%</strong>
