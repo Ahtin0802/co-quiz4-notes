@@ -717,16 +717,27 @@
 
     <!-- Section 3: Data Hazards -->
     <section class="card" id="sec3">
-      <h2>3. Data Hazards: Forwarding vs. Stalling (4.7)</h2>
+      <h2>3. Data Hazards: Forwarding vs. Stalling (4.7)<span class="zh">資料危障：前遞與停頓（原理解析）</span></h2>
 
-      <h3>3.1 Structural, RAW, WAR, WAW</h3>
+      <h3>3.1 Structural, RAW, WAR, WAW<span class="zh">結構危障與三種資料相依性</span></h3>
       <ul>
-        <li><strong>Structural Hazard</strong>: 單一記憶體同時要給 IF 與 MEM 用。<strong>插入 NOP 無法解決</strong>（因為 NOP 本身也要從記憶體 fetch），解法是拆成 <strong>Instruction Memory (I-Cache)</strong> 與 <strong>Data Memory (D-Cache)</strong>。</li>
-        <li><strong>RAW (Read After Write)</strong>: 唯一會在 5-stage in-order MIPS pipeline 造成 data hazard 的相依性。</li>
-        <li><strong>WAR / WAW</strong>: Name dependencies。<strong>不會</strong>在 5-stage in-order MIPS pipeline 造成 hazard，因為讀取固定在 <strong>ID</strong>、寫入固定在 <strong>WB</strong>，且依程式順序執行。</li>
+        <li><strong>Structural Hazard</strong>: A single memory cannot serve IF and MEM in the same cycle. <strong>Inserting NOPs in code cannot fix it</strong> (NOP itself must be fetched in IF); fix by separating <strong>I-Cache</strong> and <strong>D-Cache</strong>.
+        <span class="zh">單一記憶體同時要給 IF 與 MEM 用。程式碼插 NOP 無法解決（因 NOP 也要從記憶體 fetch），解法是將指令記憶體與資料記憶體分開。</span></li>
+        <li><strong>RAW (Read After Write)</strong>: True data dependence — <code>I2</code> reads before <code>I1</code> writes. <strong>Only RAW causes data hazards</strong> in an in-order 5-stage MIPS pipeline.
+        <span class="zh">真資料相依（先寫後讀）：I2 需要 I1 還沒寫回的結果，是 5 階段循序 MIPS 管線唯一會發生的資料危障。</span></li>
+        <li><strong>WAR / WAW</strong>: Name dependencies. <strong>Cannot occur</strong> in 5-stage in-order MIPS because all reads happen in <strong>ID</strong> and all writes happen in <strong>WB</strong> in strict program order.
+        <span class="zh">名稱相依（先讀後寫／寫後寫）：不會發生，因為所有指令都依序在 ID 讀暫存器、在 WB 寫暫存器，後面指令不可能比前面早寫入。</span></li>
       </ul>
 
-      <h3>3.2 NOP &amp; Stall Rules (寫入在前半週期，讀取在後半週期)</h3>
+      <h3>3.2 Why 2 NOPs / 1 Stall? (Write in 1st half, Read in 2nd half)<span class="zh">為什麼要補 2 個 NOP？為什麼 Load-Use 仍要停 1 週期？</span></h3>
+      <ul>
+        <li><strong>No Forwarding</strong>: Producer writes in <strong>WB (t+4, 1st half)</strong>, consumer reads in <strong>ID (2nd half)</strong>. Next instr (ID at t+2) is 2 cycles early → <strong>2 NOPs</strong>; 2nd instr (ID at t+3) is 1 cycle early → <strong>1 NOP</strong>; 3rd instr (ID at t+4) → <strong>0 NOPs</strong>.
+        <span class="zh">無前遞時，寫回在 WB (t+4 前半拍)，讀取在 ID (後半拍)：下一條指令早了 2 拍需補 2 NOP；下兩條早了 1 拍需補 1 NOP；下三條剛好同週期先寫後讀不需補。</span></li>
+        <li><strong>Full Forwarding &amp; Load-Use Hazard</strong>: ALU result is ready at end of <strong>EX</strong> (0 stall via <code>EX/MEM → EX</code>), but <code>lw</code> data is NOT ready until end of <strong>MEM</strong>! The next instruction's EX happens too early, so <strong>1 stall (bubble)</strong> is required, then <code>MEM/WB → EX</code> forwards it.
+        <span class="zh">完整前遞下，ALU 運算在 EX 結束就可用（0 stall）；但 lw 資料到 MEM 結束才讀出，緊接著的指令進入 EX 時資料還沒好，必須停 1 個週期（bubble），再用 MEM/WB → EX 送進去。</span></li>
+        <li><strong>Double Data Hazard</strong>: When both <code>EX/MEM</code> and <code>MEM/WB</code> write the same register, <code>EX/MEM</code> holds the <strong>newer</strong> value, so MEM hazard must exclude EX hazard using <code>!(EX hazard)</code>.
+        <span class="zh">雙重危障時，EX/MEM 存的是較新的結果，因此 MEM hazard 條件必須加上 !(EX hazard) 排除，以免用舊值覆蓋新值。</span></li>
+      </ul>
       <div class="table-wrap">
         <table>
           <thead>
@@ -739,7 +750,7 @@
           </tbody>
         </table>
       </div>
-      <p><small>註：若沒有 Load-Use Hazard Detection Unit，<code>lw</code> 後緊接的指令會在 EX 階段讀到 Register File 的舊值（錯誤值）。</small></p>
+      <p><small>If the Load-Use Hazard Detection Unit is missing, the instruction after <code>lw</code> reads a stale (wrong) value in EX.<span class="zh">若忘記做 Load-Use 偵測單元，lw 後緊接的指令會在 EX 階段讀到 Register File 的舊值（錯誤值）。</span></small></p>
 
       <h3>3.3 Forwarding Unit 邏輯 (2025 Q4 Q4 填空必考！)</h3>
       <p>MUX 控制值：<code>00</code> = ID/EX (原值) | <code>10</code> = EX/MEM (前 1 條 ALU) | <code>01</code> = MEM/WB (前 2 條 WB)</p>
