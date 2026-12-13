@@ -1209,22 +1209,46 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       setWire('pw-fwd-ex', 'fwd-ex', !!c.fwdEx);
       setWire('pw-fwd-mem', 'fwd-mem', !!c.fwdMem);
 
-      // Render cycle timeline table
-      let thead = '<thead><tr><th>Cycle</th>';
+      // Render Multi-Clock-Cycle Pipeline Diagram (Lecture Style: Rows=Instructions, Cols=CC1..CCn)
+      let thead = '<thead><tr><th>Instruction</th>';
       sc.cycles.forEach((_, idx) => {
         const bg = idx === curCycleIdx ? 'style="background:var(--accent);color:var(--inv-text);"' : '';
-        thead += `<th class="center" ${bg}><a href="javascript:void(0)" onclick="curCycleIdx=${idx};renderPipe();" style="color:inherit;text-decoration:none;">C${idx+1}</a></th>`;
+        thead += `<th class="center" ${bg}><a href="javascript:void(0)" onclick="curCycleIdx=${idx};renderPipe();" style="color:inherit;text-decoration:none;">CC${idx+1}</a></th>`;
       });
       thead += '</tr></thead>';
-      const stages = [['IF','if'],['ID','id'],['EX','ex'],['MEM','mem'],['WB','wb']];
+
+      const rows = [];
+      if (curPipeKey === 'normal') {
+        sc.insts.forEach((inst, i) => rows.push({ label: inst, start: i }));
+      } else if (curPipeKey === 'fwd') {
+        sc.insts.forEach((inst, i) => rows.push({ label: inst, start: i }));
+      } else if (curPipeKey === 'loaduse') {
+        rows.push({ label: sc.insts[0], stages: ['IF','ID','EX','MEM','WB'] });
+        rows.push({ label: 'and becomes nop', offset: 1, stages: ['IF','ID','nop','nop','nop'] });
+        rows.push({ label: sc.insts[1], offset: 2, stages: ['IF','ID','EX','MEM','WB'] });
+        rows.push({ label: sc.insts[2], offset: 3, stages: ['IF','ID','EX','MEM','WB'] });
+      }
+
       let tbody = '<tbody>';
-      stages.forEach(([label, key]) => {
-        tbody += `<tr><td><strong>${label}</strong></td>`;
-        sc.cycles.forEach((cyc, idx) => {
-          const val = cyc[key];
-          const hi = idx === curCycleIdx ? 'font-weight:700;color:var(--accent);' : '';
-          const bad = (val === 'bubble' || val.includes('*')) ? 'color:var(--red);' : '';
-          tbody += `<td class="center" style="${hi}${bad}">${val}</td>`;
+      rows.forEach((row) => {
+        tbody += `<tr><td style="white-space:nowrap;"><code>${row.label}</code></td>`;
+        const stageNames = ['IF','ID','EX','MEM','WB'];
+        sc.cycles.forEach((_, cIdx) => {
+          let cell = '';
+          if (row.stages) {
+            const off = row.offset || 0;
+            if (cIdx >= off && cIdx < off + row.stages.length) {
+              cell = row.stages[cIdx - off];
+            }
+          } else {
+            const sIdx = cIdx - row.start;
+            if (sIdx >= 0 && sIdx < 5) cell = stageNames[sIdx];
+          }
+          const isCur = cIdx === curCycleIdx;
+          const isNop = cell === 'nop';
+          const bg = isCur ? 'background:var(--surface-2);font-weight:700;' : '';
+          const style = isNop ? `${bg}font-style:italic;color:var(--muted);` : bg;
+          tbody += `<td class="center" style="${style}">${cell || ''}</td>`;
         });
         tbody += '</tr>';
       });
