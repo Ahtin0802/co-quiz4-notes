@@ -604,15 +604,101 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       </div>
     </section>
 
-    <!-- 115 HW4-2 Q5 & Q6 -->
+    <!-- 115 HW4-2 Complete Q1-Q6 -->
     <section class="card" id="hw115">
-      <h2>115 HW4-2 重點題 (Q5 Branch + Delay Slot / Q6 Scheduling)</h2>
+      <h2>115 HW4-2 完整題目與解答 (Q1 ~ Q6)</h2>
+
+      <h3>Q1 (15%). Pipeline Clock Cycle, Latency, Utilization &amp; Speedup<span class="zh">管線時脈週期、總延遲、使用率與加速比</span></h3>
+      <div class="q-en">
+        Stages: <code>IF=450ps, ID=350ps, EX=550ps, MEM=400ps, WB=500ps</code>.<br>
+        Mix: <code>ALU/Logic=45%, Jump/Branch=20%, Load=20%, Store=15%</code>.
+        <span class="zh">題意：求 (a) 管線與非管線時脈週期、(b) LW 總延遲、(c) 切半一個 stage 後的新時脈、(d) Data Mem 使用率、(e) 暫存器寫入埠使用率、(f) 管線對單週期的近似加速比。</span>
+      </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">Q5 &amp; Q6 快速核對</div>
+        <div class="ans-tag">Q1 (a)~(f) 解答</div>
         <div class="ans-body">
-          • <strong>Q5(a) No delay slot, resolved in MEM, Predict-Taken</strong>: <code>beq r2 (NT)</code> 罰 3 cycles，<code>beq r3 (T)</code> 罰 0，第二次 <code>beq r2 (T)</code> 罰 0（或依實作 2+0+0+load-use）；重點是<strong>Data hazard stall + Branch misprediction penalty + 4 drain</strong>。<br>
-          • <strong>Q5(b) Delay slots, resolved in ID</strong>: <code>beq</code> 後面那條指令<strong>永遠執行</strong>，若 <code>beq</code> 依賴前一條 <code>lw</code>（如 <code>lw r2 → beq r2</code>），在 ID 判斷需要 <strong>stall 2 cycles</strong>（與 Q5(a) 在 EX 判斷只 stall 1 cycle 不同！）。<br>
-          • <strong>Q6 Code Scheduling</strong>: 把 <code>lw $t3, 16($t7)</code> 移到 <code>lw $t1, 8($t7)</code> 後面（<code>add $t2</code> 前面），即可消除所有 load-use stalls，總週期從 <code>13</code> 降到 <code>11</code>，Speedup = <code>13/11 = 1.18</code>。
+          • <strong>(a)</strong> Pipelined = <code>max = 550 ps</code> | Single-cycle = <code>450+350+550+400+500 = 2250 ps</code><br>
+          • <strong>(b)</strong> LW Latency: Pipelined = <code>5 × 550 = 2750 ps</code> | Single-cycle = <code>2250 ps</code><br>
+          • <strong>(c)</strong> Split longest <strong>EX</strong> (550 → 275 ps) → New cycle = <code>max(450, 350, 275, 400, 500) = 500 ps</code> (limited by WB)<br>
+          • <strong>(d)</strong> Data Mem utilization = <code>20% + 15% = 35%</code><br>
+          • <strong>(e)</strong> Write-register port = <code>45% + 20% = 65%</code><br>
+          • <strong>(f)</strong> Speedup ≈ <code>2250 / 550 = 45/11 ≈ 4.09</code>
+        </div>
+      </div>
+
+      <h3>Q2 (30%). 5-Stage Pipelined Datapath &amp; Control Tracing<span class="zh">5 階段管線資料路徑與控制訊號追蹤</span></h3>
+      <div class="q-en">
+        <code>I1(800): lw $8, 12($2)</code> | <code>I2(804): sub $9, $3, $4</code> | <code>I3(808): sw $5, 8($6)</code> | <code>I4(812): and $10, $11, $12</code> | <code>I5(816): or $13, $14, $15</code>.<br>
+        Regs: <code>$2=100, $3=25, $4=9, $5=37, $6=200, $11=12, $12=10, $14=8, $15=3</code>. Mem: <code>[112]=47, [208]=0, [300]=10</code>.
+        <span class="zh">題意：(a) 畫出執行時序圖 (b) CC4, 5, 6 的控制訊號 (c) CC4, 5, 6 各元件輸入輸出值 (d) CC5 結束時四個 pipeline registers 內容 (e) CC5 寫入暫存器編號來源與錯誤後果 (f) 最終暫存器/記憶體值與寫入週期。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q2 (a)~(f) 完整解答</div>
+        <div class="ans-body">
+          • <strong>(a) Pipeline Diagram</strong>: <code>I1</code>(CC1–5), <code>I2</code>(CC2–6), <code>I3</code>(CC3–7), <code>I4</code>(CC4–8), <code>I5</code>(CC5–9). Total = <code>9 cycles</code>.<br><br>
+          • <strong>(b) Control Signals (CC4 / CC5 / CC6)</strong>:<br>
+          - <strong>CC4</strong>: ID(<code>sw</code>): <code>RegDst=X, ALUOp=00, ALUSrc=1, Branch=0, MemRead=0, MemWrite=1, RegWrite=0, MemtoReg=X</code> | EX(<code>sub</code>, from ID/EX): <code>1, 10, 0</code> | MEM(<code>lw</code>, from EX/MEM): <code>0, 1, 0</code> | WB(init, from MEM/WB): <code>0, 0</code><br>
+          - <strong>CC5</strong>: ID(<code>and</code>): <code>1, 10, 0, 0, 0, 0, 1, 0</code> | EX(<code>sw</code>): <code>X, 00, 1</code> | MEM(<code>sub</code>): <code>0, 0, 0</code> | WB(<code>lw</code>): <code>1, 1</code><br>
+          - <strong>CC6</strong>: ID(<code>or</code>): <code>1, 10, 0, 0, 0, 0, 1, 0</code> | EX(<code>and</code>): <code>1, 10, 0</code> | MEM(<code>sw</code>): <code>0, 0, 1</code> | WB(<code>sub</code>): <code>1, 0</code><br><br>
+          • <strong>(c) Datapath Values (CC4 / CC5 / CC6)</strong>:<br>
+          - <strong>CC4</strong>: I-Mem(<code>812</code>, <code>and</code>), PC+4=<code>816</code> | RegFile(<code>R1=6→200, R2=5→37, W=No</code>) | ALU(<code>25, 9, 0110→16</code>) | D-Mem(<code>Addr=112, RD=47, W=No</code>) | MUX(<code>ALUSrc=0→9, RegDst=1→9, MemtoReg=0→N/A</code>)<br>
+          - <strong>CC5</strong>: I-Mem(<code>816</code>, <code>or</code>), PC+4=<code>820</code> | RegFile(<code>R1=11→12, R2=12→10, WR=8, WD=47, W=Yes</code>) | ALU(<code>200, 8, 0010→208</code>) | D-Mem(<code>Addr=16, WD=9, RD=N/A, W=No</code>) | MUX(<code>ALUSrc=1→8, RegDst=X, MemtoReg=1→47</code>)<br>
+          - <strong>CC6</strong>: I-Mem(<code>820</code>, <code>nop</code>), PC+4=<code>824</code> | RegFile(<code>R1=14→8, R2=15→3, WR=9, WD=16, W=Yes</code>) | ALU(<code>12, 10, 0000→8</code>) | D-Mem(<code>Addr=208, WD=37, RD=N/A, W=Yes</code>) | MUX(<code>ALUSrc=0→10, RegDst=1→10, MemtoReg=0→16</code>)<br><br>
+          • <strong>(d) Pipeline Registers at end of CC5</strong>:<br>
+          - <code>IF/ID</code>: <code>PC+4=820</code>, <code>Instr = or $13,$14,$15</code><br>
+          - <code>ID/EX</code> (<code>and</code>): <code>WB=10, M=000, EX=1100, PC+4=816, RD1=12, RD2=10, SignExt=20516 (0x5024), rt=12, rd=10</code><br>
+          - <code>EX/MEM</code> (<code>sw</code>): <code>WB=0X, M=001, BranchTarget=844, Zero=0, ALUResult=208, RD2=37, DestReg=X(5)</code><br>
+          - <code>MEM/WB</code> (<code>sub</code>): <code>WB=10, ReadData=N/A, ALUResult=16, DestReg=9</code><br><br>
+          • <strong>(e)</strong> Provided by <strong><code>MEM/WB</code></strong> (<code>$8</code>). If taken from <code>rt</code> of <code>IF/ID</code> (<code>I4: and $10,$11,$12</code>), <strong><code>$12</code></strong> would be written! Because <code>IF/ID</code> is overwritten by later instructions.<br>
+          • <strong>(f) Final Values</strong>: <code>$8=47</code> (CC5), <code>$9=16</code> (CC6), <code>Mem[208]=37</code> (CC6), <code>$10=8</code> (CC8), <code>$13=11</code> (CC9).
+        </div>
+      </div>
+
+      <h3>Q3 (15%). Structural Hazard, Dependencies, Formulas &amp; MIPS ISA<span class="zh">結構危障、相依性、週期公式與 MIPS 管線優勢</span></h3>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q3 (a)~(e) 解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> <strong>Structural hazard</strong>. NOPs in code <strong>cannot</strong> resolve it because NOP itself must be fetched in IF. Solved by separating <strong>I-Mem (I-Cache)</strong> and <strong>D-Mem (D-Cache)</strong>.<br>
+          • <strong>(b)</strong> Only <strong>RAW</strong>; WAR/WAW cannot occur because reads are in ID and writes in WB in program order. Ex: <code>add $t0,$t1,$t2; sub $t3,$t0,$t4</code>.<br>
+          • <strong>(c)</strong> <code>n + k - 1</code> cycles (1st finishes at cycle <code>k</code>; remaining <code>n-1</code> finish 1/cycle).<br>
+          • <strong>(d)</strong> <code>n × k</code> cycles (each of <code>n</code> instructions sequentially takes <code>k</code> cycles).<br>
+          • <strong>(e)</strong> Fixed 32-bit length (easy IF &amp; <code>PC+4</code>); few formats (parallel decode &amp; reg read); only <code>lw/sw</code> access data memory (clean EX/MEM separation).
+        </div>
+      </div>
+
+      <h3>Q4 (20%). Forwarding Configurations &amp; Speedup<span class="zh">各種 Forwarding 設定比較與加速比</span></h3>
+      <div class="q-en">
+        <code>I1: lw r5,4(r5)</code> | <code>I2: add r5,r2,r5</code> | <code>I3: lw r3,0(r5)</code> | <code>I4: or r3,r5,r3</code> | <code>I5: sw r4,0(r5)</code>.<br>
+        Cycle times: No FW = <code>250ps</code>, Full FW = <code>300ps</code>, ALU-ALU FW Only = <code>290ps</code>.
+        <span class="zh">題意：(a) 列出最近寫入之 RAW、WAR、WAW (b) 無 FW 補幾個 NOP (c) 完整 FW 停頓幾週期 (d) 沒有 load-use 偵測的影響 (e) 只有 ALU-ALU FW 須補幾個 NOP (f) 比較三者執行時間與加速比。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q4 (a)~(f) 完整解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> RAW: <code>(I1,I2,r5), (I2,I3,r5), (I2,I4,r5), (I3,I4,r3), (I2,I5,r5)</code> | WAR: <code>(I1,I2,r5)</code> | WAW: <code>(I1,I2,r5), (I3,I4,r3)</code><br>
+          • <strong>(b) No FW</strong>: 2 NOPs after <code>I1</code>, 2 after <code>I2</code>, 2 after <code>I3</code> → <strong>6 NOPs</strong>, <code>5+4+6 = 15 cycles</code><br>
+          • <strong>(c) Full FW</strong>: Load-use stalls on <code>(I1,I2,r5)</code> &amp; <code>(I3,I4,r3)</code> → <strong>2 stalls</strong>, <code>5+4+2 = 11 cycles</code><br>
+          • <strong>(d)</strong> <code>(I1,I2,r5)</code> &amp; <code>(I3,I4,r3)</code> read stale values in EX because <code>lw</code> data is ready at end of MEM.<br>
+          • <strong>(e) ALU-ALU FW Only</strong>: <code>(I2,I3,r5)</code> resolved by EX/MEM→EX (0 NOP); <code>(I1,I2,r5)</code> &amp; <code>(I3,I4,r3)</code> each need 2 NOPs → <strong>4 NOPs</strong>, <code>5+4+4 = 13 cycles</code>.<br>
+          • <strong>(f)</strong> No FW: <code>15×250 = 3750 ps</code> (1.00×) | Full FW: <code>11×300 = 3300 ps</code> (<strong>1.14×, Best</strong>) | ALU-ALU only: <code>13×290 = 3770 ps</code> (0.995×).
+        </div>
+      </div>
+
+      <h3>Q5 (12%) &amp; Q6 (8%). Branch / Delay Slots &amp; Code Scheduling<span class="zh">分支預測 vs. 延遲槽與指令重排</span></h3>
+      <div class="q-en">
+        <strong>Q5:</strong> <code>lw r2,0(r1); label1: beq r2,r0,label2 (#NT once, then T); lw r3,0(r2); beq r3,r0,label1 (#T); add r1,r3,r1; label2: sw r1,0(r2)</code>.<br>
+        <strong>Q6:</strong> <code>lw $t0,0($t7); lw $t1,8($t7); add $t2,$t0,$t1; sw $t2,24($t7); lw $t3,16($t7); add $t4,$t0,$t3; sw $t4,32($t7)</code>.
+        <span class="zh">題意：Q5 比較 (a) 無 delay slot 在 MEM 決定、(b) 有 delay slot 在 ID 決定的週期數；Q6 重排指令消除 load-use stall 並算加速比。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q5 &amp; Q6 完整解答</div>
+        <div class="ans-body">
+          • <strong>Q5(a) No delay slot, Predict-Taken, MEM</strong>: Order = <code>lw r2, beq r2(NT), lw r3, beq r3(T), beq r2(T), sw r1</code> (6 instrs). Data stalls = <strong>2</strong> (<code>lw r2→beq r2</code>, <code>lw r3→beq r3</code>); Branch penalty = <strong>3</strong> (on <code>beq r2</code> NT). Total = <code>6 + 4 + 2 + 3 = 15 cycles</code>.<br>
+          • <strong>Q5(b) Delay slots, ID</strong>: Order = <code>lw r2, beq r2(NT), lw r3[slot], beq r3(T), add r1[slot], beq r2(T), lw r3[slot], sw r1</code> (8 instrs). Load→branch in ID stalls <strong>2 cycles</strong> each (<code>lw r2→beq r2</code>, <code>lw r3→beq r3</code>) = <strong>4 stalls</strong>. Total = <code>8 + 4 + 4 = 16 cycles</code>.<br>
+          • <strong>Q5(c)</strong> Extra instrs: <code>add r1,r3,r1</code> &amp; 2nd <code>lw r3,0(r2)</code>. They do <strong>not</strong> necessarily preserve semantics because delay slots always execute; insert <code>nop</code> if no safe instruction exists.<br><br>
+          • <strong>Q6(a)</strong> Load-use hazards: <code>(lw $t1, add $t2)</code> &amp; <code>(lw $t3, add $t4)</code> → 2 stalls → <code>7+4+2 = 13 cycles</code>.<br>
+          • <strong>Q6(b)</strong> Move <code>lw $t3, 16($t7)</code> before <code>add $t2</code> → 0 stalls → <code>7+4 = 11 cycles</code>.<br>
+          • <strong>Q6(c)</strong> Speedup = <code>13 / 11 ≈ 1.18</code>.
         </div>
       </div>
     </section>
