@@ -462,9 +462,26 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
         <div class="ans-tag">7.1 ~ 7.3 追蹤解答</div>
         <div class="ans-body">
           <img class="slide-img" src="img/ca04_2bit.png" alt="2-Bit Branch Predictor" loading="lazy" />
-          • <strong>7.1</strong>: Always-taken = <code>3/8 = 37.5%</code> | Always-not-taken = <code>5/8 = 62.5%</code><br>
-          • <strong>7.2 (First 5, start 11)</strong>: Outcomes <code>T, NT, NT, T, NT</code> → States: <code>11(C)→11(I)→10(I)→00(I)→01(I)</code> → <code>C, I, I, I, I</code> → <strong>1/5 = 20%</strong><br>
-          • <strong>7.3 (Forever)</strong>: First 8: <code>C, I, I, I, I, C, I, C</code>; steady-state loop repeats <code>I, C, C, I, C, C, I, C</code> → <strong>5/8 = 62.5%</strong>
+          <p><strong>Principle:</strong> A 2-bit predictor must be <strong>wrong twice</strong> to flip between Taken and Not Taken (Actual <strong>T</strong> moves toward top-left <code>11</code>; Actual <strong>NT</strong> moves toward bottom-left <code>01</code>).<span class="zh">原理：必須連續猜錯兩次才會改變預測方向（T 往左上 11 走，NT 往左下 01 走），避免迴圈每次進出錯兩次。</span></p>
+          • <strong>7.1</strong>: Always-taken = <code>3/8 = 37.5%</code> | Always-not-taken = <code>5/8 = 62.5%</code><br><br>
+          • <strong>7.2 (First 5, start at 11 Strong Taken)</strong> → <code>C, I, I, I, I</code> → <strong>1/5 = 20%</strong>:
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Outcome</th><th>State Before</th><th>Predict</th><th>C / I</th><th>Next State</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>T</strong></td><td>11 (Strong T)</td><td>T</td><td><strong>C</strong></td><td>11</td></tr>
+                <tr><td>2</td><td><strong>NT</strong></td><td>11 (Strong T)</td><td>T</td><td><strong>I</strong></td><td>10 (Weak T)</td></tr>
+                <tr><td>3</td><td><strong>NT</strong></td><td>10 (Weak T)</td><td>T</td><td><strong>I</strong></td><td>00 (Weak NT, 錯兩次翻轉!)</td></tr>
+                <tr><td>4</td><td><strong>T</strong></td><td>00 (Weak NT)</td><td>NT</td><td><strong>I</strong></td><td>10 (Weak T)</td></tr>
+                <tr><td>5</td><td><strong>NT</strong></td><td>10 (Weak T)</td><td>T</td><td><strong>I</strong></td><td>00 (Weak NT)</td></tr>
+                <tr><td>6</td><td>NT</td><td>00 (Weak NT)</td><td>NT</td><td>C</td><td>01 (Strong NT)</td></tr>
+                <tr><td>7</td><td>T</td><td>01 (Strong NT)</td><td>NT</td><td>I</td><td>00 (Weak NT)</td></tr>
+                <tr><td>8</td><td>NT</td><td>00 (Weak NT)</td><td>NT</td><td>C</td><td><strong>01 (Strong NT)</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          • <strong>7.3 (Repeated Forever)</strong>: From Round 2 onward, it starts at <strong>01 (Strong NT)</strong>. Because there are never two consecutive <code>T</code>s, it stays in the bottom half (<code>01 ↔ 00</code>) and <strong>always predicts NT</strong>: all 5 <code>NT</code>s are Correct, all 3 <code>T</code>s are Incorrect → repeats <code>I, C, C, I, C, C, I, C</code> → <strong>5/8 = 62.5%</strong>.
+          <span class="zh">第 2 輪起從左下 01 開始；因為從來沒有連續兩個 T，狀態永遠卡在下半部 (01 ↔ 00) 一直猜 NT，所以 5 個 NT 全對、3 個 T 全錯，穩態準確率 = 5/8 = 62.5%。</span>
         </div>
       </div>
     </section>
