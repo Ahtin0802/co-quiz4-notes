@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CO Quiz 4 (Ch 4.1–4.7) — 全英出題衝刺筆記</title>
+  <title>CO Quiz 4 (Ch 4 考古題 & 作業全範圍) — 衝刺筆記</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -421,8 +421,8 @@
   <header>
     <div class="header-top">
       <div class="title-wrap">
-        <h1>CO Quiz 4 (Ch 4.1–4.7) 衝刺筆記</h1>
-        <div class="sub">全英出題專用 · Scope: 4.1 至 4.7（不含 4.8–4.10）</div>
+        <h1>CO Quiz 4 全範圍衝刺筆記</h1>
+        <div class="sub">全英出題 · 涵蓋 4.1–4.9 + 畫圖題 + 考古題 &amp; 作業</div>
       </div>
       <div class="btn-group">
         <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">考前遮罩</button>
@@ -430,12 +430,15 @@
       </div>
     </div>
     <nav class="quick-nav">
-      <a href="past_exam.html" style="border-color:var(--green);color:var(--green);font-weight:700;">📝 考古題詳解 →</a>
+      <a href="past_exam.html" style="border-color:var(--accent);font-weight:700;">📝 考古題 &amp; 作業詳解 →</a>
       <a href="#vocab">0. 關鍵字彙</a>
-      <a href="#sec1">1. Single-Cycle (4.1–4.4)</a>
-      <a href="#sec2">2. Pipeline 基礎 (4.5–4.6)</a>
-      <a href="#sec3">3. Data Hazards (4.7)</a>
-      <a href="#sec4">4. 全英簡答模板</a>
+      <a href="#sec1">1. Single-Cycle</a>
+      <a href="#sec2">2. Pipeline 基礎</a>
+      <a href="#sec3">3. Data Hazards</a>
+      <a href="#sec5">4. Branch (4.8)</a>
+      <a href="#sec6">5. Exceptions (4.9)</a>
+      <a href="#sec7">6. 畫圖題攻略</a>
+      <a href="#sec4">7. 全英模板</a>
     </nav>
   </header>
 
@@ -830,9 +833,98 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       </div>
     </section>
 
+    <!-- Section 5: Control Hazards & Branch Prediction (4.8) -->
+    <section class="card" id="sec5">
+      <h2>4. Control Hazards &amp; Branch Prediction (4.8)</h2>
+
+      <h3>4.1 Branch Resolution Stage &amp; Penalty (Predict Not Taken)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Decision Stage</th><th>Instructions Flushed</th><th>Branch Penalty</th><th>Hardware Added (for ID)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>MEM</strong> (Default)</td><td>3 (IF, ID, EX)</td><td><strong>3 cycles</strong></td><td>—</td></tr>
+            <tr><td><strong>EX</strong></td><td>2 (IF, ID)</td><td><strong>2 cycles</strong></td><td>—</td></tr>
+            <tr><td><strong>ID</strong> (Optimized)</td><td>1 (IF only via <code>IF.Flush</code>)</td><td><strong>1 cycle</strong></td><td>1. Branch Target Adder<br>2. Register Comparator (XOR+OR)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="formula-box">
+        • <strong>Extra CPI from mispredicted branches</strong> = <code>Branch Penalty × (1 - Accuracy) × Branch_Fraction</code><br>
+        • <strong>Branch Data Hazards (when resolved in ID)</strong>:
+        <code>ALU → beq</code> (1st) = <strong>1 stall</strong> | <code>lw → beq</code> (1st) = <strong>2 stalls</strong> | <code>lw → instr → beq</code> (2nd) = <strong>1 stall</strong> | <code>ALU → instr → beq</code> (2nd) = <strong>0 stall (FW to ID)</strong>
+      </div>
+
+      <h3>4.2 2-Bit Branch Predictor (Figure 4.63 必考！)</h3>
+      <ul>
+        <li><strong>4 States</strong>: <code>Strong Taken (11, 左上)</code> ↔ <code>Weak Taken (10, 右上)</code> ↔ <code>Weak Not Taken (00, 右下)</code> ↔ <code>Strong Not Taken (01, 左下)</code></li>
+        <li><strong>口訣</strong>：必須<strong>連續猜錯兩次</strong>才會翻轉預測方向！每次 <strong>T</strong> 往左上走，每次 <strong>NT</strong> 往左下走。</li>
+      </ul>
+
+      <h3>4.3 Delayed Branch &amp; Delay Slot (115 HW4-2 Q5)</h3>
+      <ul>
+        <li><strong>Delay Slot</strong>：緊接在 branch 後面的那 1 條指令<strong>無論 branch 是否成立都會執行</strong>。</li>
+        <li><strong>3 種填充法</strong>：(a) From Before（最佳） (b) From Target（常 Taken） (c) From Fall-through（常 Not Taken）。找不到安全指令時必須插 <strong><code>nop</code></strong>。</li>
+      </ul>
+    </section>
+
+    <!-- Section 6: Exceptions in Pipeline (4.9) -->
+    <section class="card" id="sec6">
+      <h2>5. Exceptions in Pipeline (4.9)</h2>
+      <ul>
+        <li><strong>Exception</strong>（CPU 內部產生：overflow、undefined opcode、invalid address） vs. <strong>Interrupt</strong>（外部 I/O）。</li>
+        <li><strong><code>EPC</code> (Exception Program Counter)</strong>：存觸發例外指令的 PC（若簡化版存 <code>PC+4</code>，handler 須減 4）。</li>
+        <li><strong><code>Cause</code> Register</strong>：記錄例外原因編號（bits <code>[6:2]</code>）。MIPS 固定入口位址：<code>0x80000180</code>。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>Exceptions Detected</th><th>Flush Signals</th></tr></thead>
+          <tbody>
+            <tr><td><strong>IF</strong></td><td>Page fault, misaligned instr address</td><td><code>IF.Flush</code></td></tr>
+            <tr><td><strong>ID</strong></td><td>Undefined / illegal opcode</td><td><code>IF.Flush, ID.Flush</code></td></tr>
+            <tr><td><strong>EX</strong></td><td>Arithmetic overflow, invalid branch target address</td><td><code>IF.Flush, ID.Flush, EX.Flush</code></td></tr>
+            <tr><td><strong>MEM</strong></td><td>Invalid data address, page fault, misaligned data</td><td>Flush offending &amp; later instrs</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="warn-box">
+        <strong>Pipeline 處理例外 4 步驟 (Precise Exception)：</strong><br>
+        1. 讓前面已執行的指令正常完成 → 2. 清除 (Flush) 觸發例外指令與其後所有指令（控制訊號清 0 變 NOP，避免寫入錯誤結果）→ 3. 將位址存入 <code>EPC</code>、原因存入 <code>Cause</code> → 4. 下個 cycle PC MUX 切到 Handler 位址（如 <code>0x80000180</code>）開始 fetch。
+      </div>
+    </section>
+
+    <!-- Section 7: 畫圖題必考攻略 -->
+    <section class="card" id="sec7">
+      <h2>6. 畫圖題必考攻略 (Drawing &amp; Diagram Guide)</h2>
+
+      <h3>圖型 A：Cycle N 結束時的 Active Datapath 畫線題 (2025 Q4 Q1)</h3>
+      <ol>
+        <li><strong>先寫出每個 Stage 的指令</strong>：從最後一條指令當作 <code>IF</code> 或 <code>ID</code> 往前排（注意題目給 4 條還是 5 條！若只給 4 條如 <code>lw; sw; add; sub</code>，Cycle 5 結束時 <code>lw=WB, sw=MEM, add=EX, sub=ID</code>，<strong>IF 是空的不要畫 PC+4/I-Mem</strong>）。</li>
+        <li><strong>由右往左畫（WB → MEM → EX → ID）</strong>：
+          <ul>
+            <li><strong>WB 指令</strong>：從 <code>MEM/WB</code> 拉線經過最右邊 <code>MemtoReg MUX</code>，沿下方長線繞回 <code>Register File</code> 的 <code>WD</code> 與 <code>WN</code>（<code>lw</code> 選 1，R-type 選 0）。</li>
+            <li><strong>MEM 指令</strong>：從 <code>EX/MEM</code> 拉進 <code>Data Memory</code> 的 <code>ADDR</code>（<code>sw</code> 還要把 <code>RD2</code> 拉進 <code>WD</code>；<code>lw</code> 從 <code>RD</code> 拉進 <code>MEM/WB</code>；R-type 繞過 Data Mem 直接進 <code>MEM/WB</code>）。</li>
+            <li><strong>EX 指令</strong>：從 <code>ID/EX</code> 進 <code>ALUSrc MUX</code>（R-type 選 <code>RD2</code>，<code>lw/sw</code> 選 <code>Sign-extend</code>）→ <code>ALU</code> → <code>EX/MEM</code>（別忘了左下角目標暫存器編號 <code>rt/rd</code> 的線也要進 <code>EX/MEM</code>）。</li>
+            <li><strong>ID 指令</strong>：從 <code>IF/ID</code> 拉 <code>RN1, RN2</code> 進 <code>Register File</code>，並拉低 16 位進 <code>Sign-extend</code>，再全部送進 <code>ID/EX</code>。</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>圖型 B：Multi-Clock-Cycle Pipeline 執行時序圖 (115 HW4-2 Q2/Q5, 2025 Q4 Q3.3)</h3>
+      <ul>
+        <li>每條指令佔一列，橫軸為 <code>CC1, CC2, CC3...</code>。</li>
+        <li>遇到 <strong>Load-Use Stall</strong>：該指令在 <code>ID</code> 重複一次（或寫 <code>ID*</code>），下一條在 <code>IF</code> 重複一次（<code>IF*</code>），中間插入一行 <code>nop / bubble</code>。</li>
+        <li>遇到 <strong>Branch Misprediction</strong> 或 <strong>Exception</strong>：錯誤路徑或觸發例外的指令後面畫 <code>nop (flushed)</code>，<strong>下一個 cycle</strong> 立即從正確目標或 Handler 第一條指令開始 <code>IF</code>！</li>
+      </ul>
+
+      <h3>圖型 C：2-Bit Branch Predictor 狀態機圖 (2025 Q4 Q7)</h3>
+      <p>考前直接記住四個圓圈的位置：<strong>左上 Strong Taken → 右上 Weak Taken → 右下 Weak Not Taken → 左下 Strong Not Taken</strong>，追蹤時畫 4 欄表格：<code>Outcome | State Before | Predict | C/I | Next State</code>，就能 100% 算對前 N 次與無限循環穩態準確率！</p>
+    </section>
+
     <!-- Section 4: English Answer Templates -->
     <section class="card" id="sec4">
-      <h2>4. Ready-to-Use English Exam Templates (全英簡答題萬用模板)</h2>
+      <h2>7. Ready-to-Use English Exam Templates (全英簡答題萬用模板)</h2>
 
       <div class="template-card">
         <div class="q">Q1. Why do WAR and WAW not cause data hazards in a 5-stage MIPS pipeline?</div>
@@ -852,6 +944,21 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       <div class="template-card">
         <div class="q">Q4. Can a single-memory structural hazard (IF vs. MEM) be resolved by inserting NOPs in code?</div>
         <div class="a"><strong>No.</strong> Even a <code>nop</code> instruction must be fetched from memory during the IF stage, so it still conflicts with a concurrent data memory access in the MEM stage. It must be resolved by hardware (separating Instruction Memory and Data Memory).</div>
+      </div>
+
+      <div class="template-card">
+        <div class="q">Q5. What two hardware components must be added to the ID stage to move branch decision from MEM to ID?</div>
+        <div class="a">(1) A <strong>Branch Target Address Adder</strong> to compute <code>PC + 4 + (SignExt(imm16) &lt;&lt; 2)</code> in the ID stage, and (2) a <strong>Register Comparator (Equality Test Logic)</strong> to compare the two source registers in the ID stage.</div>
+      </div>
+
+      <div class="template-card">
+        <div class="q">Q6. How must the pipeline be changed to handle exceptions with separate handler addresses?</div>
+        <div class="a">Add constant handler addresses as inputs to the <strong>pre-PC MUX</strong>, add exception detectors to the appropriate pipeline stages to control the pre-PC MUX, and add flush logic (<code>IF.Flush, ID.Flush, EX.Flush</code>) to turn the offending and subsequent instructions into <strong>NOPs</strong>.</div>
+      </div>
+
+      <div class="template-card">
+        <div class="q">Q7. Course Takeaways &amp; AI-Era Competitiveness (2025 Q4 Q10)</div>
+        <div class="a">Understanding computer organization (pipelining, hazards, ILP, and hardware-software co-design) reveals how software maps to hardware execution. In the AI-driven era, where deep learning workloads are bottlenecked by compute throughput and memory bandwidth, this knowledge helps engineers write hardware-aware code, optimize parallel execution, and build efficient AI systems.</div>
       </div>
     </section>
   </main>

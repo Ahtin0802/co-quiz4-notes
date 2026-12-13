@@ -225,8 +225,8 @@
   <header>
     <div class="header-top">
       <div class="title-wrap">
-        <h1>2025 CO Quiz 4 考古題詳解</h1>
-        <div class="sub">聚焦 4.1–4.7 必考題型 · 含全英題目與解題步驟</div>
+        <h1>2025 CO Quiz 4 &amp; 作業全題型詳解</h1>
+        <div class="sub">全範圍 (Q1–Q10 + HW4-1/4-2/4-3 + 講義例題)</div>
       </div>
       <div class="btn-group">
         <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">隱藏答案</button>
@@ -235,19 +235,25 @@
     </div>
     <nav class="quick-nav">
       <a class="home-pill" href="index.html">← 回衝刺筆記</a>
-      <a href="#q1">Q1 Cycle 5 路徑</a>
-      <a href="#q2">Q2 相依性與 NOP</a>
-      <a href="#q4">Q4 Forwarding 填空</a>
-      <a href="#q5">Q5 管線延遲與使用率</a>
-      <a href="#q8">Q8 Forwarding 權衡</a>
-      <a href="#hw43">HW4-3 A~G</a>
-      <a href="#ca04-ex">講義例題 Q4.3~4.13</a>
+      <a href="#q1">Q1</a>
+      <a href="#q2">Q2</a>
+      <a href="#q3">Q3 例外</a>
+      <a href="#q4">Q4 填空</a>
+      <a href="#q5">Q5</a>
+      <a href="#q6">Q6 溢位圖</a>
+      <a href="#q7">Q7 2-bit</a>
+      <a href="#q8">Q8</a>
+      <a href="#q9">Q9 分支</a>
+      <a href="#q10">Q10</a>
+      <a href="#hw43">HW4-3</a>
+      <a href="#hw115">115 HW4-2</a>
+      <a href="#ca04-ex">講義例題</a>
     </nav>
   </header>
 
   <main>
     <div class="banner">
-      <strong>使用方式：</strong>以下題目直接取自 <code>2025_CO_Q4_解答版</code>（屬於本次 4.1–4.7 範圍）。點右上角「<strong>隱藏答案</strong>」可模糊所有詳解，練習完再點一下對答案！
+      <strong>使用方式：</strong>收錄 <code>2025_CO_Q4</code> (Q1–Q10 全部)、<code>2025_HW4_3</code>、<code>115_HW4_2</code> 與 <code>CA04</code> 講義例題。點右上角「<strong>隱藏答案</strong>」可模糊所有詳解！
     </div>
 
     <!-- Q1 -->
@@ -332,6 +338,23 @@
       </div>
     </section>
 
+    <!-- Q3 -->
+    <section class="card" id="q3">
+      <h2>Q3 (12%). Exception Handling in Pipeline (Ch 4.9)</h2>
+      <div class="q-en">
+        Instruction 1: <code>beq $t3, LABEL</code> | Instruction 2: <code>lw $t3, 0($t4)</code>.<br>
+        3.1 Which exceptions can each trigger &amp; stage detected? 3.2 How must pipeline change for separate handler addresses? 3.3 What happens if I2 is fetched right after I1 and I1 causes the exception?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">3.1 ~ 3.3 標準解答</div>
+        <div class="ans-body">
+          • <strong>3.1</strong>: Instruction 1: <strong>Invalid target address (EX)</strong> | Instruction 2: <strong>Invalid data address (MEM)</strong>.<br>
+          • <strong>3.2</strong>: Add constant handler addresses to the <strong>next-PC MUX</strong>; add exception detectors to the appropriate pipeline stages to control the pre-PC MUX and convert instructions behind the offending instruction into <strong>NOPs</strong> (flush). *(Or vectored table: compute table address in EX, load handler address in MEM, set PC in WB.)*<br>
+          • <strong>3.3</strong>: Instructions fetch normally until the exception is detected (in EX for I1). All instructions after I1 (including I2) are flushed (turned into NOPs) so I2 never completes or modifies state. On the next cycle, the processor fetches the first instruction of the exception handler.
+        </div>
+      </div>
+    </section>
+
     <!-- Q4 -->
     <section class="card" id="q4">
       <h2>Q4 (12%). Forwarding Unit Hardware Logic (A)~(O) (Ch 4.7)</h2>
@@ -385,6 +408,44 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       </div>
     </section>
 
+    <!-- Q6 -->
+    <section class="card" id="q6">
+      <h2>Q6 (10%). Overflow Exception in EX at Cycle 6 (Ch 4.9)</h2>
+      <div class="q-en">
+        Code: <code>3C: sub $11,$2,$4</code> | <code>40: and $14,$2,$5</code> | <code>44: or $13,$2,$6</code> | <code>48: add $11,$11,$3</code> | <code>4C: slt $15,$13,$8</code> | <code>50: lw $16,4($6)</code>.<br>
+        The <code>"48 add"</code> overflow is detected in EX at cycle 6. Complete <code>(f)~(k)</code> on the pipelined datapath.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">答案 (f)~(k) 與位置對照</div>
+        <div class="ans-body">
+          Cycle 6 時：<code>IF</code>=PC+4 後的下一個位置 (<code>54</code>), <code>ID</code>=<code>4C slt $15,$13,$8</code>, <code>EX</code>=<code>48 add</code>, <code>MEM</code>=<code>44 or</code>, <code>WB</code>=<code>40 and $14</code>：<br>
+          • <code>(f) = 54</code> (PC+4 output in IF/ID when PC=50 is fetched)<br>
+          • <code>(g) = $13</code> (ID stage `slt` Read register 1)<br>
+          • <code>(h) = $8</code> (ID stage `slt` Read register 2)<br>
+          • <code>(i) = $14</code> (WB stage `and` Write register from MEM/WB)<br>
+          • <code>(j) = $14</code> (Write register # passed into Register File)<br>
+          • <code>(k) = EX.Flush</code> (Control signal zeroing EX/MEM on overflow)
+        </div>
+      </div>
+    </section>
+
+    <!-- Q7 -->
+    <section class="card" id="q7">
+      <h2>Q7 (9%). Branch Predictor Accuracy (Ch 4.8)</h2>
+      <div class="q-en">
+        Repeating pattern: <code>T, NT, NT, T, NT, NT, T, NT</code> (length 8).<br>
+        7.1 Accuracy of always-taken &amp; always-not-taken? 7.2 2-bit predictor accuracy for first 5 branches (start at <strong>top-left: Strong Predict Taken</strong>)? 7.3 Accuracy if repeated forever?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">7.1 ~ 7.3 追蹤解答</div>
+        <div class="ans-body">
+          • <strong>7.1</strong>: Always-taken = <code>3/8 = 37.5%</code> | Always-not-taken = <code>5/8 = 62.5%</code><br>
+          • <strong>7.2 (First 5, start 11)</strong>: Outcomes <code>T, NT, NT, T, NT</code> → States: <code>11(C)→11(I)→10(I)→00(I)→01(I)</code> → <code>C, I, I, I, I</code> → <strong>1/5 = 20%</strong><br>
+          • <strong>7.3 (Forever)</strong>: First 8: <code>C, I, I, I, I, C, I, C</code>; steady-state loop repeats <code>I, C, C, I, C, C, I, C</code> → <strong>5/8 = 62.5%</strong>
+        </div>
+      </div>
+    </section>
+
     <!-- Q8 -->
     <section class="card" id="q8">
       <h2>Q8 (9%). Forwarding Cost/Performance Trade-offs (Ch 4.7)</h2>
@@ -408,22 +469,101 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       </div>
     </section>
 
-    <!-- Bonus HW4-3 Q1 -->
+    <!-- Q9 & Q10 -->
+    <section class="card" id="q9">
+      <h2>Q9 (12%). Moving Branch Decision from MEM to ID (Ch 4.8)</h2>
+      <div class="q-en">
+        <code>36: sub $10,$4,$8</code> | <code>40: beq $1,$3,7</code> (# Assume branch taken, jump to 72) | <code>44: and</code> | <code>48: or</code> | <code>52: add</code>.<br>
+        9.1 Branch in MEM: flushed instrs &amp; penalty? 9.2 Branch in ID: flushed instrs, penalty &amp; cycles saved? 9.3 Two hardware components added to ID?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">9.1 ~ 9.3 詳解</div>
+        <div class="ans-body">
+          • <strong>9.1 (MEM)</strong>: Flushed = <code>and(44), or(48), add(52)</code> (3 instructions) | Branch penalty = <strong>3 cycles</strong>.<br>
+          • <strong>9.2 (ID)</strong>: Flushed = <code>and(44)</code> (1 instruction) | Branch penalty = <strong>1 cycle</strong> | Saved = <code>3 - 1 = 2 cycles</code>.<br>
+          • <strong>9.3 (ID Hardware)</strong>: (1) <strong>Branch Target Address Adder</strong> (<code>PC+4+Offset</code>), (2) <strong>Register Comparator / Equality Test Logic</strong>.
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="q10">
+      <h2>Q10 (4%). Takeaways &amp; AI-Era Competitiveness</h2>
+      <div class="q-en">
+        What are the takeaways from this computer organization course, and how can this knowledge be applied to enhance one's competitiveness in this AI-driven era?
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">英文作答參考 (見衝刺筆記模板 Q7)</div>
+        <div class="ans-body">
+          Understanding pipelining, hazards, parallelism (ILP), and hardware-software co-design explains how high-level programs execute on silicon. In the AI era, where deep learning and LLMs are bottlenecked by compute throughput and memory bandwidth, this knowledge enables engineers to write hardware-aware code, optimize parallel execution, and design faster AI accelerators.
+        </div>
+      </div>
+    </section>
+
+    <!-- Bonus HW4-3 -->
     <section class="card" id="hw43">
-      <h2>加碼：2025 HW4-3 Q1 — Forwarding 數值追蹤 (A~G)</h2>
+      <h2>2025 HW4-3 必考題 (A~G / T-F / Branch CPI / 控制訊號)</h2>
+      <h3>Q1 (15%). Forwarding 數值追蹤 (A~G at 5th clock)</h3>
       <div class="q-en">
         Initial: <code>$2=4, $3=5, $4=2, $5=3, $6=1</code>.<br>
         Code: <code>add $4,$5,$6</code> → <code>sub $2,$3,$4</code> → <code>add $5,$2,$3</code> → <code>add $3,$5,$2</code>.<br>
-        Find <code>A, B, C, D, E, F, G</code> at the <strong>5th clock</strong> (A=ID/EX.Rs, B=ID/EX.Rt, C=EX/MEM.Rd, D=MEM/WB.Rd, E=ALU in1, F=ALU in2, G=ALU result).
+        Find <code>A, B, C, D, E, F, G</code> at the <strong>5th clock</strong>.
       </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">第 5 週期追蹤詳解</div>
+        <div class="ans-tag">第 5 週期答案</div>
         <div class="ans-body">
-          在 Cycle 5 時：<br>
-          • <code>WB</code>: <code>add $4, $5, $6</code> (結果 <code>$4 = 3+1 = 4</code>) → <code>D = 4</code><br>
-          • <code>MEM</code>: <code>sub $2, $3, $4</code> (結果 <code>$2 = 5-4 = 1</code>) → <code>C = 2</code><br>
-          • <code>EX</code>: <code>add $5, $2, $3</code> → <code>A = 2</code> ($2), <code>B = 3</code> ($3)<br>
-          • <code>A == C (2 == 2)</code> 觸發 <code>ForwardA = 10</code>，所以 <code>E = 1</code> (從 EX/MEM 轉送過來的新 $2)；<code>F = 5</code> ($3 原值)；<code>G = 1 + 5 = 6</code> *(註：2025 解答表寫 G=1 係筆誤，實際 1+5=6，但考試看清楚題目定義即可)*。
+          • <code>A=2, B=3, C=2, D=4, E=1, F=5</code> (<code>sub</code> in MEM forwards <code>$2=5-4=1</code> to <code>add $5,$2,$3</code> in EX via <code>ForwardA=10</code>; <code>G=1+5=6</code>, note 2025 key table printed 1).
+        </div>
+      </div>
+
+      <h3>Q2 (6%). True / False</h3>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">答案</div>
+        <div class="ans-body">
+          (a) Pipelining does not reduce latency of a single task, but improves throughput: <strong>True</strong><br>
+          (b) An instruction takes less time on a pipelined processor than non-pipelined: <strong>False</strong><br>
+          (c) A load-use data hazard occurs because pipeline flushes instructions behind: <strong>False</strong>
+        </div>
+      </div>
+
+      <h3>Q3 (25%). Branch Predictor Extra CPI &amp; Replacing Branches with ALU</h3>
+      <div class="q-en">
+        Mix: <code>R=40%, beq=20%, jump=5%, lw=20%, sw=15%</code>. Accuracies: <code>Always-T=70%, Always-NT=30%, 2-bit=95%</code>. Branch resolved in <strong>MEM</strong> (penalty=3).
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">(1)~(5) 解答</div>
+        <div class="ans-body">
+          • <strong>(1) Always-T</strong>: <code>3 × (1 - 0.7) × 0.2 = 0.18</code><br>
+          • <strong>(2) Always-NT</strong>: <code>3 × (1 - 0.3) × 0.2 = 0.42</code><br>
+          • <strong>(3) 2-bit</strong>: <code>3 × (1 - 0.95) × 0.2 = 0.03</code><br>
+          • <strong>(4) Replace half branches with 1 ALU instr</strong>: <code>CPI = 1 + 0.03×0.5 = 1.015</code> → Speedup = <code>1.03 / 1.015 = 1.015</code><br>
+          • <strong>(5) Replace half branches with 2 ALU instrs</strong>: Extra 1 instr per replaced branch → <code>CPI = 1 + (1 + 3×0.05)×0.2×0.5 = 1.115</code> → Speedup = <code>1.03 / 1.115 = 0.910</code>
+        </div>
+      </div>
+
+      <h3>Q7 (5%). First 5 Cycles Signals (PCWrite, IF/IDWrite, ForwardA, ForwardB)</h3>
+      <div class="q-en">
+        <code>lw r4,4(r5)</code> | <code>sub r6,r2,r4</code> | <code>sw r3,0(r4)</code> | <code>or r3,r4,r3</code> | <code>lw r5,0(r4)</code>.
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Cycle 1 ~ 5 訊號表</div>
+        <div class="ans-body">
+          • <strong>CC1–CC2</strong>: <code>PCWrite=1, IF/IDWrite=1, ForwardA=X, ForwardB=X</code><br>
+          • <strong>CC3</strong> (<code>lw</code> in EX, <code>sub</code> in ID → Load-Use Stall!): <code>PCWrite=0, IF/IDWrite=0, ForwardA=00, ForwardB=00</code><br>
+          • <strong>CC4</strong> (<code>nop</code> in EX): <code>PCWrite=1, IF/IDWrite=1, ForwardA=X(00), ForwardB=X(00)</code><br>
+          • <strong>CC5</strong> (<code>sub</code> in EX, <code>lw</code> in WB): <code>PCWrite=1, IF/IDWrite=1, ForwardA=00, ForwardB=01</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- 115 HW4-2 Q5 & Q6 -->
+    <section class="card" id="hw115">
+      <h2>115 HW4-2 重點題 (Q5 Branch + Delay Slot / Q6 Scheduling)</h2>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q5 &amp; Q6 快速核對</div>
+        <div class="ans-body">
+          • <strong>Q5(a) No delay slot, resolved in MEM, Predict-Taken</strong>: <code>beq r2 (NT)</code> 罰 3 cycles，<code>beq r3 (T)</code> 罰 0，第二次 <code>beq r2 (T)</code> 罰 0（或依實作 2+0+0+load-use）；重點是<strong>Data hazard stall + Branch misprediction penalty + 4 drain</strong>。<br>
+          • <strong>Q5(b) Delay slots, resolved in ID</strong>: <code>beq</code> 後面那條指令<strong>永遠執行</strong>，若 <code>beq</code> 依賴前一條 <code>lw</code>（如 <code>lw r2 → beq r2</code>），在 ID 判斷需要 <strong>stall 2 cycles</strong>（與 Q5(a) 在 EX 判斷只 stall 1 cycle 不同！）。<br>
+          • <strong>Q6 Code Scheduling</strong>: 把 <code>lw $t3, 16($t7)</code> 移到 <code>lw $t1, 8($t7)</code> 後面（<code>add $t2</code> 前面），即可消除所有 load-use stalls，總週期從 <code>13</code> 降到 <code>11</code>，Speedup = <code>13/11 = 1.18</code>。
         </div>
       </div>
     </section>
@@ -554,15 +694,6 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
         </div>
       </div>
     </section>
-
-    <details class="extra">
-      <summary>超出本次 4.1–4.7 範圍的 2025 Q4 題目（Q3, Q6, Q7, Q9, Q10 — 僅供參考）</summary>
-      <p style="font-size:0.85rem;color:var(--muted);margin-top:8px;">
-        • <strong>Q3 &amp; Q6</strong>：屬於 <strong>4.9 Exceptions</strong>（Overflow 在 EX 偵測、Invalid data address 在 MEM 偵測、`EX.Flush`）。<br>
-        • <strong>Q7 &amp; Q9</strong>：屬於 <strong>4.8 Control Hazards</strong>（2-bit branch predictor 準確率、將 branch 決策從 MEM 移到 ID 節省 2 cycles）。<br>
-        • <strong>Q10</strong>：課程心得與 AI 時代競爭力英文短答題。
-      </p>
-    </details>
   </main>
 
   <script>
