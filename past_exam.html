@@ -279,6 +279,7 @@
         <code>sw $t3, 20($t4)</code><br>
         <code>add $t5, $t6, $t7</code><br>
         <code>sub $t8, $t9, $t10</code>
+        <span class="zh">題意：針對以上指令序列，畫出第 5 個週期（Cycle 5）結束時所有運作中的資料路徑（active data paths）與資料流向線。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解與畫圖口訣</div>
@@ -308,7 +309,7 @@
         <code>I5: sw r6, 8(r1)</code>
       </div>
 
-      <h3>2.1 (3%) Identify RAW, WAR or WAW dependencies (format: <code>(I6, I7, r0)</code>)</h3>
+      <h3>2.1 (3%) Identify RAW, WAR or WAW dependencies (format: <code>(I6, I7, r0)</code>)<span class="zh">找出所有 RAW、WAR 或 WAW 相依性（格式：(指令1, 指令2, 暫存器)）</span></h3>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">答案</div>
         <div class="ans-body">
@@ -318,7 +319,7 @@
         </div>
       </div>
 
-      <h3>2.2 (4%) No forwarding or hazard detection: how many NOPs &amp; total cycles?</h3>
+      <h3>2.2 (4%) No forwarding or hazard detection: how many NOPs &amp; total cycles?<span class="zh">若無 forwarding 也無危障偵測，須插入幾個 NOP？總共需要幾個週期？</span></h3>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">答案與計算</div>
         <div class="ans-body">
@@ -330,7 +331,7 @@
         </div>
       </div>
 
-      <h3>2.3 (4%) Full forwarding + hazard detection: how many NOPs &amp; total cycles?</h3>
+      <h3>2.3 (4%) Full forwarding + hazard detection: how many NOPs &amp; total cycles?<span class="zh">若有完整 forwarding 與危障偵測，仍須插入幾個 NOP？總共需要幾個週期？</span></h3>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">答案與計算</div>
         <div class="ans-body">
@@ -344,7 +345,7 @@
         </div>
       </div>
 
-      <h3>2.4 (3%) Forwarding exists, but forgot load-use hazard detection unit — what happens?</h3>
+      <h3>2.4 (3%) Forwarding exists, but forgot load-use hazard detection unit — what happens?<span class="zh">若有 forwarding 但忘了實作 load-use 危障偵測單元，執行時會發生什麼事？</span></h3>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">答案 (英文寫法見衝刺筆記模板 Q2)</div>
         <div class="ans-body">
@@ -359,6 +360,7 @@
       <div class="q-en">
         Instruction 1: <code>beq $t3, LABEL</code> | Instruction 2: <code>lw $t3, 0($t4)</code>.<br>
         3.1 Which exceptions can each trigger &amp; stage detected? 3.2 How must pipeline change for separate handler addresses? 3.3 What happens if I2 is fetched right after I1 and I1 causes the exception?
+        <span class="zh">題意：3.1 這兩條指令各自可能觸發什麼例外？分別在哪個階段被偵測？ 3.2 若每個例外有獨立處理常式位址，管線組織須如何修改？ 3.3 若緊接著擷取 I2 而 I1 觸發例外，管線會發生什麼事？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">3.1 ~ 3.3 標準解答</div>
@@ -375,6 +377,7 @@
       <h2>Q4 (12%). Forwarding Unit Hardware Logic (A)~(O) (Ch 4.7)</h2>
       <div class="q-en">
         Fill in the missing code in blanks <code>(A)</code> through <code>(O)</code> for EX hazard and MEM hazard (including Double Data Hazard).
+        <span class="zh">題意：填入偵測 EX 危障與 MEM 危障（含雙重資料危障）的硬體邏輯空格 (A) 到 (O)。</span>
       </div>
 <pre>// EX hazard
 if ( EX/MEM.RegWrite && ( EX/MEM.RegisterRd (A) 0 ) && ( EX/MEM.RegisterRd == (B) ) )
@@ -410,6 +413,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         Stages: <code>IF=400ps</code>, <code>ID=300ps</code>, <code>EX=500ps</code>, <code>MEM=350ps</code>, <code>WB=450ps</code>.<br>
         Mix: <code>ALU/Logic=45%</code>, <code>Jump/Branch=15%</code>, <code>Load=20%</code>, <code>Store=20%</code>.
+        <span class="zh">題意：求管線與非管線的時脈週期、LW 總延遲、切半一個階段後的新時脈週期、Data Memory 使用率、暫存器寫入埠使用率。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">5.1 ~ 5.5 完整計算</div>
@@ -429,6 +433,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         Code: <code>3C: sub $11,$2,$4</code> | <code>40: and $14,$2,$5</code> | <code>44: or $13,$2,$6</code> | <code>48: add $11,$11,$3</code> | <code>4C: slt $15,$13,$8</code> | <code>50: lw $16,4($6)</code>.<br>
         The <code>"48 add"</code> overflow is detected in EX at cycle 6. Complete <code>(f)~(k)</code> on the pipelined datapath.
+        <span class="zh">題意：位址 48 的 add 在第 6 個週期的 EX 階段偵測到溢位，請填出管線資料路徑圖上的 (f)~(k)（(f) 為 PC 值，(g)(h)(i)(j) 為暫存器編號，(k) 為控制訊號名稱）。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">答案 (f)~(k) 與位置對照</div>
@@ -451,6 +456,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         Repeating pattern: <code>T, NT, NT, T, NT, NT, T, NT</code> (length 8).<br>
         7.1 Accuracy of always-taken &amp; always-not-taken? 7.2 2-bit predictor accuracy for first 5 branches (start at <strong>top-left: Strong Predict Taken</strong>)? 7.3 Accuracy if repeated forever?
+        <span class="zh">題意：針對重複分支結果 T, NT, NT, T, NT, NT, T, NT：7.1 永遠跳躍 / 永遠不跳躍的準確率？ 7.2 2-bit 預測器從左上（強預測跳躍）開始，前 5 次分支的準確率？ 7.3 若此模式無限重複，穩態準確率為何？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">7.1 ~ 7.3 追蹤解答</div>
@@ -469,6 +475,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         Base CPI = 1 (if no data hazards). Hazard fractions:<br>
         <code>EX to 1st Only = 5%</code> | <code>MEM to 1st Only = 15%</code> | <code>EX to 2nd Only = 10%</code> | <code>MEM to 2nd Only = 20%</code> | <code>EX to 1st and MEM to 2nd = 5%</code> | <code>Other = 5%</code>.
+        <span class="zh">題意：無資料危障時基準 CPI=1。8.1 若無 forwarding，因資料危障停頓的週期佔總週期多少比例？ 8.2 若有完整 forwarding，停頓比例為何？ 8.3 若只能從 EX/MEM 或只能從 MEM/WB 擇一 forward，哪一種停頓週期較少？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">8.1 ~ 8.3 完整計算</div>
@@ -492,6 +499,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>36: sub $10,$4,$8</code> | <code>40: beq $1,$3,7</code> (# Assume branch taken, jump to 72) | <code>44: and</code> | <code>48: or</code> | <code>52: add</code>.<br>
         9.1 Branch in MEM: flushed instrs &amp; penalty? 9.2 Branch in ID: flushed instrs, penalty &amp; cycles saved? 9.3 Two hardware components added to ID?
+        <span class="zh">題意：採用「預測不跳躍」策略但 beq 實際跳躍。9.1 若在 MEM 決定分支，需清除哪些指令？分支懲罰幾週期？ 9.2 若最佳化到 ID 決定，需清除哪些指令？懲罰幾週期？每次跳躍省幾週期？ 9.3 須在 ID 階段加入哪兩個主要硬體元件？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">9.1 ~ 9.3 詳解</div>
@@ -507,6 +515,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <h2>Q10 (4%). Takeaways &amp; AI-Era Competitiveness</h2>
       <div class="q-en">
         What are the takeaways from this computer organization course, and how can this knowledge be applied to enhance one's competitiveness in this AI-driven era?
+        <span class="zh">題意：你從這門計算機組織課程學到了什麼收穫？如何將這些知識應用來提升自己在 AI 時代的競爭力？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">英文作答參考 (見衝刺筆記模板 Q7)</div>
@@ -546,6 +555,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <h3>Q3 (25%). Branch Predictor Extra CPI &amp; Replacing Branches with ALU</h3>
       <div class="q-en">
         Mix: <code>R=40%, beq=20%, jump=5%, lw=20%, sw=15%</code>. Accuracies: <code>Always-T=70%, Always-NT=30%, 2-bit=95%</code>. Branch resolved in <strong>MEM</strong> (penalty=3).
+        <span class="zh">題意：(1)~(3) 分別計算 Always-T、Always-NT、2-bit 預測器因猜錯造成的額外 CPI。(4) 若用 1 條 ALU 指令取代一半分支，加速比為何？ (5) 若用 2 條 ALU 指令取代一半分支，加速比為何？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">(1)~(5) 解答</div>
@@ -594,6 +604,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>I-Mem=400(1000)</code>, <code>Add=100(30)</code>, <code>Mux=30(10)</code>, <code>ALU=120(100)</code>, <code>Regs=200(200)</code>, <code>D-Mem=350(2000)</code>, <code>Control=100(500)</code>.<br>
         Adding a multiplier adds <code>300 ps</code> to ALU latency and <code>600</code> to ALU cost, but reduces executed instructions by <code>5%</code>. Find cycle time, speedup, and cost/performance ratio.
+        <span class="zh">題意：若在 ALU 加入乘法器，ALU 延遲增加 300 ps、成本增加 600，但可減少 5% 的執行指令數。求改善前後的時脈週期、加速比與成本效能比（Cost/Performance）。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -608,6 +619,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>I-Mem=200, Add=70, Mux=20, ALU=90, Regs=90, D-Mem=250, SignExt=15, ShiftLeft2=10</code>.<br>
         Find cycle time for: (1) consecutive fetch, (2) unconditional PC-relative branch, (3) conditional PC-relative branch. When does <code>Shift-left-2</code> latency affect cycle time if only <code>beq</code> and <code>add</code> are supported?
+        <span class="zh">題意：求 (1) 連續擷取指令、(2) 無條件 PC 相對分支、(3) 條件 PC 相對分支的時脈週期；若只支援 beq 與 add，Shift-left-2 延遲增加多少會影響時脈週期？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -622,6 +634,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <h3>Ex Q4.5 — Sign-Extend 與 Data Memory 使用率</h3>
       <div class="q-en">
         Mix: <code>add 20%, addi 20%, not 0%, beq 25%, lw 25%, sw 10%</code>. Fraction of cycles using Data Memory? Fraction needing Sign-Extend?
+        <span class="zh">題意：依此指令比例，有多少比例的週期會用到 Data Memory？多少比例需要 Sign-Extend 結果？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -635,6 +648,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         Instruction: <code>0000 0001 0100 1000 0100 1000 0010 0000</code> (<code>add $9, $10, $8</code>).<br>
         Find outputs of Sign-extend &amp; Jump Shift-left-2, and inputs to ALU control unit.
+        <span class="zh">題意：給定 32-bit 機器碼，求 Sign-extend 與 Jump Shift-left-2 的輸出，以及 ALU 控制單元的輸入值。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -649,6 +663,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>IF=250, ID=350, EX=150, MEM=300, WB=200</code>. Mix: <code>alu 45%, beq 20%, lw 20%, sw 15%</code>.<br>
         Compare execution time of Single-cycle, Multi-cycle (<code>lw</code> 5 cycles, others 4 cycles), and Pipelined.
+        <span class="zh">題意：比較單週期（Single-cycle）、多週期（Multi-cycle，lw 5 週期其餘 4 週期）與管線化（Pipelined）的時脈週期與平均執行時間。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -663,6 +678,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>I1: or r1,r2,r3</code> | <code>I2: or r2,r1,r4</code> | <code>I3: or r1,r1,r2</code>.<br>
         Cycle times: No FW = <code>250ps</code>, Full FW = <code>300ps</code>, ALU-ALU FW only (<code>EX/MEM→EX</code> only, no <code>MEM/WB→EX</code>) = <code>290ps</code>.
+        <span class="zh">題意：比較無 forwarding、完整 forwarding 與僅有 ALU-ALU forwarding（無 MEM/WB→EX）三種情況下需補幾個 NOP、總執行時間與加速比。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解 (重點！為何 ALU-ALU Only 要補 2 個 NOP)</div>
@@ -678,6 +694,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>sw r16,12(r6); lw r16,8(r6); beq r5,r4,Label; add r5,r1,r4; slt r5,r15,r4</code>.<br>
         (1) Single memory (both IF &amp; MEM): total cycles? Can NOPs eliminate it? (2) If EX and MEM overlap (4 stages), speedup?
+        <span class="zh">題意：(1) 若指令與資料共用單一記憶體，總共需幾週期？能靠程式碼插 NOP 解決嗎？ (2) 若合併 EX 與 MEM 變成 4 階段管線，加速比為何？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -691,6 +708,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <strong>Q4.11:</strong> <code>loop: lw r1,0(r1); and r1,r1,r2; lw r1,0(r1); lw r1,0(r1); beq r1,r0,loop</code> (perfect branch, full FW).<br>
         <strong>Q4.12:</strong> <code>EX to 1st=5%, MEM to 1st=20%, EX to 2nd=5%, MEM to 2nd=10%, Both=10%</code>; <code>EX(no FW)=120, EX(full)=150</code>.
+        <span class="zh">題意：Q4.11 求每次迴圈週期數與 5 個階段同時做有用功的比例；Q4.12 求無 FW / 完整 FW / 僅 EX-MEM / 僅 MEM-WB 的停頓比例與加速比。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
@@ -704,6 +722,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="q-en">
         <code>I1: add r5,r2,r1</code> | <code>I2: lw r3,4(r5)</code> | <code>I3: lw r2,0(r2)</code> | <code>I4: or r3,r5,r3</code> | <code>I5: sw r3,0(r5)</code>.<br>
         If processor has forwarding but NO hazard detection unit, what happens here?
+        <span class="zh">題意：若處理器有 forwarding 但沒有危障偵測單元，執行這段程式碼會發生什麼事？</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">詳解</div>
