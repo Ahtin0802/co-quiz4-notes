@@ -911,30 +911,55 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
     <!-- Section 6: Exceptions in Pipeline (4.9) -->
     <section class="card" id="sec6">
-      <h2>5. Exceptions in Pipeline (4.9)<span class="zh">管線化中的例外處理</span></h2>
-      <ul>
-        <li><strong>Exception</strong> (internal: overflow, undefined opcode, invalid address) vs. <strong>Interrupt</strong> (external I/O).
-        <span class="zh">Exception 由 CPU 內部觸發（溢位、未定義指令、無效位址）；Interrupt 來自外部 I/O 裝置</span></li>
-        <li><strong><code>EPC</code> (Exception Program Counter)</strong> saves the PC of the offending instruction (or <code>PC+4</code>, so handler subtracts 4).
-        <span class="zh">EPC 儲存觸發例外指令的位址（若存 PC+4 則處理常式須減 4）</span></li>
-        <li><strong><code>Cause</code> Register</strong> records the exception cause (bits <code>[6:2]</code>). Fixed MIPS entry: <code>0x80000180</code>.
-        <span class="zh">Cause 暫存器記錄例外原因編號；MIPS 固定例外處理入口位址為 0x80000180</span></li>
-      </ul>
+      <h2>5. Exceptions in Pipeline (4.9)<span class="zh">管線化中的例外處理（觸發條件、偵測階段與解決方法）</span></h2>
+
+      <h3>5.1 Exception Triggers &amp; Stage Detected<span class="zh">常見例外的觸發原因與偵測階段</span></h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Stage</th><th>Exceptions Detected</th><th>Flush Signals</th></tr></thead>
+          <thead><tr><th>Stage</th><th>Exception Type</th><th>Trigger (Instruction / Event)</th><th>Flush Signals</th></tr></thead>
           <tbody>
-            <tr><td><strong>IF</strong></td><td>Page fault, misaligned instr address<span class="zh">分頁錯誤、指令位址未對齊</span></td><td><code>IF.Flush</code></td></tr>
-            <tr><td><strong>ID</strong></td><td>Undefined / illegal opcode<span class="zh">未定義或非法指令碼</span></td><td><code>IF.Flush, ID.Flush</code></td></tr>
-            <tr><td><strong>EX</strong></td><td>Arithmetic overflow, invalid branch target address<span class="zh">算術溢位、無效分支目標位址</span></td><td><code>IF.Flush, ID.Flush, EX.Flush</code></td></tr>
-            <tr><td><strong>MEM</strong></td><td>Invalid data address, page fault, misaligned data<span class="zh">無效資料位址、分頁錯誤、資料未對齊</span></td><td>Flush offending &amp; later instrs</td></tr>
+            <tr>
+              <td><strong>IF</strong></td>
+              <td>Page fault, misaligned instr address, memory-protection violation<span class="zh">分頁錯誤、指令位址未對齊、記憶體保護違規</span></td>
+              <td>Fetching an instruction from an invalid or unaligned <code>PC</code><span class="zh">從無效或未對齊的 PC 擷取指令</span></td>
+              <td><code>IF.Flush</code></td>
+            </tr>
+            <tr>
+              <td><strong>ID</strong></td>
+              <td>Undefined / illegal opcode<span class="zh">未定義或非法指令碼</span></td>
+              <td>Decoding an unrecognized instruction opcode<span class="zh">解碼到無效的 opcode</span></td>
+              <td><code>IF.Flush, ID.Flush</code></td>
+            </tr>
+            <tr>
+              <td><strong>EX</strong></td>
+              <td>Arithmetic overflow; <strong>Invalid target address</strong><span class="zh">算術溢位；無效分支目標位址</span></td>
+              <td>Signed <code>add / addi / sub</code> overflow; <code>beq / bne</code> target address out of bounds<span class="zh">有號數加減溢位；分支指令計算出無效目標位址</span></td>
+              <td><code>IF.Flush, ID.Flush, EX.Flush</code></td>
+            </tr>
+            <tr>
+              <td><strong>MEM</strong></td>
+              <td><strong>Invalid data address</strong>, page fault, misaligned data, memory error<span class="zh">無效資料位址、分頁錯誤、資料未對齊</span></td>
+              <td><code>lw / sw</code> accessing an invalid or unaligned memory address<span class="zh">load / store 存取無效或未對齊的記憶體位址</span></td>
+              <td>Flush offending &amp; later instrs</td>
+            </tr>
           </tbody>
         </table>
       </div>
-      <div class="warn-box">
-        <strong>Precise Exception Steps:</strong> (1) Complete earlier instructions, (2) Flush offending &amp; subsequent instructions (zero controls to NOP), (3) Save PC to <code>EPC</code> &amp; reason to <code>Cause</code>, (4) Fetch handler at <code>0x80000180</code> next cycle.
-        <span class="zh">精確例外處理 4 步驟：(1) 讓前面指令正常完成 → (2) 清除觸發例外與其後指令（控制訊號清 0 變 NOP）→ (3) 存 EPC 與 Cause → (4) 下個週期 PC 切到處理常式位址</span>
-      </div>
+
+      <h3>5.2 Hardware &amp; OS Resolution Methods<span class="zh">硬體管線與作業系統解決方法</span></h3>
+      <ul>
+        <li><strong>Step 1 — Complete earlier instructions &amp; Save state:</strong> Let instructions ahead of the offending instruction finish normally. Save the offending PC into <code>EPC</code> (if simplified pipeline saves <code>PC+4</code>, OS handler subtracts 4) and write the cause code into <code>Cause</code> register (bits <code>[6:2]</code>).
+        <span class="zh">步驟 1：讓觸發例外之前的指令正常完成，並將問題指令 PC 存入 EPC（簡化管線若存 PC+4 則須減 4），將原因代碼存入 Cause 暫存器（bits [6:2]）。</span></li>
+        <li><strong>Step 2 — Flush offending &amp; subsequent instructions:</strong> Assert <code>IF.Flush</code>, <code>ID.Flush</code>, <code>EX.Flush</code> to zero out control signals in pipeline registers (turning them into <code>NOP</code>s) so they cannot modify registers or memory (<strong>Precise Exception</strong>).
+        <span class="zh">步驟 2：透過 IF.Flush / ID.Flush / EX.Flush 將問題指令與其後指令的控制訊號清 0（轉成 NOP），避免寫入錯誤的暫存器或記憶體值。</span></li>
+        <li><strong>Step 3 — Jump to Handler (3 Hardware Designs):</strong>
+          <br>• <em>Single Entry Point</em>: Add <code>0x80000180</code> to the <strong>pre-PC MUX</strong>; OS reads <code>Cause</code> to dispatch.
+          <br>• <em>Separate Handler Addresses</em>: Add each handler's constant address to the <strong>pre-PC MUX</strong>, controlled directly by each stage's exception detector.
+          <br>• <em>Vectored Exception Table</em>: Compute table address (<code>Base + Code</code>) in <strong>EX</strong>, load handler address from memory in <strong>MEM</strong>, and update <code>PC</code> in <strong>WB</strong>.
+        <span class="zh">步驟 3（跳轉至處理常式 3 種做法）：(1) 單一入口 0x80000180 加到 pre-PC MUX，由 OS 查 Cause 分派；(2) 各例外常數位址直接接進 pre-PC MUX 由各階段偵測器控制；(3) 向量表：EX 算表位址、MEM 讀常式位址、WB 設 PC。</span></li>
+        <li><strong>Step 4 — OS Handler Action:</strong> Read <code>Cause</code> and run the handler. If <strong>restartable</strong>, fix the issue and return via <code>EPC</code>; otherwise <strong>terminate</strong> the program and report the error.
+        <span class="zh">步驟 4（OS 處理）：讀取 Cause 執行對應處理常式；若可恢復則修正後依 EPC 返回原程式重新執行，否則終止程式並回報錯誤。</span></li>
+      </ul>
     </section>
 
     <!-- Section 7: 畫圖題必考攻略 -->
