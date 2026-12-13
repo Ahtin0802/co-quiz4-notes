@@ -208,6 +208,13 @@
       background: #ffffff;
       display: block;
     }
+    .zh {
+      display: block;
+      font-size: 0.84em;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 400;
+    }
     details.extra {
       background: var(--surface);
       border: 1px dashed var(--border);
@@ -356,9 +363,9 @@
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">3.1 ~ 3.3 標準解答</div>
         <div class="ans-body">
-          • <strong>3.1</strong>: Instruction 1: <strong>Invalid target address (EX)</strong> | Instruction 2: <strong>Invalid data address (MEM)</strong>.<br>
-          • <strong>3.2</strong>: Add constant handler addresses to the <strong>next-PC MUX</strong>; add exception detectors to the appropriate pipeline stages to control the pre-PC MUX and convert instructions behind the offending instruction into <strong>NOPs</strong> (flush). *(Or vectored table: compute table address in EX, load handler address in MEM, set PC in WB.)*<br>
-          • <strong>3.3</strong>: Instructions fetch normally until the exception is detected (in EX for I1). All instructions after I1 (including I2) are flushed (turned into NOPs) so I2 never completes or modifies state. On the next cycle, the processor fetches the first instruction of the exception handler.
+          • <strong>3.1</strong>: Instruction 1: <strong>Invalid target address (EX)</strong> | Instruction 2: <strong>Invalid data address (MEM)</strong>.<span class="zh">指令 1：無效目標位址 (EX 階段)；指令 2：無效資料位址 (MEM 階段)。</span>
+          • <strong>3.2</strong>: Add constant handler addresses to the <strong>next-PC MUX</strong>; add exception detectors to the appropriate pipeline stages to control the pre-PC MUX and convert instructions behind the offending instruction into <strong>NOPs</strong> (flush). *(Or vectored table: compute table address in EX, load handler address in MEM, set PC in WB.)*<span class="zh">選擇下一個 PC 的 MUX 須增加各處理常式的常數位址輸入，並在對應階段加入例外偵測器控制該 MUX，且將觸發例外指令後面的指令清成 NOP（或使用向量表：EX 算表位址、MEM 讀處理常式位址、WB 設 PC）。</span>
+          • <strong>3.3</strong>: Instructions fetch normally until the exception is detected (in EX for I1). All instructions after I1 (including I2) are flushed (turned into NOPs) so I2 never completes or modifies state. On the next cycle, the processor fetches the first instruction of the exception handler.<span class="zh">指令正常擷取直到偵測到例外（I1 在 EX 偵測），之後的所有指令（包含 I2）都轉成 NOP 不會完成也不影響狀態；下一個 cycle 開始擷取例外處理常式的第一條指令。</span>
         </div>
       </div>
     </section>
@@ -489,9 +496,9 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
       <div class="ans-box" onclick="reveal(this)">
         <div class="ans-tag">9.1 ~ 9.3 詳解</div>
         <div class="ans-body">
-          • <strong>9.1 (MEM)</strong>: Flushed = <code>and(44), or(48), add(52)</code> (3 instructions) | Branch penalty = <strong>3 cycles</strong>.<br>
-          • <strong>9.2 (ID)</strong>: Flushed = <code>and(44)</code> (1 instruction) | Branch penalty = <strong>1 cycle</strong> | Saved = <code>3 - 1 = 2 cycles</code>.<br>
-          • <strong>9.3 (ID Hardware)</strong>: (1) <strong>Branch Target Address Adder</strong> (<code>PC+4+Offset</code>), (2) <strong>Register Comparator / Equality Test Logic</strong>.
+          • <strong>9.1 (MEM)</strong>: Flushed = <code>and(44), or(48), add(52)</code> (3 instructions) | Branch penalty = <strong>3 cycles</strong>.<span class="zh">beq 在 MEM 才發現跳躍，後面 3 條指令需 flush，懲罰 3 個 cycles。</span>
+          • <strong>9.2 (ID)</strong>: Flushed = <code>and(44)</code> (1 instruction) | Branch penalty = <strong>1 cycle</strong> | Saved = <code>3 - 1 = 2 cycles</code>.<span class="zh">移到 ID 後只需 flush 1 條指令，懲罰 1 cycle，每次跳躍節省 2 個 cycles。</span>
+          • <strong>9.3 (ID Hardware)</strong>: (1) <strong>Branch Target Address Adder</strong> (<code>PC+4+Offset</code>), (2) <strong>Register Comparator / Equality Test Logic</strong>.<span class="zh">在 ID 加入 (1) 分支目標位址加法器，(2) 暫存器比較器。</span>
         </div>
       </div>
     </section>
@@ -505,6 +512,7 @@ if ( (G) && ( MEM/WB.RegisterRd != 0 )
         <div class="ans-tag">英文作答參考 (見衝刺筆記模板 Q7)</div>
         <div class="ans-body">
           Understanding pipelining, hazards, parallelism (ILP), and hardware-software co-design explains how high-level programs execute on silicon. In the AI era, where deep learning and LLMs are bottlenecked by compute throughput and memory bandwidth, this knowledge enables engineers to write hardware-aware code, optimize parallel execution, and design faster AI accelerators.
+          <span class="zh">理解管線化、危障、平行處理與軟硬體協同設計，能看清高階程式如何轉換成硬體執行；在以算力與記憶體頻寬為瓶頸的 AI 時代，有助於寫出硬體友善程式碼、最佳化平行運算並設計高效能 AI 系統。</span>
         </div>
       </div>
     </section>

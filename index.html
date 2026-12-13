@@ -427,6 +427,13 @@
       color: var(--muted);
       margin: -6px 0 12px;
     }
+    .zh {
+      display: block;
+      font-size: 0.84em;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 400;
+    }
   </style>
 </head>
 <body>
@@ -456,27 +463,29 @@
 
   <main>
     <div class="banner">
-      <strong>考試提醒：</strong>全英出題，答案須寫在答案紙上並附上<strong>計算過程</strong>。可點擊右上角「<strong>考前遮罩</strong>」，把藍色空格藏起來自我測驗（點一下空格即可顯示答案）。
+      <strong>Exam Format:</strong> All questions are in English. Write answers &amp; calculation steps on the answer sheet.
+      <span class="zh">考試全英出題，答案須寫在答案紙上並附上計算過程。可點右上角「考前遮罩」遮住空格自測。</span>
     </div>
 
     <!-- Section 0: Vocabulary -->
     <section class="card" id="vocab">
-      <h2>0. High-Frequency English Vocabulary (考題關鍵英文字彙)</h2>
+      <h2>0. High-Frequency English Vocabulary<span class="zh">考題關鍵英文字彙（英文在上，中文對照在下方）</span></h2>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>English Term</th><th>中文</th><th>Exam Meaning / Trap</th></tr>
+            <tr><th>English Term &amp; 中文</th><th>Exam Meaning / Trap</th></tr>
           </thead>
           <tbody>
-            <tr><td><code>Asserted / Deasserted</code></td><td>設為 1 / 設為 0</td><td>訊號有效 (1) 或無效 (0)</td></tr>
-            <tr><td><code>Critical Path</code></td><td>關鍵路徑</td><td>決定最小 clock cycle time 的最長延遲路徑</td></tr>
-            <tr><td><code>Effective Address (EA)</code></td><td>有效位址</td><td><code>R[rs] + SignExt(imm16)</code></td></tr>
-            <tr><td><code>Utilization</code></td><td>使用率</td><td>某硬體單元在所有指令週期中被使用的比例</td></tr>
-            <tr><td><code>Throughput vs. Latency</code></td><td>吞吐量 vs. 延遲</td><td>Pipeline 提升 <strong>throughput</strong>，不會減少單一指令 <strong>latency</strong></td></tr>
-            <tr><td><code>Bubble / Stall (NOP)</code></td><td>氣泡 / 停頓</td><td>為解決 hazard 插入的空週期</td></tr>
-            <tr><td><code>Forwarding / Bypassing</code></td><td>資料前遞 / 旁路</td><td>將 ALU 或 MEM 輸出直接送回較早階段的輸入</td></tr>
-            <tr><td><code>Load-Use Hazard</code></td><td>載入-使用危障</td><td><code>lw</code> 緊接著使用其目標暫存器的指令，即使有 forwarding 仍須 stall 1 cycle</td></tr>
-            <tr><td><code>Double Data Hazard</code></td><td>雙重資料危障</td><td>同時符合 EX hazard 與 MEM hazard，須優先使用較新的 <code>EX/MEM</code></td></tr>
+            <tr><td><code>Asserted / Deasserted (Negated)</code><span class="zh">設為 1 (有效) / 設為 0 (無效)</span></td><td>Control signal = 1 vs. 0<span class="zh">控制訊號為 1 或 0</span></td></tr>
+            <tr><td><code>Critical Path</code><span class="zh">關鍵路徑</span></td><td>Longest-latency path setting minimum clock cycle time<span class="zh">決定最小 clock cycle time 的最長延遲路徑</span></td></tr>
+            <tr><td><code>Effective Address (EA)</code><span class="zh">有效位址</span></td><td><code>R[rs] + SignExt(imm16)</code><span class="zh">基底暫存器加上符號擴充後的 16-bit 偏移量</span></td></tr>
+            <tr><td><code>Utilization</code><span class="zh">使用率</span></td><td>Fraction of cycles a hardware unit is actually used<span class="zh">某硬體單元在所有指令週期中被使用的比例</span></td></tr>
+            <tr><td><code>Throughput vs. Latency</code><span class="zh">吞吐量 vs. 單一指令延遲</span></td><td>Pipelining increases throughput, not single-instruction latency<span class="zh">Pipeline 提升整體吞吐量，不會減少單一指令的執行延遲</span></td></tr>
+            <tr><td><code>Bubble / Stall (NOP)</code><span class="zh">氣泡 / 停頓</span></td><td>Empty cycle inserted to resolve a hazard<span class="zh">為解決 hazard 而插入的空週期</span></td></tr>
+            <tr><td><code>Forwarding / Bypassing</code><span class="zh">資料前遞 / 旁路</span></td><td>Route ALU/MEM output directly to an earlier stage's input<span class="zh">將 ALU 或 MEM 輸出直接送回較早階段的輸入</span></td></tr>
+            <tr><td><code>Load-Use Hazard</code><span class="zh">載入-使用危障</span></td><td><code>lw</code> followed immediately by a dependent instruction (1 stall even with forwarding)<span class="zh"><code>lw</code> 緊接著使用其結果的指令，即使有 forwarding 仍須 stall 1 cycle</span></td></tr>
+            <tr><td><code>Double Data Hazard</code><span class="zh">雙重資料危障</span></td><td>Both EX &amp; MEM hazards match; must pick newer <code>EX/MEM</code><span class="zh">同時符合 EX 與 MEM hazard，須優先使用較新的 <code>EX/MEM</code></span></td></tr>
+            <tr><td><code>Flush</code><span class="zh">清除 (沖刷)</span></td><td>Zero out control signals to turn wrong-path/post-exception instructions into NOPs<span class="zh">將錯誤路徑或例外後的指令控制訊號清 0 變成 NOP</span></td></tr>
           </tbody>
         </table>
       </div>
@@ -847,9 +856,9 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
     <!-- Section 5: Control Hazards & Branch Prediction (4.8) -->
     <section class="card" id="sec5">
-      <h2>4. Control Hazards &amp; Branch Prediction (4.8)</h2>
+      <h2>4. Control Hazards &amp; Branch Prediction (4.8)<span class="zh">控制危障與分支預測</span></h2>
 
-      <h3>4.1 Branch Resolution Stage &amp; Penalty (Predict Not Taken)</h3>
+      <h3>4.1 Branch Resolution Stage &amp; Penalty (Predict Not Taken)<span class="zh">分支決定階段與懲罰週期</span></h3>
       <div class="table-wrap">
         <table>
           <thead>
@@ -858,120 +867,136 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
           <tbody>
             <tr><td><strong>MEM</strong> (Default)</td><td>3 (IF, ID, EX)</td><td><strong>3 cycles</strong></td><td>—</td></tr>
             <tr><td><strong>EX</strong></td><td>2 (IF, ID)</td><td><strong>2 cycles</strong></td><td>—</td></tr>
-            <tr><td><strong>ID</strong> (Optimized)</td><td>1 (IF only via <code>IF.Flush</code>)</td><td><strong>1 cycle</strong></td><td>1. Branch Target Adder<br>2. Register Comparator (XOR+OR)</td></tr>
+            <tr><td><strong>ID</strong> (Optimized)</td><td>1 (IF only via <code>IF.Flush</code>)</td><td><strong>1 cycle</strong></td><td>1. Branch Target Adder<br>2. Register Comparator (XOR+OR)<span class="zh">分支目標位址加法器 + 暫存器比較器</span></td></tr>
           </tbody>
         </table>
       </div>
       <div class="formula-box">
-        • <strong>Extra CPI from mispredicted branches</strong> = <code>Branch Penalty × (1 - Accuracy) × Branch_Fraction</code><br>
+        • <strong>Extra CPI from mispredicted branches</strong> = <code>Branch Penalty × (1 - Accuracy) × Branch_Fraction</code>
+        <span class="zh">預測錯誤造成的額外 CPI = 分支懲罰 × (1 - 準確率) × 分支指令比例</span>
         • <strong>Branch Data Hazards (when resolved in ID)</strong>:
         <code>ALU → beq</code> (1st) = <strong>1 stall</strong> | <code>lw → beq</code> (1st) = <strong>2 stalls</strong> | <code>lw → instr → beq</code> (2nd) = <strong>1 stall</strong> | <code>ALU → instr → beq</code> (2nd) = <strong>0 stall (FW to ID)</strong>
+        <span class="zh">分支移至 ID 時的資料危障：前 1 條為 ALU 需 stall 1；前 1 條為 lw 需 stall 2；前 2 條為 lw 需 stall 1；前 2 條為 ALU 可直接 forward 進 ID（0 stall）</span>
       </div>
 
-      <h3>4.2 2-Bit Branch Predictor (Figure 4.63 必考！)</h3>
+      <h3>4.2 2-Bit Branch Predictor (Figure 4.63)<span class="zh">2 位元分支預測器（必考狀態機）</span></h3>
       <ul>
-        <li><strong>4 States</strong>: <code>Strong Taken (11, 左上)</code> ↔ <code>Weak Taken (10, 右上)</code> ↔ <code>Weak Not Taken (00, 右下)</code> ↔ <code>Strong Not Taken (01, 左下)</code></li>
-        <li><strong>口訣</strong>：必須<strong>連續猜錯兩次</strong>才會翻轉預測方向！每次 <strong>T</strong> 往左上走，每次 <strong>NT</strong> 往左下走。</li>
+        <li><strong>4 States</strong>: <code>Strong Taken (11, Top-Left)</code> ↔ <code>Weak Taken (10, Top-Right)</code> ↔ <code>Weak Not Taken (00, Bottom-Right)</code> ↔ <code>Strong Not Taken (01, Bottom-Left)</code>
+        <span class="zh">四個狀態位置：左上強預測跳躍 ↔ 右上弱預測跳躍 ↔ 右下弱預測不跳 ↔ 左下強預測不跳</span></li>
+        <li>Prediction must be <strong>wrong twice</strong> before changing direction (Taken moves toward 11; Not Taken moves toward 01).
+        <span class="zh">必須連續猜錯兩次才會翻轉預測方向（Taken 往左上走，Not Taken 往左下走）</span></li>
       </ul>
 
-      <h3>4.3 Delayed Branch &amp; Delay Slot (115 HW4-2 Q5)</h3>
+      <h3>4.3 Delayed Branch &amp; Delay Slot<span class="zh">延遲分支與分支延遲槽 (115 HW4-2 Q5)</span></h3>
       <ul>
-        <li><strong>Delay Slot</strong>：緊接在 branch 後面的那 1 條指令<strong>無論 branch 是否成立都會執行</strong>。</li>
-        <li><strong>3 種填充法</strong>：(a) From Before（最佳） (b) From Target（常 Taken） (c) From Fall-through（常 Not Taken）。找不到安全指令時必須插 <strong><code>nop</code></strong>。</li>
+        <li>The instruction immediately following a branch (<strong>delay slot</strong>) always executes regardless of branch outcome.
+        <span class="zh">緊接在 branch 後面的指令（delay slot）無論 branch 是否成立都會執行</span></li>
+        <li><strong>3 Ways to Fill</strong>: (a) From Before (best), (b) From Target (likely taken), (c) From Fall-through (likely not taken). Otherwise insert <code>nop</code>.
+        <span class="zh">三種填充法：從分支前搬（最佳）、從目標搬（常 Taken）、從下一條搬（常 Not Taken）；找不到安全指令就補 nop</span></li>
       </ul>
     </section>
 
     <!-- Section 6: Exceptions in Pipeline (4.9) -->
     <section class="card" id="sec6">
-      <h2>5. Exceptions in Pipeline (4.9)</h2>
+      <h2>5. Exceptions in Pipeline (4.9)<span class="zh">管線化中的例外處理</span></h2>
       <ul>
-        <li><strong>Exception</strong>（CPU 內部產生：overflow、undefined opcode、invalid address） vs. <strong>Interrupt</strong>（外部 I/O）。</li>
-        <li><strong><code>EPC</code> (Exception Program Counter)</strong>：存觸發例外指令的 PC（若簡化版存 <code>PC+4</code>，handler 須減 4）。</li>
-        <li><strong><code>Cause</code> Register</strong>：記錄例外原因編號（bits <code>[6:2]</code>）。MIPS 固定入口位址：<code>0x80000180</code>。</li>
+        <li><strong>Exception</strong> (internal: overflow, undefined opcode, invalid address) vs. <strong>Interrupt</strong> (external I/O).
+        <span class="zh">Exception 由 CPU 內部觸發（溢位、未定義指令、無效位址）；Interrupt 來自外部 I/O 裝置</span></li>
+        <li><strong><code>EPC</code> (Exception Program Counter)</strong> saves the PC of the offending instruction (or <code>PC+4</code>, so handler subtracts 4).
+        <span class="zh">EPC 儲存觸發例外指令的位址（若存 PC+4 則處理常式須減 4）</span></li>
+        <li><strong><code>Cause</code> Register</strong> records the exception cause (bits <code>[6:2]</code>). Fixed MIPS entry: <code>0x80000180</code>.
+        <span class="zh">Cause 暫存器記錄例外原因編號；MIPS 固定例外處理入口位址為 0x80000180</span></li>
       </ul>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Stage</th><th>Exceptions Detected</th><th>Flush Signals</th></tr></thead>
           <tbody>
-            <tr><td><strong>IF</strong></td><td>Page fault, misaligned instr address</td><td><code>IF.Flush</code></td></tr>
-            <tr><td><strong>ID</strong></td><td>Undefined / illegal opcode</td><td><code>IF.Flush, ID.Flush</code></td></tr>
-            <tr><td><strong>EX</strong></td><td>Arithmetic overflow, invalid branch target address</td><td><code>IF.Flush, ID.Flush, EX.Flush</code></td></tr>
-            <tr><td><strong>MEM</strong></td><td>Invalid data address, page fault, misaligned data</td><td>Flush offending &amp; later instrs</td></tr>
+            <tr><td><strong>IF</strong></td><td>Page fault, misaligned instr address<span class="zh">分頁錯誤、指令位址未對齊</span></td><td><code>IF.Flush</code></td></tr>
+            <tr><td><strong>ID</strong></td><td>Undefined / illegal opcode<span class="zh">未定義或非法指令碼</span></td><td><code>IF.Flush, ID.Flush</code></td></tr>
+            <tr><td><strong>EX</strong></td><td>Arithmetic overflow, invalid branch target address<span class="zh">算術溢位、無效分支目標位址</span></td><td><code>IF.Flush, ID.Flush, EX.Flush</code></td></tr>
+            <tr><td><strong>MEM</strong></td><td>Invalid data address, page fault, misaligned data<span class="zh">無效資料位址、分頁錯誤、資料未對齊</span></td><td>Flush offending &amp; later instrs</td></tr>
           </tbody>
         </table>
       </div>
       <div class="warn-box">
-        <strong>Pipeline 處理例外 4 步驟 (Precise Exception)：</strong><br>
-        1. 讓前面已執行的指令正常完成 → 2. 清除 (Flush) 觸發例外指令與其後所有指令（控制訊號清 0 變 NOP，避免寫入錯誤結果）→ 3. 將位址存入 <code>EPC</code>、原因存入 <code>Cause</code> → 4. 下個 cycle PC MUX 切到 Handler 位址（如 <code>0x80000180</code>）開始 fetch。
+        <strong>Precise Exception Steps:</strong> (1) Complete earlier instructions, (2) Flush offending &amp; subsequent instructions (zero controls to NOP), (3) Save PC to <code>EPC</code> &amp; reason to <code>Cause</code>, (4) Fetch handler at <code>0x80000180</code> next cycle.
+        <span class="zh">精確例外處理 4 步驟：(1) 讓前面指令正常完成 → (2) 清除觸發例外與其後指令（控制訊號清 0 變 NOP）→ (3) 存 EPC 與 Cause → (4) 下個週期 PC 切到處理常式位址</span>
       </div>
     </section>
 
     <!-- Section 7: 畫圖題必考攻略 -->
     <section class="card" id="sec7">
-      <h2>6. 畫圖題必考攻略 (講義原圖直接看)</h2>
+      <h2>6. Diagram Guide (Original Slides &amp; Past Exam)<span class="zh">畫圖題必考攻略（講義與考古題原圖直接看）</span></h2>
 
-      <h3>圖型 A：Cycle 5 結束時的 Active Datapath 畫線題 (2025 Q4 Q1 &amp; CA04 p.165)</h3>
+      <h3>Diagram A: Active Datapath at End of Cycle 5 (2025 Q4 Q1 &amp; CA04 p.165)<span class="zh">Cycle 5 結束時的 Active Datapath 畫線題</span></h3>
       <img class="slide-img" src="img/q4_q1_cycle5.png" alt="2025 Q4 Q1 Cycle 5 Active Datapath" loading="lazy" />
-      <div class="img-cap">▲ 2025 Q4 Q1 原題與解答：注意 4 條指令在 Cycle 5 結束時只有 WB/MEM/EX/ID 有訊號線，IF 空白不畫！</div>
+      <div class="img-cap">2025 Q4 Q1 problem &amp; solution: Only WB/MEM/EX/ID are active at Cycle 5 for 4 instructions; IF is empty.<span class="zh">▲ 2025 Q4 Q1 原題與解答：注意 4 條指令在 Cycle 5 結束時只有 WB/MEM/EX/ID 有訊號線，IF 空白不畫！</span></div>
       <img class="slide-img" src="img/ca04_cycle5.png" alt="CA04 p.165 Cycle 5" loading="lazy" />
-      <div class="img-cap">▲ 講義 CA04 p.165：對照 Cycle 5 各顏色路徑（橘=LW WB、藍=SW MEM、綠=ADD EX、黃=SUB ID）</div>
+      <div class="img-cap">CA04 p.165: Color-coded paths at Cycle 5 (Orange=LW WB, Blue=SW MEM, Green=ADD EX, Yellow=SUB ID).<span class="zh">▲ 講義 CA04 p.165：對照 Cycle 5 各顏色路徑（橘=LW WB、藍=SW MEM、綠=ADD EX、黃=SUB ID）</span></div>
 
-      <h3>圖型 B：Pipeline Datapath + Forwarding + Stall 原圖 (CA04 p.206, p.228)</h3>
+      <h3>Diagram B: Pipeline Datapath + Forwarding + Stall (CA04 p.206, p.228)<span class="zh">Pipeline + Forwarding + Stall 原圖</span></h3>
       <img class="slide-img" src="img/ca04_forwarding.png" alt="CA04 p.206 Forwarding Paths" loading="lazy" />
-      <div class="img-cap">▲ 講義 CA04 p.206：Forwarding Paths（EX/MEM→EX 與 MEM/WB→EX）</div>
+      <div class="img-cap">CA04 p.206: Forwarding paths (EX/MEM → EX and MEM/WB → EX).<span class="zh">▲ 講義 CA04 p.206：Forwarding Paths（EX/MEM→EX 與 MEM/WB→EX）</span></div>
       <img class="slide-img" src="img/ca04_stall_cycle4.png" alt="CA04 p.228 Load-Use Stall" loading="lazy" />
-      <div class="img-cap">▲ 講義 CA04 p.228：Load-Use Hazard 觸發 Stall（PCWrite=0, IF/IDWrite=0, ID/EX 插入 bubble）</div>
+      <div class="img-cap">CA04 p.228: Load-Use Hazard triggers stall (PCWrite=0, IF/IDWrite=0, bubble in ID/EX).<span class="zh">▲ 講義 CA04 p.228：Load-Use Hazard 觸發 Stall（PCWrite=0, IF/IDWrite=0, ID/EX 插入 bubble）</span></div>
 
-      <h3>圖型 C：Branch 移到 ID 階段 &amp; 2-Bit Branch Predictor (CA04 p.251, p.267)</h3>
+      <h3>Diagram C: Branch in ID &amp; 2-Bit Predictor (CA04 p.251, p.267)<span class="zh">Branch 移到 ID 階段 &amp; 2-Bit 預測器原圖</span></h3>
       <img class="slide-img" src="img/ca04_branch_id.png" alt="CA04 p.251 Branch in ID" loading="lazy" />
-      <div class="img-cap">▲ 講義 CA04 p.251：Branch 移到 ID（Branch Target Adder + Equality Test Comparator + IF.Flush）</div>
+      <div class="img-cap">CA04 p.251: Branch moved to ID (Target Adder + Equality Comparator + IF.Flush).<span class="zh">▲ 講義 CA04 p.251：Branch 移到 ID（Branch Target Adder + Equality Test Comparator + IF.Flush）</span></div>
       <img class="slide-img" src="img/ca04_2bit.png" alt="CA04 p.267 2-Bit Predictor" loading="lazy" />
-      <div class="img-cap">▲ 講義 CA04 p.267：2-Bit Branch Predictor 狀態圖（連續猜錯兩次才改變方向）</div>
+      <div class="img-cap">CA04 p.267: 2-Bit Branch Predictor state machine.<span class="zh">▲ 講義 CA04 p.267：2-Bit Branch Predictor 狀態圖（連續猜錯兩次才改變方向）</span></div>
 
-      <h3>圖型 D：Exception (Overflow in EX at Cycle 6) 原圖 (CA04 p.294 &amp; 2025 Q4 Q6)</h3>
+      <h3>Diagram D: Exception (Overflow in EX at Cycle 6) (CA04 p.294 &amp; 2025 Q4 Q6)<span class="zh">例外處理 (Cycle 6 EX 溢位) 原圖</span></h3>
       <img class="slide-img" src="img/ca04_exception_ex6.png" alt="CA04 p.294 Exception Clock 6" loading="lazy" />
-      <div class="img-cap">▲ 講義 CA04 p.294：Clock 6 偵測到 add overflow，觸發 IF.Flush / ID.Flush / EX.Flush</div>
+      <div class="img-cap">CA04 p.294: Overflow detected in EX at Clock 6 triggers IF.Flush / ID.Flush / EX.Flush.<span class="zh">▲ 講義 CA04 p.294：Clock 6 偵測到 add overflow，觸發 IF.Flush / ID.Flush / EX.Flush</span></div>
       <img class="slide-img" src="img/q4_q6_overflow.png" alt="2025 Q4 Q6 Overflow" loading="lazy" />
-      <div class="img-cap">▲ 2025 Q4 Q6 考題原圖：(f)=54, (g)=$13, (h)=$8, (i)=$14, (j)=$14, (k)=EX.Flush</div>
+      <div class="img-cap">2025 Q4 Q6: (f)=54, (g)=$13, (h)=$8, (i)=$14, (j)=$14, (k)=EX.Flush.<span class="zh">▲ 2025 Q4 Q6 考題原圖：(f)=54, (g)=$13, (h)=$8, (i)=$14, (j)=$14, (k)=EX.Flush</span></div>
     </section>
 
     <!-- Section 4: English Answer Templates -->
     <section class="card" id="sec4">
-      <h2>7. Ready-to-Use English Exam Templates (全英簡答題萬用模板)</h2>
+      <h2>7. Ready-to-Use English Exam Templates<span class="zh">全英簡答題萬用模板（英文背誦版＋中文對照）</span></h2>
 
       <div class="template-card">
-        <div class="q">Q1. Why do WAR and WAW not cause data hazards in a 5-stage MIPS pipeline?</div>
-        <div class="a">Only <strong>RAW</strong> dependencies can cause data hazards. WAR and WAW cannot occur in a conventional in-order 5-stage MIPS pipeline because all register reads occur in the <strong>ID</strong> stage and all register writes occur in the <strong>WB</strong> stage in strict program order.</div>
+        <div class="q">Q1. Why do WAR and WAW not cause data hazards in a 5-stage MIPS pipeline?<span class="zh">為什麼 WAR 和 WAW 不會在 5 階段 MIPS 管線中造成資料危障？</span></div>
+        <div class="a">Only <strong>RAW</strong> dependencies can cause data hazards. WAR and WAW cannot occur in a conventional in-order 5-stage MIPS pipeline because all register reads occur in the <strong>ID</strong> stage and all register writes occur in the <strong>WB</strong> stage in strict program order.
+        <span class="zh">只有 RAW 相依會造成資料危障。傳統循序 5 階段 MIPS 管線中，暫存器讀取固定在 ID、寫入固定在 WB，且嚴格依程式順序執行，因此不會發生 WAR 與 WAW。</span></div>
       </div>
 
       <div class="template-card">
-        <div class="q">Q2. What happens if forwarding is implemented, but the load-use hazard detection unit is missing?</div>
-        <div class="a">The instruction immediately following a <code>lw</code> instruction will read an <strong>incorrect (stale) value</strong> in the EX stage, because the data loaded by <code>lw</code> is not available until the end of the <strong>MEM</strong> stage. Without the hazard detection unit to stall for one cycle, forwarding alone cannot supply the data in time.</div>
+        <div class="q">Q2. What happens if forwarding is implemented, but the load-use hazard detection unit is missing?<span class="zh">如果有做 forwarding 卻忘了實作 load-use hazard 偵測單元，會發生什麼事？</span></div>
+        <div class="a">The instruction immediately following a <code>lw</code> instruction will read an <strong>incorrect (stale) value</strong> in the EX stage, because the data loaded by <code>lw</code> is not available until the end of the <strong>MEM</strong> stage. Without the hazard detection unit to stall for one cycle, forwarding alone cannot supply the data in time.
+        <span class="zh">緊接在 lw 後面的指令會在 EX 階段讀到錯誤（舊）的值，因為 lw 載入的資料到 MEM 階段結束才可用；沒有偵測單元停頓 1 個週期，單靠 forwarding 來不及送出資料。</span></div>
       </div>
 
       <div class="template-card">
-        <div class="q">Q3. Why must the destination register number be passed through ID/EX → EX/MEM → MEM/WB?</div>
-        <div class="a">Because multiple instructions are in the pipeline simultaneously. When an instruction reaches the WB stage, <code>IF/ID</code> already holds a different (later) instruction. Passing the destination register number through the pipeline registers ensures the result is written to the correct register.</div>
+        <div class="q">Q3. Why must the destination register number be passed through ID/EX → EX/MEM → MEM/WB?<span class="zh">為什麼目標暫存器編號必須一路通過 pipeline registers 往後傳？</span></div>
+        <div class="a">Because multiple instructions are in the pipeline simultaneously. When an instruction reaches the WB stage, <code>IF/ID</code> already holds a different (later) instruction. Passing the destination register number through the pipeline registers ensures the result is written to the correct register.
+        <span class="zh">因為管線中同時有多條指令在執行。當指令到達 WB 階段時，IF/ID 已經裝著後面別的指令了，因此必須透過管線暫存器保留並傳遞目標暫存器編號，才不會寫錯暫存器。</span></div>
       </div>
 
       <div class="template-card">
-        <div class="q">Q4. Can a single-memory structural hazard (IF vs. MEM) be resolved by inserting NOPs in code?</div>
-        <div class="a"><strong>No.</strong> Even a <code>nop</code> instruction must be fetched from memory during the IF stage, so it still conflicts with a concurrent data memory access in the MEM stage. It must be resolved by hardware (separating Instruction Memory and Data Memory).</div>
+        <div class="q">Q4. Can a single-memory structural hazard (IF vs. MEM) be resolved by inserting NOPs in code?<span class="zh">單一記憶體的結構危障（IF 與 MEM 衝突）能靠在程式碼插入 NOP 解決嗎？</span></div>
+        <div class="a"><strong>No.</strong> Even a <code>nop</code> instruction must be fetched from memory during the IF stage, so it still conflicts with a concurrent data memory access in the MEM stage. It must be resolved by hardware (separating Instruction Memory and Data Memory).
+        <span class="zh">不行。因為即使是 nop 指令在 IF 階段也同樣要從記憶體讀取，仍然會與 MEM 階段的資料存取衝突，必須靠硬體偵測停頓或將指令/資料記憶體分開來解決。</span></div>
       </div>
 
       <div class="template-card">
-        <div class="q">Q5. What two hardware components must be added to the ID stage to move branch decision from MEM to ID?</div>
-        <div class="a">(1) A <strong>Branch Target Address Adder</strong> to compute <code>PC + 4 + (SignExt(imm16) &lt;&lt; 2)</code> in the ID stage, and (2) a <strong>Register Comparator (Equality Test Logic)</strong> to compare the two source registers in the ID stage.</div>
+        <div class="q">Q5. What two hardware components must be added to the ID stage to move branch decision from MEM to ID?<span class="zh">把分支判斷從 MEM 移到 ID 階段，需要在 ID 加入哪兩個硬體元件？</span></div>
+        <div class="a">(1) A <strong>Branch Target Address Adder</strong> to compute <code>PC + 4 + (SignExt(imm16) &lt;&lt; 2)</code> in the ID stage, and (2) a <strong>Register Comparator (Equality Test Logic)</strong> to compare the two source registers in the ID stage.
+        <span class="zh">(1) 分支目標位址加法器（在 ID 提前計算 PC+4+Offset），以及 (2) 暫存器比較器（在 ID 快速比對兩個暫存器是否相等）。</span></div>
       </div>
 
       <div class="template-card">
-        <div class="q">Q6. How must the pipeline be changed to handle exceptions with separate handler addresses?</div>
-        <div class="a">Add constant handler addresses as inputs to the <strong>pre-PC MUX</strong>, add exception detectors to the appropriate pipeline stages to control the pre-PC MUX, and add flush logic (<code>IF.Flush, ID.Flush, EX.Flush</code>) to turn the offending and subsequent instructions into <strong>NOPs</strong>.</div>
+        <div class="q">Q6. How must the pipeline be changed to handle exceptions with separate handler addresses?<span class="zh">如果每個例外有獨立的處理常式位址，管線組織須做哪些修改？</span></div>
+        <div class="a">Add constant handler addresses as inputs to the <strong>pre-PC MUX</strong>, add exception detectors to the appropriate pipeline stages to control the pre-PC MUX, and add flush logic (<code>IF.Flush, ID.Flush, EX.Flush</code>) to turn the offending and subsequent instructions into <strong>NOPs</strong>.
+        <span class="zh">在選擇下一個 PC 的 MUX 增加各處理常式的常數位址輸入，在對應的管線階段加入例外偵測器來控制該 MUX，並加入 flush 邏輯將觸發例外與其後的指令清除為 NOP。</span></div>
       </div>
 
       <div class="template-card">
-        <div class="q">Q7. Course Takeaways &amp; AI-Era Competitiveness (2025 Q4 Q10)</div>
-        <div class="a">Understanding computer organization (pipelining, hazards, ILP, and hardware-software co-design) reveals how software maps to hardware execution. In the AI-driven era, where deep learning workloads are bottlenecked by compute throughput and memory bandwidth, this knowledge helps engineers write hardware-aware code, optimize parallel execution, and build efficient AI systems.</div>
+        <div class="q">Q7. Course Takeaways &amp; AI-Era Competitiveness (2025 Q4 Q10)<span class="zh">計算機組織課程收穫與如何應用於 AI 時代提升競爭力？</span></div>
+        <div class="a">Understanding computer organization (pipelining, hazards, ILP, and hardware-software co-design) reveals how software maps to hardware execution. In the AI-driven era, where deep learning workloads are bottlenecked by compute throughput and memory bandwidth, this knowledge helps engineers write hardware-aware code, optimize parallel execution, and build efficient AI systems.
+        <span class="zh">理解管線化、危障、指令級平行與軟硬體協同設計，能看清軟體如何映射到硬體執行。在以算力吞吐與記憶體頻寬為瓶頸的 AI 時代，這些知識能幫助工程師寫出硬體友善的程式、最佳化平行運算並打造高效能 AI 系統。</span></div>
       </div>
     </section>
   </main>
