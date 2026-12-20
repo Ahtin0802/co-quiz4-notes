@@ -637,6 +637,7 @@
       <a href="#sec7">6. 畫圖題攻略</a>
       <a href="#sec4">7. 全英模板</a>
       <a href="#sec8">8. 考場破題法</a>
+      <a href="#sec9" style="border-color:var(--accent);font-weight:700;">9. 今日問答精華</a>
     </nav>
   </header>
 
@@ -1807,6 +1808,36 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
         <li><strong>Write formulas &amp; steps for partial credit:</strong> Even if unsure of the final number, write down the equation (e.g., <code>CPI = 1 + stall</code>, <code>T_pipe = max(IF, ID, EX, MEM, WB)</code>) and intermediate steps.<span class="zh">不確定最後數字也要寫出公式與推導步驟，爭取步驟分。</span></li>
       </ul>
     </section>
+
+    <!-- Section 9: Today's Q&A Quick Review -->
+    <section class="card" id="sec9">
+      <h2>9. Today's Q&amp;A Quick Review <span class="zh">今日提問精華懶人包（考前最後 3 分鐘複習）</span></h2>
+      <p style="font-size:0.86rem;color:var(--muted);">已同步整理為 Markdown 筆記檔 <code>Final_Today_QA_Notes.md</code>，以下為重點濃縮：</p>
+
+      <h3>9.1 Special Encodings Table &amp; FP16 <span class="zh">為什麼要有特殊編碼表？</span></h3>
+      <ul>
+        <li>Because normalized floats always have a hidden leading <code>1.</code>, they cannot represent <code>0</code>, <code>±∞</code>, or <code>NaN</code>; IEEE 754 reserves <code>E = 0</code> (all zeros) and <code>E = all ones</code> for special values.<span class="zh">正規化數字固定有隱藏 <code>1.</code>，所以保留 <code>E=0</code>（<code>F=0</code> 為 <code>±0</code>；<code>F≠0</code> 為 Denormalized 隱藏位元變 0）與 <code>E=全1</code>（<code>F=0</code> 為 <code>±∞</code>；<code>F≠0</code> 為 <code>NaN</code>）。</span></li>
+        <li><strong>16-bit (FP16)</strong>: <code>1S + 5E + 10F</code>, <code>Bias = 15</code>, max finite = <code>65,504</code>, min denorm = <code>2⁻²⁴</code>.<span class="zh">標準 IEEE 754 16-bit 半精度規格（<code>Bias=15</code>）。</span></li>
+      </ul>
+
+      <h3>9.2 ForwardA 00 / 01 / 10 / 11 <span class="zh">前遞選擇訊號</span></h3>
+      <ul>
+        <li><code>00</code> = <code>ID/EX</code> (no forward) | <code>01</code> = <code>MEM/WB</code> (2nd preceding) | <code>10</code> = <code>EX/MEM</code> (1st preceding, newest!) | <code>11</code> = <strong>Unused</strong> (3-to-1 MUX only has 3 inputs).<span class="zh">數字越大越新：<code>10</code> 優先拿前 1 條剛算完的結果，<code>01</code> 拿前 2 條，<code>00</code> 正常讀，<code>11</code> 沒用到。</span></li>
+      </ul>
+
+      <h3>9.3 What Does "Flipping" Mean in T / NT Prediction? <span class="zh">T / NT 翻轉是什麼意思？</span></h3>
+      <ul>
+        <li>"Flipping" means reversing the predictor's <strong>next prediction direction</strong> (from predicting <code>Taken (T)</code> to predicting <code>Not Taken (NT)</code>, or vice versa — crossing the boundary between the upper and lower halves of the 2-bit state machine).<span class="zh">「翻轉」指把下次猜的方向反過來（猜跳 <code>T</code> ↔ 猜不跳 <code>NT</code>）。1-bit 錯 1 次就翻轉；2-bit 必須<strong>連續猜錯 2 次</strong>才翻轉。</span></li>
+        <li><strong>Exam order:</strong> Predict with <em>current state</em> → compare with <em>actual</em> (<code>C</code> or <code>I</code>) → update state last.<span class="zh">考場順序：先用目前狀態猜 → 比對實際寫 C/I → 最後才改狀態。</span></li>
+      </ul>
+
+      <h3>9.4 HW4-3 Q6 &amp; Q9 Quick Formulas <span class="zh">HW4-3 關鍵計算</span></h3>
+      <ul>
+        <li><strong>Target Address &amp; Cycles (Q6):</strong> <code>Target = (PC+4) + (imm &lt;&lt; 2)</code>. Total cycles = <code>(target fetch cycle) + 4</code> → ID: <code>9</code> (1 flush), EX: <code>10</code> (2 flushes), MEM: <code>11</code> (3 flushes).<span class="zh">先算 <code>PC+4 + imm×4</code>；總週期 = 目標指令進 IF 的拍數 + 4。</span></li>
+        <li><strong>32 XOR + 1 NOR (Q6d):</strong> Checks equality in parallel with <strong>no carry propagation chain</strong>, much faster than ALU subtraction.<span class="zh">32 對位元平行 XOR 再進 NOR，沒有進位鏈所以比 ALU 減法快很多。</span></li>
+        <li><strong>Static Dual Issue (Q9):</strong> Max <code>1 ALU/Br + 1 L/S</code> per cycle; no RAW in same packet; <code>lw</code> needs 1-cycle gap; ALU result forwards to next-cycle <code>sw</code> → 5 cycles, <code>IPC = 6/5 = 1.2</code> (&lt; 2 due to 4 L/S vs 2 ALU imbalance + load-use/RAW).<span class="zh">雙發射 5 拍排完，<code>IPC = 6/5 = 1.2</code>。</span></li>
+      </ul>
+    </section>
   </main>
 
   <script>
@@ -2273,7 +2304,8 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       { label: 'Exceptions (4.9)', keys: 'exception epc cause overflow flush 例外', href: '#sec6' },
       { label: '畫圖題互動動畫', keys: 'draw animation cycle 5 畫圖 動畫 2-bit fp adder', href: '#sec7' },
       { label: '全英簡答模板', keys: 'template english 英文 模板', href: '#sec4' },
-      { label: '考場英文破題法', keys: 'exam decoding 看不懂 關鍵字', href: '#sec8' }
+      { label: '考場英文破題法', keys: 'exam decoding 看不懂 關鍵字', href: '#sec8' },
+      { label: '今日問答精華懶人包', keys: 'qa summary 16-bit forwarda t nt 翻轉 dual issue ipc', href: '#sec9' }
     ];
     function filterNodes() {
       const q = (document.getElementById('nodeSearch').value || '').trim().toLowerCase();
