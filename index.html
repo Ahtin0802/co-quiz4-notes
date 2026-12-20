@@ -506,6 +506,111 @@
     .bit-cell.exp { border-color: #3b82f6; background: rgba(59,130,246,0.14); }
     .bit-cell.frac { border-color: #10b981; background: rgba(16,185,129,0.14); }
     .bit-sep { width: 6px; }
+
+    /* rduan.org-inspired Interactive Diagram Studio */
+    .rduan-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 6px 0 8px;
+    }
+    .rduan-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      align-items: center;
+    }
+    .rduan-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .lg-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .slide-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dfeafb;
+      color: #1d5bd0;
+      font-weight: 700;
+    }
+    body.dark .slide-badge { background: #1e293b; color: #60a5fa; }
+    .step-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 6px 0 8px;
+    }
+    .step-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .step-pill.cur {
+      background: #1d5bd0;
+      color: #ffffff;
+      border-color: #1d5bd0;
+      font-weight: 700;
+    }
+    .rduan-stage {
+      background-color: #f4f7fb;
+      background-image: radial-gradient(#cbd5e1 0.8px, transparent 0.8px);
+      background-size: 16px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.dark .rduan-stage {
+      background-color: #0d1117;
+      background-image: radial-gradient(#263042 0.8px, transparent 0.8px);
+      border-color: #27272a;
+    }
+    .rduan-stage .rn-region { fill: rgba(29, 91, 208, 0.06); stroke: #cbd5e1; stroke-dasharray: 4 3; rx: 8; }
+    body.dark .rduan-stage .rn-region { fill: rgba(96, 165, 250, 0.07); stroke: #334155; }
+    .rduan-stage .rn-box { fill: #ffffff; stroke: #94a3b8; stroke-width: 1.8; rx: 7; transition: all 0.25s; }
+    body.dark .rduan-stage .rn-box { fill: #161b22; stroke: #475569; }
+    .rduan-stage .rn-reg { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.6; rx: 3; }
+    body.dark .rduan-stage .rn-reg { fill: #334155; stroke: #94a3b8; }
+    .rduan-stage .rn-box.active { fill: #dfeafb; stroke: #1d5bd0; stroke-width: 2.5; }
+    body.dark .rduan-stage .rn-box.active { fill: #172554; stroke: #60a5fa; }
+    .rduan-stage .rn-box.ctrl { fill: #f3e8ff; stroke: #8a3fd1; stroke-width: 2.5; }
+    body.dark .rduan-stage .rn-box.ctrl { fill: #2e1065; stroke: #c084fc; }
+    .rduan-stage .rn-box.good { fill: #dcfce7; stroke: #0f7a57; stroke-width: 2.5; }
+    body.dark .rduan-stage .rn-box.good { fill: #052e16; stroke: #34d399; }
+    .rduan-stage .rn-box.stall { fill: #fee2e2; stroke: #d64545; stroke-width: 2.5; }
+    body.dark .rduan-stage .rn-box.stall { fill: #450a0a; stroke: #f87171; }
+    .rduan-stage .rn-lbl { fill: #0f1b2d; font-size: 11px; font-weight: 700; text-anchor: middle; font-family: "Noto Sans TC", system-ui, sans-serif; }
+    .rduan-stage .rn-sub { fill: #52627a; font-size: 9.2px; text-anchor: middle; font-family: ui-monospace, Consolas, monospace; }
+    body.dark .rduan-stage .rn-lbl { fill: #f1f5f9; }
+    body.dark .rduan-stage .rn-sub { fill: #94a3b8; }
+    .rduan-stage .rw { fill: none; stroke: #cbd5e1; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s, stroke-width 0.25s; }
+    body.dark .rduan-stage .rw { stroke: #334155; }
+    .rduan-stage .rw.active { stroke: #1d5bd0; stroke-width: 3; stroke-dasharray: 8 5; animation: flowDash 0.75s linear infinite; marker-end: url(#arr-data); }
+    .rduan-stage .rw.fwd-ex { stroke: #8a3fd1; stroke-width: 3; stroke-dasharray: 7 4; animation: flowDash 0.7s linear infinite; marker-end: url(#arr-ctrl); }
+    .rduan-stage .rw.fwd-mem { stroke: #0f7a57; stroke-width: 3; stroke-dasharray: 8 4; animation: flowDash 0.7s linear infinite; marker-end: url(#arr-good); }
+    .rduan-stage .rw.stall { stroke: #d64545; stroke-width: 3.2; stroke-dasharray: 6 4; animation: flowDash 0.6s linear infinite; marker-end: url(#arr-warn); }
+    .rduan-stage .rw.orange { stroke: #b85207; stroke-width: 3; stroke-dasharray: 8 5; animation: flowDash 0.75s linear infinite; marker-end: url(#arr-org); }
+    .rduan-narr {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--surface);
+      border-left: 4px solid #1d5bd0;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -1153,8 +1258,19 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     <section class="card" id="sec7">
       <h2>6. Diagram Guide &amp; Interactive Drawing Animations<span class="zh">畫圖題必考攻略與互動動畫（先跑動畫理解，再對照原圖背！）</span></h2>
 
-      <!-- Interactive Drawing Lab -->
+      <!-- Interactive Drawing Lab (rduan.org Blueprint Style) -->
       <div class="sim-box" id="drawLab">
+        <!-- Shared SVG Arrowhead Markers -->
+        <svg width="0" height="0" style="position:absolute;">
+          <defs>
+            <marker id="arr-data" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1d5bd0"/></marker>
+            <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#8a3fd1"/></marker>
+            <marker id="arr-good" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0f7a57"/></marker>
+            <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#d64545"/></marker>
+            <marker id="arr-org"  viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#b85207"/></marker>
+          </defs>
+        </svg>
+
         <div class="sim-controls" id="drawTabs">
           <button class="sim-btn active" onclick="selectDrawTab('fp', this)">1. FP Adder (3.5)</button>
           <button class="sim-btn" onclick="selectDrawTab('c5', this)">2. Cycle 5 畫線題</button>
@@ -1162,235 +1278,304 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
           <button class="sim-btn" onclick="selectDrawTab('bp2', this)">4. 2-Bit 預測器狀態機</button>
         </div>
 
+        <div class="rduan-bar">
+          <div class="rduan-legend">
+            <span><i class="lg-dot" style="background:#1d5bd0;"></i>資料 Data</span>
+            <span><i class="lg-dot" style="background:#8a3fd1;"></i>控制 Control</span>
+            <span><i class="lg-dot" style="background:#0f7a57;"></i>完成 / 前遞 Good</span>
+            <span><i class="lg-dot" style="background:#d64545;"></i>停頓 / 清除 Flush</span>
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:5px;font-size:0.74rem;">
+            速度：
+            <button class="sim-btn" id="spdBtn" onclick="cycleDrawSpeed()" style="padding:2px 8px;font-size:0.74rem;">1.0×</button>
+          </div>
+        </div>
+
         <!-- Panel 1: FP Adder 4-Step Animation -->
         <div id="draw-fp" class="draw-panel">
-          <div class="sim-controls">
-            <button class="sim-btn" id="fpPlayBtn" onclick="toggleFpPlay()">▶ 自動播放</button>
-            <button class="sim-btn" onclick="stepFp(-1)">◀ 上一步</button>
-            <button class="sim-btn" onclick="stepFp(1)">下一步 ▶</button>
-            <button class="sim-btn" onclick="resetFp()">重置</button>
-            <span id="fpStepLabel" style="font-size:0.8rem;font-weight:700;margin-left:4px;">Step 1 / 4</span>
+          <div class="rduan-bar">
+            <div class="sim-controls" style="margin:0;">
+              <button class="sim-btn" id="fpPlayBtn" onclick="toggleFpPlay()">▶ 播放</button>
+              <button class="sim-btn" onclick="stepFp(-1)">◀</button>
+              <button class="sim-btn" onclick="stepFp(1)">▶</button>
+              <button class="sim-btn" onclick="resetFp()">重置</button>
+              <span id="fpStepLabel" style="font-size:0.78rem;font-weight:700;">Step 1 / 4</span>
+            </div>
+            <span class="slide-badge">CA03 p.67 · 115 Q3 Q4</span>
           </div>
-          <div class="sim-svg-wrap">
-            <svg viewBox="0 0 740 240" width="100%" style="min-width:560px;height:auto;">
+          <div class="step-pills" id="fpPills">
+            <button class="step-pill cur" onclick="fpIdx=0;renderFp();">1. 比較對齊 (M1)</button>
+            <button class="step-pill" onclick="fpIdx=1;renderFp();">2. 有效數相加</button>
+            <button class="step-pill" onclick="fpIdx=2;renderFp();">3. 正規化 + 缺線 (M2)</button>
+            <button class="step-pill" onclick="fpIdx=3;renderFp();">4. 捨入輸出 (M3)</button>
+          </div>
+          <div class="rduan-stage">
+            <svg viewBox="0 0 750 245" width="100%" style="min-width:560px;height:auto;">
+              <!-- Region bands -->
+              <rect class="rn-region" x="155" y="12" width="122" height="178" />
+              <text class="rn-sub" x="216" y="24">Step 1: Align</text>
+              <rect class="rn-region" x="322" y="12" width="106" height="178" />
+              <text class="rn-sub" x="375" y="24">Step 2: Add</text>
+              <rect class="rn-region" x="466" y="12" width="106" height="178" />
+              <text class="rn-sub" x="519" y="24">Step 3: Norm</text>
+              <rect class="rn-region" x="588" y="12" width="146" height="178" />
+              <text class="rn-sub" x="661" y="24">Step 4: Round</text>
+
               <!-- Wires -->
-              <path id="fpw-exp" class="wire" d="M 105 48 L 165 48" />
-              <path id="fpw-m1" class="wire" d="M 245 48 L 305 48 L 305 110" />
-              <path id="fpw-align" class="wire" d="M 105 155 L 165 155" />
-              <path id="fpw-to-alu" class="wire" d="M 265 155 L 330 155" />
-              <path id="fpw-alu-norm" class="wire" d="M 415 155 L 475 155" />
-              <path id="fpw-ctrl-norm" class="wire" d="M 355 110 L 520 110 L 520 130" />
-              <path id="fpw-exp-m2" class="wire" d="M 205 70 L 205 95 L 475 95 L 475 68" />
-              <path id="fpw-m2-m3" class="wire" d="M 555 48 L 620 48 L 620 100" />
-              <path id="fpw-norm-m3" class="wire" d="M 565 155 L 620 155 L 620 140" />
-              <path id="fpw-renorm" class="wire" d="M 650 140 L 650 205 L 520 205 L 520 180" />
+              <path id="fpw-exp" class="rw" d="M 105 56 L 163 56" />
+              <path id="fpw-m1" class="rw" d="M 248 56 L 308 56 L 308 93" />
+              <path id="fpw-align" class="rw" d="M 105 154 L 163 154" />
+              <path id="fpw-to-alu" class="rw" d="M 268 154 L 330 154" />
+              <path id="fpw-alu-norm" class="rw" d="M 418 154 L 472 154" />
+              <path id="fpw-ctrl-norm" class="rw" d="M 358 110 L 519 110 L 519 130" />
+              <path id="fpw-exp-m2" class="rw" d="M 206 78 L 206 96 L 474 96 L 474 78" />
+              <path id="fpw-m2-m3" class="rw" d="M 562 56 L 622 56 L 622 98" />
+              <path id="fpw-norm-m3" class="rw" d="M 565 154 L 622 154 L 622 146" />
+              <path id="fpw-renorm" class="rw" d="M 660 146 L 660 214 L 519 214 L 519 179" />
 
               <!-- Input Boxes -->
-              <rect id="fpb-inA" class="unit-box" x="15" y="26" width="90" height="44" />
-              <text class="svg-lbl" x="60" y="45">Exponents</text>
-              <text class="svg-sub" x="60" y="60">A:127, B:126</text>
+              <rect id="fpb-inA" class="rn-box" x="14" y="34" width="90" height="44" />
+              <text class="rn-lbl" x="59" y="53">Exponents</text>
+              <text class="rn-sub" x="59" y="68">A:127, B:126</text>
 
-              <rect id="fpb-inB" class="unit-box" x="15" y="133" width="90" height="44" />
-              <text class="svg-lbl" x="60" y="152">Significands</text>
-              <text class="svg-sub" x="60" y="167">A:1.5, B:1+2⁻¹¹</text>
+              <rect id="fpb-inB" class="rn-box" x="14" y="132" width="90" height="44" />
+              <text class="rn-lbl" x="59" y="151">Significands</text>
+              <text class="rn-sub" x="59" y="166">A:1.5, B:1+2⁻¹¹</text>
 
-              <!-- Step 1: Small ALU / M1 & Shift Right -->
-              <rect id="fpb-m1" class="unit-box" x="165" y="26" width="80" height="44" />
-              <text class="svg-lbl" x="205" y="45">Small ALU</text>
-              <text class="svg-sub" x="205" y="60">M1: E_diff=1</text>
+              <!-- Step 1 -->
+              <rect id="fpb-m1" class="rn-box" x="165" y="34" width="82" height="44" />
+              <text class="rn-lbl" x="206" y="53">Small ALU</text>
+              <text class="rn-sub" x="206" y="68">M1: E_diff=1</text>
 
-              <rect id="fpb-shr" class="unit-box" x="165" y="133" width="100" height="44" />
-              <text class="svg-lbl" x="215" y="152">Shift Right</text>
-              <text class="svg-sub" x="215" y="167">B &gt;&gt; 1 對齊</text>
+              <rect id="fpb-shr" class="rn-box" x="165" y="132" width="102" height="44" />
+              <text class="rn-lbl" x="216" y="151">Shift Right</text>
+              <text class="rn-sub" x="216" y="166">B &gt;&gt; 1 對齊</text>
 
               <!-- Control -->
-              <rect id="fpb-ctrl" class="unit-box" x="265" y="95" width="90" height="30" />
-              <text class="svg-lbl" x="310" y="114">Control</text>
+              <rect id="fpb-ctrl" class="rn-box" x="268" y="95" width="90" height="30" />
+              <text class="rn-lbl" x="313" y="114">Control</text>
 
-              <!-- Step 2: Big ALU -->
-              <rect id="fpb-alu" class="unit-box" x="330" y="133" width="85" height="44" />
-              <text class="svg-lbl" x="372" y="152">Big ALU</text>
-              <text class="svg-sub" x="372" y="167">2 + 2⁻¹²</text>
+              <!-- Step 2: Big ALU (notched ALU polygon) -->
+              <polygon id="fpb-alu" class="rn-box" points="332,126 416,136 416,172 332,182 332,162 344,154 332,146" />
+              <text class="rn-lbl" x="378" y="152">Big ALU</text>
+              <text class="rn-sub" x="378" y="167">2 + 2⁻¹²</text>
 
-              <!-- Step 3: M2 & Normalize -->
-              <rect id="fpb-m2" class="unit-box" x="475" y="26" width="80" height="44" />
-              <text class="svg-lbl" x="515" y="45">M2: Exp ±1</text>
-              <text class="svg-sub" x="515" y="60">127 → 128</text>
+              <!-- Step 3 -->
+              <rect id="fpb-m2" class="rn-box" x="476" y="34" width="86" height="44" />
+              <text class="rn-lbl" x="519" y="53">M2: Exp ±1</text>
+              <text class="rn-sub" x="519" y="68">127 → 128</text>
 
-              <rect id="fpb-norm" class="unit-box" x="475" y="133" width="90" height="44" />
-              <text class="svg-lbl" x="520" y="152">Normalize</text>
-              <text class="svg-sub" x="520" y="167">Shift L/R</text>
+              <rect id="fpb-norm" class="rn-box" x="474" y="132" width="90" height="44" />
+              <text class="rn-lbl" x="519" y="151">Normalize</text>
+              <text class="rn-sub" x="519" y="166">Shift L/R</text>
 
-              <!-- Step 4: M3 Rounding -->
-              <rect id="fpb-m3" class="unit-box" x="595" y="100" width="125" height="44" />
-              <text class="svg-lbl" x="657" y="119">M3: Rounding</text>
-              <text class="svg-sub" x="657" y="134">0x40000400</text>
+              <!-- Step 4 -->
+              <rect id="fpb-m3" class="rn-box" x="598" y="100" width="128" height="46" />
+              <text class="rn-lbl" x="662" y="120">M3: Rounding</text>
+              <text class="rn-sub" x="662" y="136">0x40000400</text>
 
-              <text class="svg-sub" x="440" y="104" style="fill:#fbbf24;">★ Q3 Q4 缺線: Control → Normalize</text>
-              <text class="svg-sub" x="585" y="220">若進位則回頭 Renormalize</text>
+              <text class="rn-sub" x="442" y="106" style="fill:#8a3fd1;font-weight:700;">★ Q3 Q4 缺線: Control → Norm</text>
+              <text class="rn-sub" x="590" y="230">若進位則沿此線回頭 Renormalize</text>
             </svg>
           </div>
-          <div class="sim-status" id="fpStatus"></div>
+          <div class="rduan-narr" id="fpStatus"></div>
         </div>
 
         <!-- Panel 2: Cycle 5 Active Datapath Drawing -->
         <div id="draw-c5" class="draw-panel" style="display:none;">
-          <div class="sim-controls">
-            <button class="sim-btn" id="c5PlayBtn" onclick="toggleC5Play()">▶ 自動播放畫線</button>
-            <button class="sim-btn" onclick="stepC5(-1)">◀ 上一筆</button>
-            <button class="sim-btn" onclick="stepC5(1)">下一筆 ▶</button>
-            <button class="sim-btn" onclick="resetC5()">重置</button>
-            <span id="c5StepLabel" style="font-size:0.8rem;font-weight:700;margin-left:4px;">Step 1 / 5</span>
+          <div class="rduan-bar">
+            <div class="sim-controls" style="margin:0;">
+              <button class="sim-btn" id="c5PlayBtn" onclick="toggleC5Play()">▶ 播放畫線</button>
+              <button class="sim-btn" onclick="stepC5(-1)">◀</button>
+              <button class="sim-btn" onclick="stepC5(1)">▶</button>
+              <button class="sim-btn" onclick="resetC5()">重置</button>
+              <span id="c5StepLabel" style="font-size:0.78rem;font-weight:700;">Step 1 / 5</span>
+            </div>
+            <span class="slide-badge">CA04 p.165 · 2025 Q4 Q1</span>
           </div>
-          <div class="sim-svg-wrap">
-            <svg viewBox="0 0 760 220" width="100%" style="min-width:560px;height:auto;">
-              <!-- Stage Labels -->
-              <text class="stage-pill" x="65" y="20" fill="#94a3b8">IF (EMPTY!)</text>
-              <text class="stage-pill" x="205" y="20" fill="#fbbf24">ID: sub</text>
-              <text class="stage-pill" x="355" y="20" fill="#34d399">EX: add</text>
-              <text class="stage-pill" x="515" y="20" fill="#38bdf8">MEM: sw</text>
-              <text class="stage-pill" x="670" y="20" fill="#fb923c">WB: lw</text>
+          <div class="step-pills" id="c5Pills">
+            <button class="step-pill cur" onclick="c5Idx=0;renderC5();">1. WB (lw)</button>
+            <button class="step-pill" onclick="c5Idx=1;renderC5();">2. MEM (sw)</button>
+            <button class="step-pill" onclick="c5Idx=2;renderC5();">3. EX (add)</button>
+            <button class="step-pill" onclick="c5Idx=3;renderC5();">4. ID (sub)</button>
+            <button class="step-pill" onclick="c5Idx=4;renderC5();">5. IF 留白地雷!</button>
+          </div>
+          <div class="rduan-stage">
+            <svg viewBox="0 0 760 228" width="100%" style="min-width:560px;height:auto;">
+              <rect class="rn-region" x="16" y="10" width="98" height="178" />
+              <rect class="rn-region" x="150" y="10" width="110" height="178" />
+              <rect class="rn-region" x="302" y="10" width="108" height="178" />
+              <rect class="rn-region" x="456" y="10" width="114" height="178" />
+              <rect class="rn-region" x="614" y="10" width="104" height="178" />
+
+              <text class="stage-pill" x="65" y="26" fill="#d64545">IF (EMPTY!)</text>
+              <text class="stage-pill" x="205" y="26" fill="#b85207">ID: sub</text>
+              <text class="stage-pill" x="356" y="26" fill="#0f7a57">EX: add</text>
+              <text class="stage-pill" x="513" y="26" fill="#1d5bd0">MEM: sw</text>
+              <text class="stage-pill" x="666" y="26" fill="#8a3fd1">WB: lw</text>
 
               <!-- Pipeline Regs -->
-              <rect class="pipe-reg" x="125" y="32" width="12" height="150" />
-              <rect class="pipe-reg" x="275" y="32" width="12" height="150" />
-              <rect class="pipe-reg" x="425" y="32" width="12" height="150" />
-              <rect class="pipe-reg" x="585" y="32" width="12" height="150" />
-              <text class="svg-sub" x="131" y="196">IF/ID</text>
-              <text class="svg-sub" x="281" y="196">ID/EX</text>
-              <text class="svg-sub" x="431" y="196">EX/MEM</text>
-              <text class="svg-sub" x="591" y="196">MEM/WB</text>
+              <rect class="rn-reg" x="124" y="34" width="14" height="148" />
+              <rect class="rn-reg" x="274" y="34" width="14" height="148" />
+              <rect class="rn-reg" x="426" y="34" width="14" height="148" />
+              <rect class="rn-reg" x="586" y="34" width="14" height="148" />
+              <text class="rn-sub" x="131" y="196">IF/ID</text>
+              <text class="rn-sub" x="281" y="196">ID/EX</text>
+              <text class="rn-sub" x="433" y="196">EX/MEM</text>
+              <text class="rn-sub" x="593" y="196">MEM/WB</text>
 
               <!-- Units -->
-              <rect id="c5u-if" class="unit-box" x="25" y="65" width="80" height="75" />
-              <text class="svg-lbl" x="65" y="100">I-Mem</text>
-              <text class="svg-sub" x="65" y="116">(不畫線!)</text>
+              <rect id="c5u-if" class="rn-box" x="25" y="66" width="80" height="75" />
+              <text class="rn-lbl" x="65" y="100">I-Mem</text>
+              <text class="rn-sub" x="65" y="116">(不畫線!)</text>
 
-              <rect id="c5u-id" class="unit-box" x="160" y="65" width="90" height="75" />
-              <text class="svg-lbl" x="205" y="98">RegFile</text>
-              <text class="svg-sub" x="205" y="114">讀 $s1,$s2</text>
+              <rect id="c5u-id" class="rn-box" x="160" y="66" width="90" height="75" />
+              <text class="rn-lbl" x="205" y="100">RegFile</text>
+              <text class="rn-sub" x="205" y="116">讀 $s1,$s2</text>
 
-              <rect id="c5u-ex" class="unit-box" x="315" y="65" width="80" height="75" />
-              <text class="svg-lbl" x="355" y="98">ALU</text>
-              <text class="svg-sub" x="355" y="114">$t6 + $t7</text>
+              <polygon id="c5u-ex" class="rn-box" points="316,66 396,80 396,128 316,142 316,114 330,104 316,94" />
+              <text class="rn-lbl" x="360" y="102">ALU</text>
+              <text class="rn-sub" x="360" y="117">$t6 + $t7</text>
 
-              <rect id="c5u-mem" class="unit-box" x="470" y="65" width="90" height="75" />
-              <text class="svg-lbl" x="515" y="98">D-Mem</text>
-              <text class="svg-sub" x="515" y="114">MemWrite=1</text>
+              <rect id="c5u-mem" class="rn-box" x="468" y="66" width="90" height="75" />
+              <text class="rn-lbl" x="513" y="100">D-Mem</text>
+              <text class="rn-sub" x="513" y="116">MemWrite=1</text>
 
-              <rect id="c5u-wb" class="unit-box" x="630" y="75" width="75" height="55" />
-              <text class="svg-lbl" x="667" y="100">WB MUX</text>
-              <text class="svg-sub" x="667" y="115">寫回 $t0</text>
+              <rect id="c5u-wb" class="rn-box" x="628" y="76" width="76" height="56" />
+              <text class="rn-lbl" x="666" y="101">WB MUX</text>
+              <text class="rn-sub" x="666" y="117">寫回 $t0</text>
 
-              <!-- Wires per stage -->
-              <path id="c5w-id" class="wire" d="M 137 102 L 160 102 M 250 85 L 275 85 M 250 118 L 275 118" />
-              <path id="c5w-ex" class="wire" d="M 287 85 L 315 85 M 287 118 L 315 118 M 395 102 L 425 102" />
-              <path id="c5w-mem" class="wire" d="M 437 90 L 470 90 M 437 120 L 470 120" />
-              <path id="c5w-wb" class="wire" d="M 597 102 L 630 102 M 705 102 L 735 102 L 735 208 L 205 208 L 205 140" />
+              <!-- Wires -->
+              <path id="c5w-id" class="rw" d="M 138 104 L 158 104 M 250 86 L 272 86 M 250 120 L 272 120" />
+              <path id="c5w-ex" class="rw" d="M 288 86 L 314 86 M 288 120 L 314 120 M 396 104 L 424 104" />
+              <path id="c5w-mem" class="rw" d="M 440 90 L 466 90 M 440 120 L 466 120" />
+              <path id="c5w-wb" class="rw" d="M 600 104 L 626 104 M 704 104 L 736 104 L 736 212 L 205 212 L 205 143" />
             </svg>
           </div>
-          <div class="sim-status" id="c5Status"></div>
+          <div class="rduan-narr" id="c5Status"></div>
         </div>
 
         <!-- Panel 3: Branch in ID + IF.Flush Animation -->
         <div id="draw-brid" class="draw-panel" style="display:none;">
-          <div class="sim-controls">
-            <button class="sim-btn" id="brPlayBtn" onclick="toggleBrPlay()">▶ 自動播放</button>
-            <button class="sim-btn" onclick="stepBr(-1)">◀ 上一步</button>
-            <button class="sim-btn" onclick="stepBr(1)">下一步 ▶</button>
-            <button class="sim-btn" onclick="resetBr()">重置</button>
-            <span id="brStepLabel" style="font-size:0.8rem;font-weight:700;margin-left:4px;">Step 1 / 4</span>
+          <div class="rduan-bar">
+            <div class="sim-controls" style="margin:0;">
+              <button class="sim-btn" id="brPlayBtn" onclick="toggleBrPlay()">▶ 播放</button>
+              <button class="sim-btn" onclick="stepBr(-1)">◀</button>
+              <button class="sim-btn" onclick="stepBr(1)">▶</button>
+              <button class="sim-btn" onclick="resetBr()">重置</button>
+              <span id="brStepLabel" style="font-size:0.78rem;font-weight:700;">Step 1 / 4</span>
+            </div>
+            <span class="slide-badge">CA04 p.251 · Branch in ID</span>
           </div>
-          <div class="sim-svg-wrap">
-            <svg viewBox="0 0 740 230" width="100%" style="min-width:560px;height:auto;">
+          <div class="step-pills" id="brPills">
+            <button class="step-pill cur" onclick="brIdx=0;renderBr();">1. 預測不跳抓下一條</button>
+            <button class="step-pill" onclick="brIdx=1;renderBr();">2. ID 提早比對+算位址</button>
+            <button class="step-pill" onclick="brIdx=2;renderBr();">3. Taken! IF.Flush=1</button>
+            <button class="step-pill" onclick="brIdx=3;renderBr();">4. 抓目標 (只罰1拍)</button>
+          </div>
+          <div class="rduan-stage">
+            <svg viewBox="0 0 740 232" width="100%" style="min-width:560px;height:auto;">
+              <rect class="rn-region" x="10" y="34" width="222" height="178" />
+              <text class="rn-sub" x="121" y="48">IF Stage</text>
+              <rect class="rn-region" x="272" y="34" width="286" height="178" />
+              <text class="rn-sub" x="415" y="48">ID Stage (提前決定 Branch!)</text>
+
               <!-- Wires -->
-              <path id="brw-pc" class="wire" d="M 75 125 L 115 125" />
-              <path id="brw-ifid" class="wire" d="M 205 125 L 245 125" />
-              <path id="brw-reg-cmp" class="wire" d="M 365 115 L 430 115 M 365 140 L 430 140" />
-              <path id="brw-addr" class="wire" d="M 260 125 L 260 190 L 320 190 M 420 190 L 470 190 L 470 175" />
-              <path id="brw-target-pc" class="wire" d="M 470 65 L 470 30 L 45 30 L 45 100" />
-              <path id="brw-flush" class="wire" d="M 505 125 L 555 125 L 555 15 L 252 15 L 252 55" />
+              <path id="brw-pc" class="rw" d="M 76 126 L 114 126" />
+              <path id="brw-ifid" class="rw" d="M 206 126 L 243 126" />
+              <path id="brw-reg-cmp" class="rw" d="M 366 116 L 428 116 M 366 142 L 428 142" />
+              <path id="brw-addr" class="rw" d="M 260 126 L 260 190 L 318 190 M 420 190 L 474 190 L 474 162" />
+              <path id="brw-target-pc" class="rw" d="M 430 68 L 46 68 L 46 99" />
+              <path id="brw-flush" class="rw" d="M 506 126 L 548 126 L 548 18 L 252 18 L 252 54" />
 
               <!-- Units -->
-              <rect id="bru-pc" class="unit-box" x="15" y="100" width="60" height="50" />
-              <text class="svg-lbl" x="45" y="129">PC</text>
+              <rect id="bru-pc" class="rn-box" x="18" y="102" width="58" height="48" />
+              <text class="rn-lbl" x="47" y="130">PC</text>
 
-              <rect id="bru-imem" class="unit-box" x="115" y="95" width="90" height="60" />
-              <text class="svg-lbl" x="160" y="122">I-Mem</text>
-              <text class="svg-sub" x="160" y="138" id="br-if-lbl">抓取下一條</text>
+              <rect id="bru-imem" class="rn-box" x="116" y="96" width="90" height="60" />
+              <text class="rn-lbl" x="161" y="123">I-Mem</text>
+              <text class="rn-sub" x="161" y="139" id="br-if-lbl">抓取下一條</text>
 
-              <rect class="pipe-reg" id="bru-ifid" x="245" y="55" width="14" height="130" />
-              <text class="svg-sub" x="252" y="202">IF/ID</text>
+              <rect class="rn-reg" id="bru-ifid" x="245" y="56" width="14" height="130" />
+              <text class="rn-sub" x="252" y="202">IF/ID</text>
 
-              <rect id="bru-reg" class="unit-box" x="285" y="95" width="80" height="60" />
-              <text class="svg-lbl" x="325" y="122">Registers</text>
-              <text class="svg-sub" x="325" y="138">beq 讀 rs,rt</text>
+              <rect id="bru-reg" class="rn-box" x="286" y="96" width="80" height="60" />
+              <text class="rn-lbl" x="326" y="123">Registers</text>
+              <text class="rn-sub" x="326" y="139">beq 讀 rs,rt</text>
 
-              <rect id="bru-cmp" class="unit-box" x="430" y="95" width="75" height="60" />
-              <text class="svg-lbl" x="467" y="122">Eq (=)</text>
-              <text class="svg-sub" x="467" y="138">XOR+NOR</text>
+              <rect id="bru-cmp" class="rn-box" x="430" y="96" width="76" height="60" />
+              <text class="rn-lbl" x="468" y="123">Eq (=)</text>
+              <text class="rn-sub" x="468" y="139">XOR+NOR</text>
 
-              <rect id="bru-shf" class="unit-box" x="320" y="172" width="100" height="36" />
-              <text class="svg-lbl" x="370" y="194">SignExt &lt;&lt; 2</text>
+              <rect id="bru-shf" class="rn-box" x="320" y="172" width="100" height="34" />
+              <text class="rn-lbl" x="370" y="193">SignExt &lt;&lt; 2</text>
 
-              <rect id="bru-add" class="unit-box" x="430" y="45" width="85" height="38" />
-              <text class="svg-lbl" x="472" y="68">Target Adder</text>
+              <rect id="bru-add" class="rn-box" x="430" y="50" width="92" height="36" />
+              <text class="rn-lbl" x="476" y="72">Target Adder</text>
 
-              <rect id="bru-flush-box" class="unit-box" x="580" y="95" width="140" height="60" />
-              <text class="svg-lbl" x="650" y="120">IF.Flush = 1</text>
-              <text class="svg-sub" x="650" y="138">清掉 IF/ID (只罰1拍!)</text>
+              <rect id="bru-flush-box" class="rn-box" x="576" y="96" width="148" height="60" />
+              <text class="rn-lbl" x="650" y="121">IF.Flush = 1</text>
+              <text class="rn-sub" x="650" y="139">清掉 IF/ID (只罰1拍!)</text>
             </svg>
           </div>
-          <div class="sim-status" id="brStatus"></div>
+          <div class="rduan-narr" id="brStatus"></div>
         </div>
 
         <!-- Panel 4: 2-Bit Branch Predictor Interactive State Machine -->
         <div id="draw-bp2" class="draw-panel" style="display:none;">
-          <div class="sim-controls">
-            <button class="sim-btn" onclick="feedBp2('T')" style="font-weight:700;">+ 輸入 Taken (T)</button>
-            <button class="sim-btn" onclick="feedBp2('NT')" style="font-weight:700;">+ 輸入 Not Taken (NT)</button>
-            <button class="sim-btn" onclick="runBp2Preset('final2025')">▶ 跑 2025 Final Q4</button>
-            <button class="sim-btn" onclick="runBp2Preset('hw43')">▶ 跑 115 HW4-3 Q7</button>
-            <button class="sim-btn" onclick="resetBp2(3)">重置左上(ST)</button>
-            <button class="sim-btn" onclick="resetBp2(0)">重置左下(SNT)</button>
+          <div class="rduan-bar">
+            <div class="sim-controls" style="margin:0;">
+              <button class="sim-btn" onclick="feedBp2('T')" style="font-weight:700;border-color:#0f7a57;color:#0f7a57;">+ 實際 Taken (T)</button>
+              <button class="sim-btn" onclick="feedBp2('NT')" style="font-weight:700;border-color:#d64545;color:#d64545;">+ 實際 Not Taken (NT)</button>
+              <button class="sim-btn" onclick="runBp2Preset('final2025')">▶ 跑 2025 Final Q4</button>
+              <button class="sim-btn" onclick="runBp2Preset('hw43')">▶ 跑 115 HW4-3 Q7</button>
+              <button class="sim-btn" onclick="resetBp2(3)">重置左上(ST)</button>
+              <button class="sim-btn" onclick="resetBp2(0)">重置左下(SNT)</button>
+            </div>
+            <span class="slide-badge">CA04 p.267 · Fig 4.63</span>
           </div>
-          <div class="sim-svg-wrap">
-            <svg viewBox="0 0 680 215" width="100%" style="min-width:500px;height:auto;">
+          <div class="rduan-stage">
+            <svg viewBox="0 0 680 220" width="100%" style="min-width:500px;height:auto;">
+              <rect class="rn-region" x="56" y="14" width="560" height="86" />
+              <text class="rn-sub" x="336" y="27" style="fill:#0f7a57;font-weight:700;">上方區域：預測 Taken (T)</text>
+              <rect class="rn-region" x="56" y="120" width="560" height="86" />
+              <text class="rn-sub" x="336" y="201" style="fill:#d64545;font-weight:700;">下方區域：預測 Not Taken (NT)</text>
+
               <!-- Transition arrows -->
-              <path id="bpw-32" class="wire" d="M 225 50 L 445 50" />
-              <path id="bpw-23" class="wire" d="M 445 72 L 225 72" />
-              <path id="bpw-21" class="wire" d="M 520 92 L 520 132" />
-              <path id="bpw-12" class="wire" d="M 500 132 L 500 92" />
-              <path id="bpw-10" class="wire" d="M 445 155 L 225 155" />
-              <path id="bpw-01" class="wire" d="M 225 177 L 445 177" />
+              <path id="bpw-32" class="rw" d="M 226 52 L 442 52" />
+              <path id="bpw-23" class="rw" d="M 442 74 L 226 74" />
+              <path id="bpw-21" class="rw" d="M 526 92 L 526 130" />
+              <path id="bpw-12" class="rw" d="M 504 130 L 504 92" />
+              <path id="bpw-10" class="rw" d="M 442 152 L 226 152" />
+              <path id="bpw-01" class="rw" d="M 226 174 L 442 174" />
 
-              <!-- Labels on arrows -->
-              <text class="svg-sub" x="335" y="44">NT (猜錯1次 → 降級)</text>
-              <text class="svg-sub" x="335" y="86">T (猜對 → 回到強預測)</text>
-              <text class="svg-sub" x="572" y="116">NT (連錯2次翻轉!)</text>
-              <text class="svg-sub" x="455" y="116">T (翻轉!)</text>
-              <text class="svg-sub" x="335" y="149">NT (猜對 → 回到強不跳)</text>
-              <text class="svg-sub" x="335" y="191">T (猜錯1次 → 升級)</text>
+              <!-- Labels -->
+              <text class="rn-sub" x="334" y="46">NT (猜錯1次 → 降級)</text>
+              <text class="rn-sub" x="334" y="88">T (猜對 → 回強預測)</text>
+              <text class="rn-sub" x="580" y="114">NT (連錯2次翻轉!)</text>
+              <text class="rn-sub" x="454" y="114">T (連錯2次翻轉!)</text>
+              <text class="rn-sub" x="334" y="146">NT (猜對 → 回強不跳)</text>
+              <text class="rn-sub" x="334" y="188">T (猜錯1次 → 升級)</text>
 
-              <!-- 4 States (matches Fig 4.63 layout) -->
-              <rect id="bps-3" class="unit-box" x="75" y="30" width="150" height="58" />
-              <text class="svg-lbl" x="150" y="54">11: Strong Taken</text>
-              <text class="svg-sub" x="150" y="72">左上 · 預測 T</text>
+              <!-- 4 States -->
+              <rect id="bps-3" class="rn-box" x="74" y="34" width="152" height="56" />
+              <text class="rn-lbl" x="150" y="57">11: Strong Taken</text>
+              <text class="rn-sub" x="150" y="75">左上 · 預測 T</text>
 
-              <rect id="bps-2" class="unit-box" x="445" y="30" width="150" height="58" />
-              <text class="svg-lbl" x="520" y="54">10: Weak Taken</text>
-              <text class="svg-sub" x="520" y="72">右上 · 預測 T</text>
+              <rect id="bps-2" class="rn-box" x="444" y="34" width="152" height="56" />
+              <text class="rn-lbl" x="520" y="57">10: Weak Taken</text>
+              <text class="rn-sub" x="520" y="75">右上 · 預測 T</text>
 
-              <rect id="bps-1" class="unit-box" x="445" y="132" width="150" height="58" />
-              <text class="svg-lbl" x="520" y="156">00: Weak Not Taken</text>
-              <text class="svg-sub" x="520" y="174">右下 · 預測 NT</text>
+              <rect id="bps-1" class="rn-box" x="444" y="132" width="152" height="56" />
+              <text class="rn-lbl" x="520" y="155">00: Weak Not Taken</text>
+              <text class="rn-sub" x="520" y="173">右下 · 預測 NT</text>
 
-              <rect id="bps-0" class="unit-box" x="75" y="132" width="150" height="58" />
-              <text class="svg-lbl" x="150" y="156">01: Strong Not Taken</text>
-              <text class="svg-sub" x="150" y="174">左下 · 預測 NT</text>
+              <rect id="bps-0" class="rn-box" x="74" y="132" width="152" height="56" />
+              <text class="rn-lbl" x="150" y="155">01: Strong Not Taken</text>
+              <text class="rn-sub" x="150" y="173">左下 · 預測 NT</text>
             </svg>
           </div>
-          <div class="sim-status" id="bp2Status"></div>
+          <div class="rduan-narr" id="bp2Status"></div>
           <div class="warn-box" style="margin-top:8px;">
             <strong>T 與 NT 是什麼？考題怎麼看懂？<span class="zh">What do T, NT, C, I mean?</span></strong>
             <ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;line-height:1.55;">
@@ -1825,10 +2010,20 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
     // ==================== Interactive Drawing Animation Lab ====================
     let fpTimer = null, c5Timer = null, brTimer = null, bpTimer = null;
+    const drawSpeeds = [1.0, 1.5, 0.6];
+    let drawSpdIdx = 0;
+    function getDrawMs(baseMs) { return Math.round(baseMs / drawSpeeds[drawSpdIdx]); }
+    function cycleDrawSpeed() {
+      drawSpdIdx = (drawSpdIdx + 1) % drawSpeeds.length;
+      document.getElementById('spdBtn').textContent = drawSpeeds[drawSpdIdx].toFixed(1) + '×';
+    }
+    function syncPills(containerId, activeIdx) {
+      document.querySelectorAll(`#${containerId} .step-pill`).forEach((p, i) => p.classList.toggle('cur', i === activeIdx));
+    }
     function stopAllDrawTimers() {
       [fpTimer, c5Timer, brTimer, bpTimer].forEach(t => { if (t) clearInterval(t); });
       fpTimer = c5Timer = brTimer = bpTimer = null;
-      const ids = [['fpPlayBtn','▶ 自動播放'],['c5PlayBtn','▶ 自動播放畫線'],['brPlayBtn','▶ 自動播放']];
+      const ids = [['fpPlayBtn','▶ 播放'],['c5PlayBtn','▶ 播放畫線'],['brPlayBtn','▶ 播放']];
       ids.forEach(([id, txt]) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
     }
     function selectDrawTab(key, btn) {
@@ -1866,12 +2061,15 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     function renderFp() {
       const s = fpSteps[fpIdx];
       document.getElementById('fpStepLabel').textContent = `Step ${fpIdx + 1} / ${fpSteps.length}`;
+      syncPills('fpPills', fpIdx);
       ['fpb-inA','fpb-inB','fpb-m1','fpb-shr','fpb-ctrl','fpb-alu','fpb-m2','fpb-norm','fpb-m3'].forEach(id => {
-        document.getElementById(id).classList.toggle('active', s.boxes.includes(id));
+        const el = document.getElementById(id);
+        el.classList.remove('active','ctrl','good');
+        if (s.boxes.includes(id)) el.classList.add(id === 'fpb-ctrl' ? 'ctrl' : (id === 'fpb-m3' ? 'good' : 'active'));
       });
       ['fpw-exp','fpw-m1','fpw-align','fpw-to-alu','fpw-alu-norm','fpw-ctrl-norm','fpw-exp-m2','fpw-m2-m3','fpw-norm-m3','fpw-renorm'].forEach(id => {
         const el = document.getElementById(id);
-        el.classList.remove('active','fwd-ex','fwd-mem','stall');
+        el.classList.remove('active','fwd-ex','fwd-mem','stall','orange');
         const hit = s.wires.find(w => w[0] === id);
         if (hit) el.classList.add(hit[1]);
       });
@@ -1882,7 +2080,7 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     function toggleFpPlay() {
       if (fpTimer) { stopAllDrawTimers(); return; }
       document.getElementById('fpPlayBtn').textContent = '⏸ 暫停';
-      fpTimer = setInterval(() => stepFp(1), 1600);
+      fpTimer = setInterval(() => stepFp(1), getDrawMs(1600));
     }
 
     // --- 2. Cycle 5 Active Datapath Drawing ---
@@ -1897,26 +2095,27 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     function renderC5() {
       const s = c5Steps[c5Idx];
       document.getElementById('c5StepLabel').textContent = `Step ${c5Idx + 1} / ${c5Steps.length}`;
+      syncPills('c5Pills', c5Idx);
       ['c5u-if','c5u-id','c5u-ex','c5u-mem','c5u-wb'].forEach(id => {
         const el = document.getElementById(id);
-        el.classList.remove('active','stall');
+        el.classList.remove('active','stall','good','ctrl');
         if (s.stallBox === id) el.classList.add('stall');
-        else if (s.boxes.includes(id)) el.classList.add('active');
+        else if (s.boxes.includes(id)) el.classList.add(id === 'c5u-wb' ? 'ctrl' : (id === 'c5u-ex' ? 'good' : 'active'));
       });
       ['c5w-id','c5w-ex','c5w-mem','c5w-wb'].forEach(id => {
         const el = document.getElementById(id);
-        el.classList.remove('active','fwd-ex','fwd-mem','stall');
+        el.classList.remove('active','fwd-ex','fwd-mem','stall','orange');
         const hit = s.wires.find(w => w[0] === id);
-        if (hit) el.classList.add(hit[1]);
+        if (hit) el.classList.add(id === 'c5w-id' ? 'orange' : hit[1]);
       });
       document.getElementById('c5Status').innerHTML = s.desc;
     }
     function stepC5(d) { c5Idx = (c5Idx + d + c5Steps.length) % c5Steps.length; renderC5(); }
     function resetC5() { stopAllDrawTimers(); c5Idx = 0; renderC5(); }
     function toggleC5Play() {
-      if (brTimer || c5Timer) { stopAllDrawTimers(); return; }
+      if (c5Timer) { stopAllDrawTimers(); return; }
       document.getElementById('c5PlayBtn').textContent = '⏸ 暫停';
-      c5Timer = setInterval(() => stepC5(1), 1500);
+      c5Timer = setInterval(() => stepC5(1), getDrawMs(1500));
     }
 
     // --- 3. Branch in ID + IF.Flush Animation ---
@@ -1930,16 +2129,17 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     function renderBr() {
       const s = brSteps[brIdx];
       document.getElementById('brStepLabel').textContent = `Step ${brIdx + 1} / ${brSteps.length}`;
+      syncPills('brPills', brIdx);
       document.getElementById('br-if-lbl').textContent = s.ifLbl;
       ['bru-pc','bru-imem','bru-ifid','bru-reg','bru-cmp','bru-shf','bru-add','bru-flush-box'].forEach(id => {
         const el = document.getElementById(id);
-        el.classList.remove('active','stall');
+        el.classList.remove('active','stall','ctrl','good');
         if (s.stallBox === id) el.classList.add('stall');
-        else if (s.boxes.includes(id)) el.classList.add('active');
+        else if (s.boxes.includes(id)) el.classList.add(id === 'bru-flush-box' ? 'stall' : (id === 'bru-cmp' ? 'ctrl' : 'active'));
       });
       ['brw-pc','brw-ifid','brw-reg-cmp','brw-addr','brw-target-pc','brw-flush'].forEach(id => {
         const el = document.getElementById(id);
-        el.classList.remove('active','fwd-ex','fwd-mem','stall');
+        el.classList.remove('active','fwd-ex','fwd-mem','stall','orange');
         const hit = s.wires.find(w => w[0] === id);
         if (hit) el.classList.add(hit[1]);
       });
@@ -1950,7 +2150,7 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     function toggleBrPlay() {
       if (brTimer) { stopAllDrawTimers(); return; }
       document.getElementById('brPlayBtn').textContent = '⏸ 暫停';
-      brTimer = setInterval(() => stepBr(1), 1600);
+      brTimer = setInterval(() => stepBr(1), getDrawMs(1600));
     }
 
     // --- 4. 2-Bit Branch Predictor Interactive State Machine ---
