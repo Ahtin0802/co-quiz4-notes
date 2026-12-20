@@ -979,8 +979,62 @@
         <li><strong>Aligned memory operands</strong>: Memory access takes 1 cycle.</li>
       </ol>
 
-      <h3>2.3 Five Stages &amp; Pipeline Registers</h3>
+      <h3>2.3 Five Stages &amp; Pipeline Registers (位元寬度必背 — 115 HW4-3 Q1)<span class="zh">五級管線暫存器內容與位元寬度拆解</span></h3>
       <p><code>IF</code> → <strong>[IF/ID]</strong> → <code>ID</code> → <strong>[ID/EX]</strong> → <code>EX</code> → <strong>[EX/MEM]</strong> → <code>MEM</code> → <strong>[MEM/WB]</strong> → <code>WB</code></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pipeline Reg<span class="zh">管線暫存器</span></th>
+              <th>Data Fields (資料欄位)</th>
+              <th>Data Bits<span class="zh">資料寬度</span></th>
+              <th>Reg# Bits<span class="zh">暫存器編號</span></th>
+              <th>Control Bits<span class="zh">控制訊號</span></th>
+              <th>Total Width<span class="zh">總寬度</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><code>IF/ID</code></strong></td>
+              <td><code>PC+4 (32)</code> + <code>Instruction (32)</code></td>
+              <td><strong>64</strong></td>
+              <td>0 <span class="zh">(含在 Instr 內)</span></td>
+              <td>0</td>
+              <td><strong>64 bits</strong></td>
+            </tr>
+            <tr>
+              <td><strong><code>ID/EX</code></strong></td>
+              <td><code>PC+4 (32)</code> + <code>ReadData1 (32)</code> + <code>ReadData2 (32)</code> + <code>SignExt Imm (32)</code></td>
+              <td><strong>128</strong></td>
+              <td><strong>10</strong> <span class="zh"><code>rt(5)+rd(5)</code></span></td>
+              <td><strong>9</strong> <span class="zh">EX(4)+M(3)+WB(2)</span></td>
+              <td><strong>147 bits</strong><span class="zh">(含 rs 給 FW 則 +5=152)</span></td>
+            </tr>
+            <tr>
+              <td><strong><code>EX/MEM</code></strong></td>
+              <td><code>BranchTarget (32)</code> + <code>Zero (1)</code> + <code>ALUResult (32)</code> + <code>ReadData2 (32)</code></td>
+              <td><strong>97</strong></td>
+              <td><strong>5</strong> <span class="zh"><code>WriteReg#(5)</code></span></td>
+              <td><strong>5</strong> <span class="zh">M(3)+WB(2)</span></td>
+              <td><strong>107 bits</strong></td>
+            </tr>
+            <tr>
+              <td><strong><code>MEM/WB</code></strong></td>
+              <td><code>MemReadData (32)</code> + <code>ALUResult (32)</code></td>
+              <td><strong>64</strong></td>
+              <td><strong>5</strong> <span class="zh"><code>WriteReg#(5)</code></span></td>
+              <td><strong>2</strong> <span class="zh">WB(2)</span></td>
+              <td><strong>71 bits</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="formula-box">
+        <strong>9 位元控制訊號分組（都在 ID 產生，依使用時機往後傳）：</strong><br>
+        • <strong>EX 組 (4 bits，ID 後 +1 cycle 用)</strong>：<code>RegDst (1)</code>, <code>ALUOp1 (1)</code>, <code>ALUOp0 (1)</code>, <code>ALUSrc (1)</code><br>
+        • <strong>M 組 (3 bits，ID 後 +2 cycles 用)</strong>：<code>Branch (1)</code>, <code>MemRead (1)</code>, <code>MemWrite (1)</code><br>
+        • <strong>WB 組 (2 bits，ID 後 +3 cycles 用)</strong>：<code>RegWrite (1)</code>, <code>MemtoReg (1)</code>
+      </div>
       <div class="warn-box">
         <strong>高頻陷阱題：</strong>Why must <code>WriteReg#</code> (<code>rt</code> or <code>rd</code>) pass through <code>ID/EX → EX/MEM → MEM/WB</code>?<br>
         因為當指令到達 <code>WB</code> 時，<code>IF/ID</code> 已經被後面的指令覆寫了！若直接從 <code>IF/ID</code> 讀取寫入暫存器編號，就會寫錯暫存器。
@@ -2213,7 +2267,7 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       { label: 'IEEE 754 16-bit (FP16)', keys: '16-bit fp16 half binary16 bias 15 浮點', href: '#sec35' },
       { label: 'FP Adder & Guard/Round/Sticky', keys: 'fp adder rounding guard sticky ulp 結合律 associativity', href: '#sec35' },
       { label: 'Single-Cycle & Control Signals', keys: 'single cycle datapath control critical path lw sw beq', href: '#sec1' },
-      { label: 'Pipeline 基礎 & Stage 切分', keys: 'pipeline latency throughput stage split 管線', href: '#sec2' },
+      { label: 'Pipeline 基礎 & Register 位元寬度', keys: 'pipeline latency throughput stage split 管線 register 位元 寬度 64 128 97 147 107 71', href: '#sec2' },
       { label: 'Forwarding & Load-Use Stall', keys: 'forwarding hazard load-use stall raw war waw forwarda', href: '#sec3' },
       { label: 'Branch in ID & 2-Bit Predictor', keys: 'branch id flush 2-bit predictor taken nt delay slot', href: '#sec5' },
       { label: 'Exceptions (4.9)', keys: 'exception epc cause overflow flush 例外', href: '#sec6' },
