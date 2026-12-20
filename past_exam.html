@@ -424,92 +424,317 @@
       </div>
     </section>
 
-    <!-- ==================== 115 CO HW4-3 ==================== -->
+    <!-- ==================== 115 CO HW4-3 (COMPLETE Q1–Q9) ==================== -->
     <section class="card" id="hw43-115">
-      <h2>⭐ 115 CO HW4-3 完整題目與解答 (Q1–Q9 必練新作業)</h2>
+      <h2>⭐ 115 CO HW4-3 完整題目與詳解 (Q1–Q9 全收錄，含原卷圖表)</h2>
 
-      <h3>HW4-3 Q1 (20%). Pipeline Register 位元寬度 + Cycle 6 控制訊號表</h3>
+      <!-- HW4-3 Q1 -->
+      <h3>HW4-3 Q1 (20%). Pipeline Registers and Pipeline Control<span class="zh">管線暫存器位元寬度與 Cycle 6 控制訊號表</span></h3>
+      <img class="slide-img" src="img/hw43_p1_fig1.png" alt="HW4-3 Figure 1 Pipelined datapath with control" loading="lazy" />
       <div class="q-en">
-        (a) Break down data widths: <code>IF/ID=64, ID/EX=128, EX/MEM=97, MEM/WB=64</code>.<br>
-        (b) Divide 9 control bits into EX/M/WB &amp; compute total widths (data + reg# + ctrl).<br>
-        (c) Cycle 6 for <code>I1:lw, I2:sub, I3:beq(NT), I4:sw, I5:slt, I6:or</code> (start <code>0x00400000</code>).
-        <span class="zh">題意：拆解 4 個管線暫存器位元數、加上暫存器編號與 9 位元控制訊號後的總寬度，並填寫 Cycle 6 的控制表與 PC 更新來源。</span>
+        <strong>Problem:</strong> Uses the basic pipelined datapath with control (Figure 1), before forwarding and hazard detection are added.<br>
+        <strong>(a) (4%)</strong> Excluding separately carried register-number fields and control bits, the data portions are <code>IF/ID = 64</code>, <code>ID/EX = 128</code>, <code>EX/MEM = 97</code>, and <code>MEM/WB = 64</code> bits. List the fields stored in each pipeline register and the width of each field.<br>
+        <strong>(b) (4%)</strong> With pipeline control added, <code>RegDst</code> MUX is in EX. <code>ID/EX</code> stores both <code>rt</code> and <code>rd</code> (<code>I[20–16]</code>, <code>I[15–11]</code>); <code>EX/MEM</code> and <code>MEM/WB</code> store the 5-bit write register number. Main control generates 9 bits in ID: <code>RegDst, ALUOp1, ALUOp0, ALUSrc, Branch, MemRead, MemWrite, RegWrite, MemtoReg</code>. Divide them into EX, M, WB groups (and state how many cycles after ID each group is used); give control bit counts; calculate total widths of <code>ID/EX</code>, <code>EX/MEM</code>, <code>MEM/WB</code>.<br>
+        <strong>(c) (12%)</strong> Execute the following (no data dependencies; <code>$5 ≠ $6</code> so branch not taken; <code>I1</code> at <code>0x00400000</code> fetched in cycle 1; branch decision in MEM: <code>PCSrc = EX/MEM.Branch ∧ EX/MEM.Zero</code>):
+        <pre>I1: lw  $8,  8($2)      # 0x00400000
+I2: sub $9,  $3, $4     # 0x00400004
+I3: beq $5,  $6, 2      # 0x00400008
+I4: sw  $7,  12($2)     # 0x0040000C
+I5: slt $10, $11, $12   # 0x00400010
+I6: or  $13, $14, $15   # 0x00400014</pre>
+        • (2%) Identify the instruction in each of the 5 stages during cycle 6.<br>
+        • (4%) Complete Table 1 with control values during cycle 6 (use <code>X</code> for don't-care).<br>
+        • (4%) Give <code>ALUOp</code> and 4-bit ALU control output in EX during cycles 5, 6, 7; state which field ALU control uses when <code>ALUOp = 10</code>.<br>
+        • (2%) Give <code>EX/MEM.Zero</code>, <code>PCSrc</code>, hex address written into PC at end of cycle 6, hardware unit producing it, and PC MUX input (0 or 1).
+        <span class="zh">中文題意：(a) 列出四個管線暫存器的資料欄位與位元寬度；(b) 將 9 位元控制訊號分成 EX/M/WB 三組並算各管線暫存器總寬度；(c) 追蹤 I1–I6 在 Cycle 6 的各階段指令、完成 Table 1 控制訊號表、寫出 C5–C7 的 ALUOp 與 4-bit ALU 控制碼，以及 Cycle 6 結束時寫入 PC 的位址與來源。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">Q1 完整解答</div>
+        <div class="ans-tag">Q1 完整詳解</div>
         <div class="ans-body">
-          • <strong>(a) Data widths:</strong> <code>IF/ID = PC+4(32) + Instr(32) = 64</code>；<code>ID/EX = PC+4(32) + RD1(32) + RD2(32) + SignExt(32) = 128</code>；<code>EX/MEM = BranchTarget(32) + Zero(1) + ALUResult(32) + RD2(32) = 97</code>；<code>MEM/WB = MemData(32) + ALUResult(32) = 64</code>。<br>
-          • <strong>(b) Control &amp; Total widths:</strong> EX(4 bits, +1 cycle): <code>RegDst, ALUOp1, ALUOp0, ALUSrc</code>；M(3 bits, +2 cycles): <code>Branch, MemRead, MemWrite</code>；WB(2 bits, +3 cycles): <code>RegWrite, MemtoReg</code>。<br>
-          　Total: <code>ID/EX = 128 + 10(rt,rd) + 9 = <strong>147</strong></code>；<code>EX/MEM = 97 + 5 + 5 = <strong>107</strong></code>；<code>MEM/WB = 64 + 5 + 2 = <strong>71</strong></code>。<br>
-          • <strong>(c) Cycle 6:</strong> IF=<code>I6(or)</code>, ID=<code>I5(slt)</code>, EX=<code>I4(sw)</code>, MEM=<code>I3(beq)</code>, WB=<code>I2(sub)</code>。<br>
-          　Ctrl(ID=<code>slt</code>): <code>1, 10, 0, 0, 0, 0, 1, 0</code> | <code>ID/EX(sw)</code>: <code>X, 00, 1, 0, 0, 1, 0, X</code> | <code>EX/MEM(beq)</code>: <code>1, 0, 0, 0, X</code> | <code>MEM/WB(sub)</code>: <code>1, 0</code>。<br>
-          　EX ALU control: C5(<code>beq</code>)=<code>01 → 0110</code>, C6(<code>sw</code>)=<code>00 → 0010</code>, C7(<code>slt</code>)=<code>10 → 0111</code> (uses <code>funct = I[5:0]</code>)。<br>
-          　C6 PC: <code>Zero=0, PCSrc=0</code> → Next PC = <strong><code>0x00400018</code></strong> (from IF <strong>PC+4 Adder</strong>, PC MUX input <strong>0</strong>)。
+          <strong>(a) Data portions:</strong><br>
+          • <code>IF/ID (64)</code> = <code>PC+4 (32)</code> + <code>Instruction (32)</code><br>
+          • <code>ID/EX (128)</code> = <code>PC+4 (32)</code> + <code>Read Data 1 (32)</code> + <code>Read Data 2 (32)</code> + <code>Sign-extended Imm (32)</code><br>
+          • <code>EX/MEM (97)</code> = <code>Branch Target Address (32)</code> + <code>Zero (1)</code> + <code>ALU Result (32)</code> + <code>Read Data 2 / Write Data (32)</code><br>
+          • <code>MEM/WB (64)</code> = <code>Memory Read Data (32)</code> + <code>ALU Result (32)</code><br><br>
+          <strong>(b) Control groups &amp; Total widths:</strong><br>
+          • <strong>EX (4 bits, used 1 cycle after ID):</strong> <code>RegDst, ALUOp1, ALUOp0, ALUSrc</code><br>
+          • <strong>M (3 bits, used 2 cycles after ID):</strong> <code>Branch, MemRead, MemWrite</code><br>
+          • <strong>WB (2 bits, used 3 cycles after ID):</strong> <code>RegWrite, MemtoReg</code><br>
+          • Control bits stored: <code>ID/EX = 9</code>, <code>EX/MEM = 5</code>, <code>MEM/WB = 2</code>.<br>
+          • Total widths: <code>ID/EX = 128 + 10(rt,rd) + 9 = <strong>147 bits</strong></code>；<code>EX/MEM = 97 + 5 + 5 = <strong>107 bits</strong></code>；<code>MEM/WB = 64 + 5 + 2 = <strong>71 bits</strong></code>.<br><br>
+          <strong>(c) Cycle 6 stages:</strong> <code>IF = I6 (or)</code>, <code>ID = I5 (slt)</code>, <code>EX = I4 (sw)</code>, <code>MEM = I3 (beq)</code>, <code>WB = I2 (sub)</code>.<br>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Source</th><th>Instr</th><th>RegDst</th><th>ALUOp</th><th>ALUSrc</th><th>Branch</th><th>MemRead</th><th>MemWrite</th><th>RegWrite</th><th>MemtoReg</th></tr></thead>
+              <tbody>
+                <tr><td>Control unit (ID)</td><td><code>I5: slt</code></td><td>1</td><td>10</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td></tr>
+                <tr><td><code>ID/EX</code> (EX)</td><td><code>I4: sw</code></td><td>X</td><td>00</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>X</td></tr>
+                <tr><td><code>EX/MEM</code> (MEM)</td><td><code>I3: beq</code></td><td>—</td><td>—</td><td>—</td><td>1</td><td>0</td><td>0</td><td>0</td><td>X</td></tr>
+                <tr><td><code>MEM/WB</code> (WB)</td><td><code>I2: sub</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>1</td><td>0</td></tr>
+              </tbody>
+            </table>
+          </div>
+          • <strong>ALUOp &amp; 4-bit ALU Control in EX:</strong> Cycle 5 (<code>I3 beq</code>): <code>ALUOp = 01</code> → <code>0110</code> (SUB)；Cycle 6 (<code>I4 sw</code>): <code>ALUOp = 00</code> → <code>0010</code> (ADD)；Cycle 7 (<code>I5 slt</code>): <code>ALUOp = 10</code> → <code>0111</code> (SLT). When <code>ALUOp = 10</code>, ALU control uses <code>Instruction[5:0]</code> (<code>funct</code> field).<br>
+          • <strong>PC at end of Cycle 6:</strong> Since <code>$5 ≠ $6</code>, <code>EX/MEM.Zero = 0</code>, <code>PCSrc = 1 ∧ 0 = 0</code>. PC is updated to <code>0x00400014 + 4 = <strong>0x00400018</strong></code>, produced by the <strong>PC + 4 Adder</strong> in IF, selected via <strong>PC MUX input 0</strong>.
         </div>
       </div>
 
-      <h3>HW4-3 Q2 (20%). Full Forwarding 暫存器數值追蹤 (Double Data Hazard)</h3>
+      <!-- HW4-3 Q2 -->
+      <h3>HW4-3 Q2 (20%). Forwarding Datapath and Register-Level Tracing<span class="zh">完整前遞資料路徑與第 5、6 週期數值追蹤（Double Data Hazard）</span></h3>
+      <img class="slide-img" src="img/hw43_p3_fig1.png" alt="HW4-3 Figure 2 Pipelined datapath with forwarding" loading="lazy" />
       <div class="q-en">
-        <code>I1: add $8,$2,$3; I2: sub $8,$8,$4; I3: or $9,$8,$5; I4: and $10,$9,$8</code> (init: <code>$2=12,$3=5,$4=3,$5=1,$8=6,$9=2,$10=0</code>). Trace Cycles 5 &amp; 6.
-        <span class="zh">題意：追蹤有完整 Forwarding 時第 5、6 拍的暫存器數值、ForwardA/B、ALU 結果與最終暫存器值（考 Double Data Hazard）。</span>
+        <strong>Problem:</strong> Executed on Figure 2 (full forwarding: <code>00=ID/EX, 10=EX/MEM, 01=MEM/WB</code>). Initial values: <code>$2=12, $3=5, $4=3, $5=1, $8=6, $9=2, $10=0</code>.
+        <pre>I1: add $8,  $2, $3
+I2: sub $8,  $8, $4
+I3: or  $9,  $8, $5
+I4: and $10, $9, $8</pre>
+        <strong>(a) (4%)</strong> Identify instructions in EX, MEM, WB during cycles 5 &amp; 6, and total execution cycles.<br>
+        <strong>(b) (8%)</strong> Complete Table 3 for cycles 5 &amp; 6 (values at beginning of cycle; data/reg in decimal, control in binary).<br>
+        <strong>(c) (5%)</strong> Sketch forwarding paths in cycle 5 with forwarded values; list forwarding paths in cycle 6; explain how the forwarding unit resolves double match in cycle 5.<br>
+        <strong>(d) (3%)</strong> Final values of <code>$8, $9, $10</code>; explain why value initially read by <code>I4</code> for <code>$8</code> ≠ its actual ALU operand.
+        <span class="zh">中文題意：(a) 列出 C5/C6 在 EX/MEM/WB 的指令與總週期數；(b) 完成 Table 3 數值追蹤；(c) 標出 C5/C6 繞送路徑並解釋 C5 雙重資料危障如何取最新值；(d) 求最終暫存器值並說明為何 I4 一開始在 ID 讀到的 $8 不等於實際 ALU 輸入。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">Q2 完整解答</div>
+        <div class="ans-tag">Q2 完整詳解</div>
         <div class="ans-body">
-          • <strong>(a)</strong> Total = <strong>8 cycles</strong> (0 stalls)。C5: EX=<code>I3</code>, MEM=<code>I2</code>, WB=<code>I1</code>；C6: EX=<code>I4</code>, MEM=<code>I3</code>, WB=<code>I2</code>。<br>
-          • <strong>(b) Cycle 5 (EX=<code>I3 or $9,$8,$5</code>):</strong> <code>RD1=6, RD2=1, EX/MEM=14, MEM/WB=17</code> → 雙重危障取最新 <code>EX/MEM</code>：<strong><code>FwdA=10, FwdB=00</code></strong> → ALU = <code>14 | 1 = <strong>15</strong></code>, Dest=<code>9</code>。<br>
-          • <strong>(b) Cycle 6 (EX=<code>I4 and $10,$9,$8</code>):</strong> <code>RD1=2, RD2=17</code>（C5 ID 讀到 I1 剛寫回的 17!）, <code>EX/MEM=15, MEM/WB=14</code> → <strong><code>FwdA=10, FwdB=01</code></strong> → ALU = <code>15 &amp; 14 = <strong>14</strong></code>, Dest=<code>10</code>。<br>
-          • <strong>(d) Final:</strong> <code>$8=14, $9=15, $10=14</code>（<code>I4</code> 在 ID 讀到的是 <code>I1</code> 的 17，但 <code>I2</code> 更新成 14 還沒寫回，靠 C6 <code>MEM/WB→EX</code> 轉發才拿到正確的 14）。
+          <strong>(a)</strong> No stalls → Total = <code>4 + 4 = <strong>8 cycles</strong></code>.<br>
+          • Cycle 5: <code>EX = I3 (or)</code>, <code>MEM = I2 (sub)</code>, <code>WB = I1 (add)</code>.<br>
+          • Cycle 6: <code>EX = I4 (and)</code>, <code>MEM = I3 (or)</code>, <code>WB = I2 (sub)</code>.<br>
+          <strong>(b) Table 3:</strong>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>Cycle 5 (EX = <code>I3: or $9,$8,$5</code>)</th><th>Cycle 6 (EX = <code>I4: and $10,$9,$8</code>)</th></tr></thead>
+              <tbody>
+                <tr><td><code>ID/EX.Read Data 1</code> (before FW)</td><td><strong>6</strong> (initial <code>$8</code> read at C4)</td><td><strong>2</strong> (initial <code>$9</code> read at C5)</td></tr>
+                <tr><td><code>ID/EX.Read Data 2</code> (before FW)</td><td><strong>1</strong> (<code>$5</code>)</td><td><strong>17</strong> (<code>I1</code> wrote <code>$8=17</code> in C5 WB 1st half!)</td></tr>
+                <tr><td><code>EX/MEM.ALU result</code></td><td><strong>14</strong> (<code>I2: 17 − 3</code>)</td><td><strong>15</strong> (<code>I3: 14 | 1</code>)</td></tr>
+                <tr><td><code>MEM/WB write-back data</code></td><td><strong>17</strong> (<code>I1: 12 + 5</code>)</td><td><strong>14</strong> (<code>I2</code>)</td></tr>
+                <tr><td><code>ForwardA</code> / <code>ForwardB</code></td><td><strong><code>10</code></strong> / <strong><code>00</code></strong></td><td><strong><code>10</code></strong> / <strong><code>01</code></strong></td></tr>
+                <tr><td>Actual ALU input A / B</td><td><strong>14</strong> / <strong>1</strong></td><td><strong>15</strong> / <strong>14</strong></td></tr>
+                <tr><td>ALU result</td><td><strong>15</strong> (<code>14 | 1</code>)</td><td><strong>14</strong> (<code>15 &amp; 14</code>)</td></tr>
+                <tr><td>Destination reg# in EX</td><td><strong>9</strong> (<code>$9</code>)</td><td><strong>10</strong> (<code>$10</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <strong>(c)</strong> C5: <code>EX/MEM → ALU Input A</code> forwards <strong>14</strong> (<code>ForwardA=10</code>). Both <code>EX/MEM</code> (<code>I2</code>) and <code>MEM/WB</code> (<code>I1</code>) write <code>$8</code>, so the MEM hazard condition includes <code>!(EX/MEM.RegWrite &amp;&amp; EX/MEM.Rd!=0 &amp;&amp; EX/MEM.Rd==ID/EX.Rs)</code> to give priority to the newer <code>EX/MEM</code> value (14).<br>
+          C6: <code>EX/MEM → ALU Input A</code> forwards <strong>15</strong> (<code>$9</code>, <code>ForwardA=10</code>) and <code>MEM/WB → ALU Input B</code> forwards <strong>14</strong> (<code>$8</code>, <code>ForwardB=01</code>).<br>
+          <strong>(d)</strong> Final: <code>$8 = 14</code>, <code>$9 = 15</code>, <code>$10 = 14</code>. When <code>I4</code> decodes in C5 ID, <code>I1</code> has written <code>17</code> to <code>$8</code>, while <code>I2</code>'s newer result (<code>14</code>) has not reached WB yet; thus <code>I4</code> initially reads <code>17</code>, which is overridden by forwarding <code>14</code> from <code>MEM/WB</code> in C6 EX.
         </div>
       </div>
 
-      <h3>HW4-3 Q3 &amp; Q4 (25%). Load-Use 偵測表 (C3–C10) 與指令重排</h3>
+      <!-- HW4-3 Q3 -->
+      <h3>HW4-3 Q3 (20%). Data Dependencies, Hazard Detection, and Pipeline Stalls<span class="zh">資料相依性、Load-Use 危障偵測與 C3–C10 控制表</span></h3>
+      <img class="slide-img" src="img/hw43_p4_fig1.png" alt="HW4-3 Figure 3 Pipelined datapath with hazard detection and forwarding" loading="lazy" />
       <div class="q-en">
-        <strong>Q3:</strong> <code>I1:lw $8,0($2); I2:lw $9,0($8); I3:add $10,$9,$8; I4:lw $11,4($10); I5:sub $8,$11,$9</code>.<br>
-        <strong>Q4:</strong> <code>I1:lw $12,0($6); I2:add $13,$12,$7; I3:sw $13,8($6); I4:lw $14,4($6); I5:sub $15,$14,$7; I6:sw $15,12($6)</code>.
-        <span class="zh">題意：Q3 找所有相依、3 次 Load-Use stall 並填 C3–C10 控制表；Q4 重排 6 條指令消除所有 Load-Use stall。</span>
+        <strong>Problem:</strong> Full forwarding + load-use hazard detection (<code>Stall = ID/EX.MemRead ∧ ((ID/EX.Rt = IF/ID.Rs) ∨ (ID/EX.Rt = IF/ID.Rt))</code>). Report <code>N/A</code> for ForwardA/B on bubbles, and <code>N/A</code> for ForwardB on <code>lw</code>.
+        <pre>I1: lw  $8,  0($2)
+I2: lw  $9,  0($8)
+I3: add $10, $9, $8
+I4: lw  $11, 4($10)
+I5: sub $8,  $11, $9</pre>
+        <strong>(a) (4%)</strong> Identify all RAW (most recent writer), WAR, and WAW dependencies as <code>(Ii, Ij, reg)</code>. Explain which causes data hazards.<br>
+        <strong>(b) (5%)</strong> Identify instruction pairs requiring stalls, EX cycle of each <code>I1–I5</code>, total stalls, total execution cycles.<br>
+        <strong>(c) (8%)</strong> Complete Table 4 (Cycles 3–10): Instruction in EX, <code>PCWrite</code>, <code>IF/IDWrite</code>, <code>ID/EXZero</code>, <code>ForwardA</code>, <code>ForwardB</code>.<br>
+        <strong>(d) (3%)</strong> Hazard Detection without Forwarding: explain why the original condition is insufficient, list extra fields/signals to examine, using <code>I3 → I4</code> as example.
+        <span class="zh">中文題意：(a) 列出所有 RAW/WAR/WAW；(b) 找所有需停頓的 Load-Use 對、各指令進入 EX 的週期與總週期數；(c) 填寫 C3–C10 偵測與前遞控制表；(d) 若無 Forwarding，說明為何原條件不足並以 I3→I4 為例說明要多檢查哪些欄位。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">Q3 &amp; Q4 完整解答</div>
+        <div class="ans-tag">Q3 完整詳解</div>
         <div class="ans-body">
-          • <strong>Q3(a):</strong> RAW: <code>(I1,I2,$8),(I1,I3,$8),(I2,I3,$9),(I2,I5,$9),(I3,I4,$10),(I4,I5,$11)</code>；WAR: <code>(I2,I5,$8),(I3,I5,$8)</code>；WAW: <code>(I1,I5,$8)</code>。<br>
-          • <strong>Q3(b):</strong> 3 stalls: <code>(I1,I2,$8)</code>, <code>(I2,I3,$9)</code>, <code>(I4,I5,$11)</code> → EX cycles: <code>I1=3, I2=5, I3=7, I4=8, I5=10</code>，Total = <strong>12 cycles</strong>。<br>
-          • <strong>Q3(c) C3–C10:</strong> C3(<code>I1</code>): <code>0,0,1 | 00,N/A</code>；C4(<code>bubble</code>): <code>1,1,0 | N/A,N/A</code>；C5(<code>I2</code>): <code>0,0,1 | 01,N/A</code>；C6(<code>bubble</code>): <code>1,1,0 | N/A,N/A</code>；C7(<code>I3</code>): <code>1,1,0 | 01,00</code>；C8(<code>I4</code>): <code>0,0,1 | 10,N/A</code>；C9(<code>bubble</code>): <code>1,1,0 | N/A,N/A</code>；C10(<code>I5</code>): <code>1,1,0 | 01,00</code>。<br>
-          • <strong>Q3(d) No FW:</strong> 原條件只檢查 <code>ID/EX.MemRead</code>，不夠！無 FW 時必須同時檢查 <code>ID/EX.RegWrite</code> 與 <code>EX/MEM.RegWrite</code> 對應的 <code>RegisterRd</code> 是否等於 <code>IF/ID.Rs/Rt</code>（例如 <code>I3→I4</code> 在無 FW 時需停 2 拍）。<br><br>
-          • <strong>Q4:</strong> 原本 2 stalls (<code>12 cycles</code>) → 重排 <strong><code>I1, I4, I2, I5, I3, I6</code></strong> → <strong>0 stalls (<code>10 cycles</code>)</strong>。
+          <strong>(a) Dependencies:</strong><br>
+          • <strong>RAW:</strong> <code>(I1, I2, $8)</code>, <code>(I1, I3, $8)</code>, <code>(I2, I3, $9)</code>, <code>(I2, I5, $9)</code>, <code>(I3, I4, $10)</code>, <code>(I4, I5, $11)</code>.<br>
+          • <strong>WAR:</strong> <code>(I2, I5, $8)</code>, <code>(I3, I5, $8)</code>. &nbsp;|&nbsp; <strong>WAW:</strong> <code>(I1, I5, $8)</code>.<br>
+          • Only <strong>RAW</strong> causes data hazards in this in-order 5-stage pipeline (reads always in ID, writes always in WB).<br><br>
+          <strong>(b) Stalls &amp; Cycles:</strong> 3 load-use stall pairs: <code>(I1, I2, $8)</code>, <code>(I2, I3, $9)</code>, <code>(I4, I5, $11)</code> → <strong>3 stalls</strong>.<br>
+          • EX cycles: <code>I1 = C3</code>, <code>I2 = C5</code>, <code>I3 = C7</code>, <code>I4 = C8</code>, <code>I5 = C10</code> → Total = <code>5 + 4 + 3 = <strong>12 cycles</strong></code>.<br>
+          <strong>(c) Table 4 (Cycles 3–10):</strong>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cycle</th><th>Instr in EX</th><th>PCWrite</th><th>IF/IDWrite</th><th>ID/EXZero</th><th>ForwardA</th><th>ForwardB</th></tr></thead>
+              <tbody>
+                <tr><td>3</td><td><code>I1 (lw)</code></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><code>00</code></td><td>N/A</td></tr>
+                <tr><td>4</td><td><code>bubble</code></td><td>1</td><td>1</td><td>0</td><td>N/A</td><td>N/A</td></tr>
+                <tr><td>5</td><td><code>I2 (lw)</code></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><code>01</code> ($8 from I1)</td><td>N/A</td></tr>
+                <tr><td>6</td><td><code>bubble</code></td><td>1</td><td>1</td><td>0</td><td>N/A</td><td>N/A</td></tr>
+                <tr><td>7</td><td><code>I3 (add)</code></td><td>1</td><td>1</td><td>0</td><td><code>01</code> ($9 from I2)</td><td><code>00</code> ($8 already in RF)</td></tr>
+                <tr><td>8</td><td><code>I4 (lw)</code></td><td><strong>0</strong></td><td><strong>0</strong></td><td><strong>1</strong></td><td><code>10</code> ($10 from I3)</td><td>N/A</td></tr>
+                <tr><td>9</td><td><code>bubble</code></td><td>1</td><td>1</td><td>0</td><td>N/A</td><td>N/A</td></tr>
+                <tr><td>10</td><td><code>I5 (sub)</code></td><td>1</td><td>1</td><td>0</td><td><code>01</code> ($11 from I4)</td><td><code>00</code> ($9 already in RF)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <strong>(d) Without Forwarding:</strong> The original condition only checks <code>ID/EX.MemRead</code> (loads), missing all ALU-produced RAW hazards and 2-cycle-away hazards. Without forwarding, the Hazard Detection Unit must also check <code>ID/EX.RegWrite</code> &amp; <code>ID/EX.WriteReg</code> (stall when matching <code>IF/ID.Rs/Rt</code>) and <code>EX/MEM.RegWrite</code> &amp; <code>EX/MEM.WriteReg</code> (also excluding <code>$0</code>). For <code>I3 (add $10) → I4 (lw 4($10))</code>, <code>I3</code> has <code>MemRead=0</code>, so the original unit wouldn't stall; without forwarding, <code>I4</code> must stall <strong>2 cycles</strong> until <code>I3</code> writes <code>$10</code> in WB.
         </div>
       </div>
 
-      <h3>HW4-3 Q5 &amp; Q6 (32%). Forwarding 加速比 + Branch 在 ID/EX/MEM 比較</h3>
+      <!-- HW4-3 Q4 -->
+      <h3>HW4-3 Q4 (5%). Instruction Scheduling<span class="zh">指令排程重排（消除 Load-Use 停頓）</span></h3>
       <div class="q-en">
-        <strong>Q5:</strong> <code>EX→1st:10%, MEM→1st:25%, EX→2nd:15%, MEM→2nd:5%</code>; No FW=<code>250ps</code>, Full FW=<code>300ps</code>.<br>
-        <strong>Q6:</strong> Compare Branch in ID (<code>220ps</code>) vs EX (<code>200ps</code>) vs MEM (<code>200ps</code>); 20% branches, 60% taken; ID comparator &amp; branch data hazards (Cases A/B/C).
-        <span class="zh">題意：Q5 算有無 Forwarding 的 CPI、Stall 比例與加速比；Q6 比較分支移至 ID/EX/MEM 的懲罰、CPI、時脈權衡與分支前資料危障。</span>
+        <strong>Problem:</strong> Four distinct word-aligned memory locations; <code>$7</code> unchanged; full forwarding (including store data <code>rt</code> forwarded in EX) + load-use detection:
+        <pre>I1: lw  $12, 0($6)
+I2: add $13, $12, $7
+I3: sw  $13, 8($6)
+I4: lw  $14, 4($6)
+I5: sub $15, $14, $7
+I6: sw  $15, 12($6)</pre>
+        <strong>(a) (2%)</strong> Identify load-use stall pairs, stall cycles, and total execution cycles in original code.<br>
+        <strong>(b) (3%)</strong> Reorder <code>I1–I6</code> to eliminate all stalls without adding/deleting/modifying instructions; give new total cycles and explain why semantics are preserved.
+        <span class="zh">中文題意：(a) 找出原本的 Load-Use 停頓對與總週期數；(b) 重排 I1–I6 讓 stall 歸零、求新總週期數並解釋為何語意不變。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">Q5 &amp; Q6 完整解答</div>
+        <div class="ans-tag">Q4 完整詳解</div>
         <div class="ans-body">
-          • <strong>Q5:</strong> No FW: <code>S = 0.1(2)+0.25(2)+0.15(1)+0.05(1) = 0.90</code> → <code>CPI=<strong>1.90</strong></code>, Stall=<code><strong>47.37%</strong></code>；Full FW: 只有 <code>MEM→1st</code> 停 1 拍 → <code>S=0.25, CPI=<strong>1.25</strong></code>, Stall=<code><strong>20.00%</strong></code>。<br>
-          　Speedup = <code>(1.90×250)/(1.25×300) = 475/375 = <strong>1.27</strong></code>（Full FW 較快）。<br><br>
-          • <strong>Q6(a)(b):</strong> Penalty: ID=<strong>1</strong> (<code>9 cyc</code>), EX=<strong>2</strong> (<code>10 cyc</code>), MEM=<strong>3</strong> (<code>11 cyc</code>)；Target = <code>0x0040010C + 0x18 = <strong>0x00400124</strong></code>。<br>
-          • <strong>Q6(c):</strong> <code>CPI_MEM=1.36 (272ps)</code>, <code>CPI_EX=1.24 (248ps)</code>, <code>CPI_ID=1.12 (246.4ps)</code>；Speedup(ID/MEM) = <code>272/246.4 = <strong>1.10</strong></code>。<br>
-          • <strong>Q6(d):</strong> ID 等號比較器用 <strong>32 個 XOR + 1 個 NOR</strong>（無進位鏈，比 ALU 減法快）；Branch in ID 資料危障：Case A (<code>add→beq</code>) = <strong>1 stall</strong>、Case B (<code>lw→beq</code>) = <strong>2 stalls</strong>、Case C (<code>lw→add→beq</code>) = <strong>1 stall</strong>。
+          • <strong>(a) Original:</strong> Load-use pairs = <code>(I1, I2, $12)</code> and <code>(I4, I5, $14)</code> → <strong>2 stalls</strong> → Total = <code>6 + 4 + 2 = <strong>12 cycles</strong></code>.<br>
+          • <strong>(b) Reordered (0 stalls):</strong> <code>I1 (lw $12) → I4 (lw $14) → I2 (add $13) → I5 (sub $15) → I3 (sw $13) → I6 (sw $15)</code> (or <code>I1, I4, I2, I3, I5, I6</code>) → Total = <code>6 + 4 = <strong>10 cycles</strong></code>.<br>
+          • <strong>Why semantics preserved:</strong> The two chains (<code>I1→I2→I3</code> using <code>$12,$13</code> and offsets 0,8) and (<code>I4→I5→I6</code> using <code>$14,$15</code> and offsets 4,12) access disjoint registers and distinct memory addresses, while each chain's internal RAW order is strictly preserved.
         </div>
       </div>
 
-      <h3>HW4-3 Q7, Q8, Q9 (18%). 1-bit vs 2-bit Predictor、Precise Exception 與 Dual Issue</h3>
+      <!-- HW4-3 Q5 -->
+      <h3>HW4-3 Q5 (12%). CPI and Performance with Forwarding<span class="zh">前遞對 CPI、Stall 比例與 Speedup 的影響</span></h3>
       <div class="q-en">
-        <strong>Q7:</strong> <code>T, T, T, NT, T, T, T, NT</code> (20% branches, penalty=2).<br>
-        <strong>Q8:</strong> <code>0x00400008: add</code> overflows in EX (handler <code>0x80000180</code>).<br>
-        <strong>Q9:</strong> Static Dual Issue scheduling for <code>I1:lw $8, I2:add $9, I3:sw $9, I4:lw $10, I5:sub $11, I6:sw $11</code>.
-        <span class="zh">題意：Q7 比較 1-bit 與 2-bit 命中率及 CPI；Q8 寫出精確例外 (Precise Exception) 處理；Q9 排程靜態雙發射並算 IPC。</span>
+        <strong>Problem:</strong> Isolated RAW dependence classes (ideal CPI = 1): <code>EX→1st: 10%</code>, <code>MEM→1st: 25%</code>, <code>EX→2nd: 15%</code>, <code>MEM→2nd: 5%</code>, <code>None: 45%</code>. Clock: Without FW = <code>250 ps</code>, With full FW = <code>300 ps</code>.<br>
+        <strong>(a) (4%)</strong> Without forwarding: stall cycles per class, average stall <code>S</code>, and <code>CPI</code>.<br>
+        <strong>(b) (3%)</strong> With full forwarding: repeat (a) and explain which class still stalls and why.<br>
+        <strong>(c) (2%)</strong> Stall percentage (<code>S / CPI</code>) for each processor (round to 2 decimals).<br>
+        <strong>(d) (3%)</strong> Speedup of full forwarding (2 decimals) &amp; which processor has better performance.
+        <span class="zh">中文題意：比較無前遞（250ps）與完整前遞（300ps）的各類 stall 數、平均 CPI、Stall 百分比與最終加速比 Speedup。</span>
       </div>
       <div class="ans-box" onclick="reveal(this)">
-        <div class="ans-tag">Q7, Q8 &amp; Q9 完整解答</div>
+        <div class="ans-tag">Q5 完整詳解</div>
         <div class="ans-body">
-          • <strong>Q7:</strong> 1-bit (init T) = <code>5/8 = <strong>62.5%</strong></code>, <code>CPI = 1 + 0.2×0.375×2 = <strong>1.15</strong></code>；2-bit (init <code>11</code>) = <code>6/8 = <strong>75.0%</strong></code>, <code>CPI = 1 + 0.2×0.25×2 = <strong>1.10</strong></code>（迴圈偶發一次 NT 不會翻轉預測）。<br>
-          • <strong>Q8:</strong> 偵測於 C5 (WB=<code>sub</code>, MEM=<code>and</code>, EX=<code>add</code>, ID=<code>sw</code>, IF=<code>or</code>)；允許 <code>sub, and</code> 完成，清除 <code>add, sw, or</code>；<code>EPC = 0x00400008</code>，Next PC = <code>0x80000180</code>。Precise exception = 例外前指令全完成、例外及之後指令不改架構狀態。<br>
-          • <strong>Q9 (Dual Issue):</strong> 最少 <strong>5 cycles</strong> → C1:(<code>NOP, I1</code>), C2:(<code>NOP, I4</code>), C3:(<code>I2, NOP</code>), C4:(<code>I5, I3</code>), C5:(<code>NOP, I6</code>) → <code>IPC = 6/5 = <strong>1.2</strong></code>（受限於 Load-Use、RAW 與每拍最多 1 ALU + 1 Load/Store）。
+          • <strong>(a) Without FW:</strong> <code>EX→1st = 2</code>, <code>MEM→1st = 2</code>, <code>EX→2nd = 1</code>, <code>MEM→2nd = 1</code>.<br>
+          　<code>S = 0.10(2) + 0.25(2) + 0.15(1) + 0.05(1) = <strong>0.90</strong></code> → <code>CPI = 1 + 0.90 = <strong>1.90</strong></code>.<br>
+          • <strong>(b) Full FW:</strong> Only <code>MEM→1st</code> (load-use) still stalls <strong>1 cycle</strong> because load data is only ready at the end of MEM (too late for the next instruction's EX).<br>
+          　<code>S = 0.25(1) = <strong>0.25</strong></code> → <code>CPI = 1 + 0.25 = <strong>1.25</strong></code>.<br>
+          • <strong>(c) Stall %:</strong> Without FW = <code>0.90 / 1.90 = <strong>47.37%</strong></code>；With Full FW = <code>0.25 / 1.25 = <strong>20.00%</strong></code>.<br>
+          • <strong>(d) Speedup:</strong> <code>(1.90 × 250) / (1.25 × 300) = 475 / 375 = <strong>1.27</strong></code> → <strong>Full forwarding has better performance (1.27× faster)</strong> despite the 20% longer clock period.
+        </div>
+      </div>
+
+      <!-- HW4-3 Q6 -->
+      <h3>HW4-3 Q6 (20%). Control Hazards and Reducing Branch Delay<span class="zh">控制危障：ID vs EX vs MEM 分支決定比較與分支前資料危障</span></h3>
+      <div class="q-en">
+        <strong>Problem:</strong> Predict-not-taken, no delay slots. Compare branch decision in <strong>MEM</strong>, <strong>EX</strong>, or <strong>ID</strong>.<br>
+        <strong>(a) (3%)</strong> Complete Table 5 (branch target adder stage, pipeline reg supplying PC+4 &amp; imm, # flushed, branch penalty).<br>
+        <strong>(b) (4%)</strong> Code (<code>$12 = $13</code>, taken; <code>lw</code> at <code>0x00400100</code> fetched C1; <code>beq $12,$13,6</code> at <code>0x00400108</code>; <code>sub</code> at <code>10C</code>, <code>or</code> at <code>110</code>, <code>and</code> at <code>114</code>, target <code>sw</code> at <code>0x00400124</code>): compute target address, and for each design give resolution cycle, flushed instrs, <code>sw</code> fetch cycle, total cycles.<br>
+        <strong>(c) (6%)</strong> 20% branches, 60% taken; clock: MEM=<code>200ps</code>, EX=<code>200ps</code>, ID=<code>220ps</code>. Compute CPI, avg time/instr, speedup of ID over MEM, and compare ID vs EX.<br>
+        <strong>(d) (7%)</strong> (1) How is equality checked with bitwise gates in ID &amp; why faster than ALU SUB? (2) Compare how wrong-path instrs are flushed in MEM vs ID. (3) Data hazards for branch in ID (FW from EX/MEM &amp; MEM/WB to comparator): find min stalls for Case A (<code>add $8 → beq $8</code>), Case B (<code>lw $8 → beq $8</code>), Case C (<code>lw $8 → add $9 → beq $8</code>).
+        <span class="zh">中文題意：(a) 完成 ID/EX/MEM 比較表；(b) 算跳躍目標位址與三種架構的清除指令及總週期；(c) 比較三種架構的 CPI、每指令平均時間與加速比；(d) 解釋 ID 比較器原理、MEM vs ID 清除差異，以及 Case A/B/C 分支前資料危障停頓數。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q6 完整詳解</div>
+        <div class="ans-body">
+          <strong>(a) Table 5:</strong>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Item</th><th>ID</th><th>EX</th><th>MEM</th></tr></thead>
+              <tbody>
+                <tr><td>Branch target adder stage</td><td><strong>ID</strong></td><td><strong>EX</strong></td><td><strong>EX</strong></td></tr>
+                <tr><td>Pipeline reg supplying PC+4 &amp; imm</td><td><strong><code>IF/ID</code></strong></td><td><strong><code>ID/EX</code></strong></td><td><strong><code>ID/EX</code></strong></td></tr>
+                <tr><td>Wrong-path instrs flushed / Penalty</td><td><strong>1</strong> / <strong>1 cycle</strong></td><td><strong>2</strong> / <strong>2 cycles</strong></td><td><strong>3</strong> / <strong>3 cycles</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <strong>(b)</strong> Target = <code>(0x00400108 + 4) + (6 &lt;&lt; 2) = 0x0040010C + 0x18 = <strong>0x00400124</strong></code> (<code>sw</code>).<br>
+          • <strong>ID:</strong> resolved C4, flush <code>sub</code>, <code>sw</code> fetched C5, total = <strong>9 cycles</strong>.<br>
+          • <strong>EX:</strong> resolved C5, flush <code>sub, or</code>, <code>sw</code> fetched C6, total = <strong>10 cycles</strong>.<br>
+          • <strong>MEM:</strong> resolved C6, flush <code>sub, or, and</code>, <code>sw</code> fetched C7, total = <strong>11 cycles</strong>.<br>
+          <strong>(c)</strong> Taken fraction = <code>0.20 × 0.60 = 0.12</code>:<br>
+          • <code>CPI_MEM = 1 + 0.12(3) = <strong>1.36</strong></code> → <code>1.36 × 200 = <strong>272 ps/instr</strong></code>.<br>
+          • <code>CPI_EX = 1 + 0.12(2) = <strong>1.24</strong></code> → <code>1.24 × 200 = <strong>248 ps/instr</strong></code>.<br>
+          • <code>CPI_ID = 1 + 0.12(1) = <strong>1.12</strong></code> → <code>1.12 × 220 = <strong>246.4 ps/instr</strong></code>.<br>
+          • Speedup (ID over MEM) = <code>272 / 246.4 = <strong>1.10</strong></code>. ID barely edges out EX (<code>246.4</code> vs <code>248 ps</code>) because its 10% slower clock almost cancels out its lower CPI.<br>
+          <strong>(d)</strong> (1) <strong>32 parallel XOR gates</strong> (0 if bit pairs match) fed into a <strong>32-input NOR gate</strong> (1 iff all 32 bits match); much faster than ALU subtraction because there is <strong>no carry propagation chain</strong>.<br>
+          (2) MEM design must flush 3 stages (<code>IF.Flush, ID.Flush, EX.Flush</code>); ID design only asserts <strong><code>IF.Flush</code></strong> to zero <code>IF/ID</code>.<br>
+          (3) Branch-in-ID data stalls: <strong>Case A (<code>add→beq</code>) = 1 stall</strong> (ALU result ready at end of EX → forwarded from <code>EX/MEM</code>); <strong>Case B (<code>lw→beq</code>) = 2 stalls</strong> (load data ready at end of MEM → forwarded from <code>MEM/WB</code>); <strong>Case C (<code>lw→add→beq</code>) = 1 stall</strong> (1 cycle already separated by <code>add</code>, still needs 1 more stall for <code>lw</code> to finish MEM).
+        </div>
+      </div>
+
+      <!-- HW4-3 Q7 -->
+      <h3>HW4-3 Q7 (8%). Dynamic Branch Prediction<span class="zh">動態分支預測：1-bit vs 2-bit 命中率與 CPI</span></h3>
+      <div class="q-en">
+        <strong>Problem:</strong> Actual branch outcomes: <code>T, T, T, NT, T, T, T, NT</code>.<br>
+        <strong>(a) (2%)</strong> 1-bit predictor (initial = <code>T</code>): prediction &amp; C/I for each outcome.<br>
+        <strong>(b) (3%)</strong> 2-bit saturating-counter predictor (<code>00=SNT, 01=WNT, 10=WT, 11=ST</code>, initial = <code>11</code>): state before, prediction, C/I, updated state.<br>
+        <strong>(c) (2%)</strong> Accuracy of each predictor &amp; why 2-bit performs better.<br>
+        <strong>(d) (1%)</strong> Branches = 20%, misprediction penalty = 2 cycles, ideal CPI = 1 → compute CPI for each.
+        <span class="zh">中文題意：對 <code>T, T, T, NT, T, T, T, NT</code> 比較 1-bit 與 2-bit 預測器的每步預測、命中率與 CPI。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q7 完整詳解</div>
+        <div class="ans-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Actual</th><th>1-bit Pred (C/I)</th><th>2-bit Before</th><th>2-bit Pred (C/I)</th><th>2-bit After</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>T</td><td>T (C)</td><td>11</td><td>T (C)</td><td>11</td></tr>
+                <tr><td>2</td><td>T</td><td>T (C)</td><td>11</td><td>T (C)</td><td>11</td></tr>
+                <tr><td>3</td><td>T</td><td>T (C)</td><td>11</td><td>T (C)</td><td>11</td></tr>
+                <tr><td>4</td><td>NT</td><td>T (<strong>I</strong>)</td><td>11</td><td>T (<strong>I</strong>)</td><td>10</td></tr>
+                <tr><td>5</td><td>T</td><td>NT (<strong>I</strong>)</td><td>10</td><td>T (<strong>C</strong>)</td><td>11</td></tr>
+                <tr><td>6</td><td>T</td><td>T (C)</td><td>11</td><td>T (C)</td><td>11</td></tr>
+                <tr><td>7</td><td>T</td><td>T (C)</td><td>11</td><td>T (C)</td><td>11</td></tr>
+                <tr><td>8</td><td>NT</td><td>T (<strong>I</strong>)</td><td>11</td><td>T (<strong>I</strong>)</td><td>10</td></tr>
+              </tbody>
+            </table>
+          </div>
+          • <strong>(c) Accuracy:</strong> 1-bit = <code>5/8 = <strong>62.5%</strong></code>；2-bit = <code>6/8 = <strong>75.0%</strong></code>（2-bit 在單次偶發 <code>NT</code> 後只降級到 <code>10 Weak Taken</code>，不會馬上翻轉預測，故第 5 次仍猜對）。<br>
+          • <strong>(d) CPI:</strong> 1-bit = <code>1 + 0.20 × 0.375 × 2 = <strong>1.15</strong></code>；2-bit = <code>1 + 0.20 × 0.25 × 2 = <strong>1.10</strong></code>.
+        </div>
+      </div>
+
+      <!-- HW4-3 Q8 -->
+      <h3>HW4-3 Q8 (5%). Exceptions in a Pipelined Processor<span class="zh">管線例外處理與精確例外 (Precise Exception)</span></h3>
+      <div class="q-en">
+        <strong>Problem:</strong> <code>0x00400000: sub $8,$2,$3</code> | <code>04: and $9,$4,$5</code> | <code>08: add $10,$6,$7</code> | <code>0C: sw $11,0($12)</code> | <code>10: or $13,$14,$15</code>. <code>add</code> triggers arithmetic overflow in EX; handler at <code>0x80000180</code>.<br>
+        <strong>(a) (1%)</strong> Instructions in each stage when exception is detected.<br>
+        <strong>(b) (2%)</strong> Which instructions complete vs. must be prevented from modifying architectural state, and why?<br>
+        <strong>(c) (1%)</strong> Hex value in <code>EPC</code> and next instruction address.<br>
+        <strong>(d) (1%)</strong> Why is this called a <em>precise exception</em>?
+        <span class="zh">中文題意：(a) 列出偵測到溢位當拍各階段指令；(b) 哪些指令須完成、哪些須清除；(c) EPC 與下一條位址；(d) 何謂精確例外。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q8 完整詳解</div>
+        <div class="ans-body">
+          • <strong>(a) Detected at Cycle 5:</strong> <code>WB = sub</code>, <code>MEM = and</code>, <code>EX = add</code>, <code>ID = sw</code>, <code>IF = or</code>.<br>
+          • <strong>(b)</strong> Allow earlier instructions (<strong><code>sub, and</code></strong>) to complete normally; flush/prevent <strong><code>add, sw, or</code></strong> from writing registers or memory (via <code>EX.Flush, ID.Flush, IF.Flush</code>) so the program state matches sequential execution up to the faulting instruction.<br>
+          • <strong>(c)</strong> <code>EPC = <strong>0x00400008</strong></code> (offending <code>add</code> address); Next PC = <strong><code>0x80000180</code></strong>.<br>
+          • <strong>(d) Precise Exception:</strong> Every instruction before the faulting instruction completes cleanly, while the faulting instruction and all later instructions leave no architectural side effects, allowing exact identification and safe restart after OS handling.
+        </div>
+      </div>
+
+      <!-- HW4-3 Q9 -->
+      <h3>HW4-3 Q9 (5%). Instruction-Level Parallelism and Static Dual Issue<span class="zh">指令級平行與靜態雙發射排程 (IPC)</span></h3>
+      <div class="q-en">
+        <strong>Problem:</strong> Static dual-issue MIPS (each packet: at most 1 ALU/branch + 1 load/store; no RAW in same packet; load result cannot be used in immediately following cycle; ALU results forwarded to next cycle including store data).
+        <pre>I1: lw  $8,  0($2)
+I2: add $9,  $8, $3
+I3: sw  $9,  8($2)
+I4: lw  $10, 4($2)
+I5: sub $11, $10, $4
+I6: sw  $11, 12($2)</pre>
+        <strong>(a) (3%)</strong> Schedule into minimum legal issue packets (use <code>NOP</code> for unused slots).<br>
+        <strong>(b) (2%)</strong> Calculate average <code>IPC</code> (6 useful instrs / issue cycles) and explain why IPC &lt; 2.
+        <span class="zh">中文題意：(a) 用最少拍數排入雙發射封包（左 ALU/Branch、右 Load/Store）；(b) 計算平均 IPC 並解釋為何小於理想值 2。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q9 完整詳解</div>
+        <div class="ans-body">
+          <strong>(a) Minimum Legal Schedule (5 issue cycles):</strong>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cycle</th><th>ALU / Branch Slot</th><th>Load / Store Slot</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><code>NOP</code></td><td><code>I1: lw $8, 0($2)</code></td></tr>
+                <tr><td>2</td><td><code>NOP</code></td><td><code>I4: lw $10, 4($2)</code></td></tr>
+                <tr><td>3</td><td><code>I2: add $9, $8, $3</code></td><td><code>NOP</code></td></tr>
+                <tr><td>4</td><td><code>I5: sub $11, $10, $4</code></td><td><code>I3: sw $9, 8($2)</code></td></tr>
+                <tr><td>5</td><td><code>NOP</code></td><td><code>I6: sw $11, 12($2)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <strong>(b)</strong> <code>IPC = 6 / 5 = <strong>1.2</strong></code>. IPC is less than 2 due to (1) <strong>structural imbalance</strong> (4 load/store instrs vs. only 2 ALU instrs, so load/store slot alone requires ≥ 4 cycles), and (2) <strong>load-use latency &amp; RAW dependencies</strong> (<code>I1→I2→I3</code> and <code>I4→I5→I6</code>) preventing full pairing.
         </div>
       </div>
     </section>
