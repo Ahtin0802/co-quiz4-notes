@@ -1307,6 +1307,17 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
             </svg>
           </div>
           <div class="sim-status" id="bp2Status"></div>
+          <div class="warn-box" style="margin-top:8px;">
+            <strong>T 與 NT 是什麼？考題怎麼看懂？<span class="zh">What do T, NT, C, I mean?</span></strong>
+            <ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;line-height:1.55;">
+              <li><strong><code>T</code>（Taken / 跳躍成立）</strong>：分支條件成立（例如 <code>beq $s1, $s2, Loop</code> 兩數真的相等），PC <strong>跳到目標位址</strong>（如回到迴圈開頭）。</li>
+              <li><strong><code>NT</code>（Not Taken / 不跳躍）</strong>：分支條件不成立（兩數不相等），PC <strong>不跳、直接執行下一行 <code>PC + 4</code></strong>（如離開迴圈）。</li>
+              <li><strong>上方 2 個狀態（<code>11 Strong T</code>、<code>10 Weak T</code>）→ 預測 <code>T</code></strong>；<strong>下方 2 個狀態（<code>00 Weak NT</code>、<code>01 Strong NT</code>）→ 預測 <code>NT</code></strong>。</li>
+              <li><strong>怎麼判斷 <code>C</code>（猜對）還是 <code>I</code>（猜錯）？</strong>先用「<strong>還沒更新前的狀態</strong>」做預測，再跟題目給的實際結果比對：
+                相同 = <strong><code>C</code> (Correct)</strong>，不同 = <strong><code>I</code> (Incorrect)</strong>；<strong>比完之後</strong>才依實際結果移動狀態（實際 <code>T</code> 往左上 <code>11</code> 走一格；實際 <code>NT</code> 往左下 <code>01</code> 走一格）。</li>
+              <li><strong>為什麼 2-bit 比 1-bit 厲害？</strong>在 <code>11 (Strong T)</code> 偶爾遇到 1 次 <code>NT</code>（例如迴圈結束離開），它只會退到 <code>10 (Weak T)</code>，<strong>下次還是預測 <code>T</code></strong>，必須<strong>連續猜錯 2 次</strong>才會翻轉成預測 <code>NT</code>！</li>
+            </ul>
+          </div>
         </div>
       </div>
 
@@ -1859,7 +1870,7 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     }
 
     // --- 4. 2-Bit Branch Predictor Interactive State Machine ---
-    let bpState = 3, bpHist = [], bpLastWire = null;
+    let bpState = 3, bpHist = [], bpLastWire = null, bpLastDetail = '';
     const bpNames = ['01 (Strong NT)', '00 (Weak NT)', '10 (Weak T)', '11 (Strong T)'];
     function renderBp2() {
       [0,1,2,3].forEach(i => document.getElementById('bps-' + i).classList.toggle('active', i === bpState));
@@ -1871,9 +1882,10 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       const total = bpHist.length;
       const correct = bpHist.filter(x => x.ok).length;
       const acc = total ? ((correct / total) * 100).toFixed(1) + '%' : '—';
-      const chips = bpHist.map(x => `<span class="sig-chip ${x.ok ? 'ok' : 'warn'}">${x.act}:${x.ok ? 'C' : 'I'}</span>`).join('');
+      const chips = bpHist.map((x, idx) => `<span class="sig-chip ${x.ok ? 'ok' : 'warn'}">#${idx+1} 實${x.act}/預${x.pred}→${x.ok ? 'C' : 'I'}</span>`).join('');
       document.getElementById('bp2Status').innerHTML =
-        `<div><strong>目前狀態：</strong><code>${bpNames[bpState]}</code> ｜ <strong>累計準確率：</strong><code>${correct} / ${total} (${acc})</code></div>` +
+        `<div><strong>目前狀態：</strong><code>${bpNames[bpState]}</code>（下一步將預測 <strong>${bpState >= 2 ? 'T 跳躍' : 'NT 不跳'}</strong>）｜ <strong>準確率：</strong><code>${correct} / ${total} (${acc})</code></div>` +
+        (bpLastDetail ? `<div style="margin-top:4px;font-size:0.8rem;">${bpLastDetail}</div>` : '') +
         `<div class="sig-row">${chips || '<span class="sig-chip">點上方按鈕手動輸入 T / NT，或自動跑考古題！</span>'}</div>`;
     }
     function feedBp2(act) {
@@ -1885,7 +1897,8 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       const wireMap = { '3->2':'bpw-32', '2->3':'bpw-23', '2->1':'bpw-21', '1->2':'bpw-12', '1->0':'bpw-10', '0->1':'bpw-01' };
       const wid = wireMap[`${prev}->${bpState}`];
       bpLastWire = wid ? [wid, ok ? 'active' : 'stall'] : null;
-      bpHist.push({ act, ok });
+      bpLastDetail = `上一筆：狀態 <code>${bpNames[prev]}</code> 先預測 <strong>${pred}</strong>，實際為 <strong>${act}</strong> → <strong>${ok ? '猜對 (C)' : '猜錯 (I)'}</strong>，狀態由 <code>${bpNames[prev]}</code> → <code>${bpNames[bpState]}</code>。`;
+      bpHist.push({ act, pred, ok });
       renderBp2();
     }
     function resetBp2(initState) {
@@ -1893,6 +1906,7 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       bpState = initState;
       bpHist = [];
       bpLastWire = null;
+      bpLastDetail = '';
       renderBp2();
     }
     function runBp2Preset(kind) {
