@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CO Quiz 4 (Ch 4 考古題 & 作業全範圍) — 衝刺筆記</title>
+  <title>CO Final Exam (Ch 3.5 – 4.8 + Q3 / Q4 / 作業) — 期末考衝刺筆記</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -453,8 +453,8 @@
   <header>
     <div class="header-top">
       <div class="title-wrap">
-        <h1>CO Quiz 4 全範圍衝刺筆記</h1>
-        <div class="sub">全英出題 · 涵蓋 4.1–4.9 + 畫圖題 + 考古題 &amp; 作業</div>
+        <h1>CO Final Exam 期末考衝刺筆記</h1>
+        <div class="sub">全英出題 · 範圍 Ch 3.5 – 4.8（含 Q3 + Q4 + 2025 Final + 作業詳解）</div>
       </div>
       <div class="btn-group">
         <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">考前遮罩</button>
@@ -462,13 +462,14 @@
       </div>
     </div>
     <nav class="quick-nav">
-      <a href="past_exam.html" style="border-color:var(--accent);font-weight:700;">📝 考古題 &amp; 作業詳解 →</a>
+      <a href="past_exam.html" style="border-color:var(--accent);font-weight:700;">📝 Q3/Q4/Final/作業詳解 →</a>
       <a href="#vocab">0. 關鍵字彙</a>
-      <a href="#sec1">1. Single-Cycle</a>
-      <a href="#sec2">2. Pipeline 基礎</a>
-      <a href="#sec3">3. Data Hazards</a>
+      <a href="#sec35">3.5 浮點數 (IEEE 754)</a>
+      <a href="#sec1">1. Single-Cycle (4.1-4.4)</a>
+      <a href="#sec2">2. Pipeline 基礎 (4.5-4.6)</a>
+      <a href="#sec3">3. Data Hazards (4.7)</a>
       <a href="#sec5">4. Branch (4.8)</a>
-      <a href="#sec6">5. Exceptions (4.9)</a>
+      <a href="#sec6">5. Exceptions (加分/考古)</a>
       <a href="#sec7">6. 畫圖題攻略</a>
       <a href="#sec4">7. 全英模板</a>
       <a href="#sec8">8. 考場破題法</a>
@@ -477,8 +478,8 @@
 
   <main>
     <div class="banner">
-      <strong>Exam Format:</strong> All questions are in English. Write answers &amp; calculation steps on the answer sheet.
-      <span class="zh">考試全英出題，答案須寫在答案紙上並附上計算過程。可點右上角「考前遮罩」遮住空格自測。</span>
+      <strong>Final Exam Scope: Ch 3.5 (Floating Point) → Ch 4.8 (Control Hazards &amp; Branch Prediction).</strong> Q3, Q4, 2025 Final &amp; HW4-1/4-2/4-3 are all high-probability sources!
+      <span class="zh">期末考全英出題，範圍 3.5 至 4.8（Q3、Q4、2025 期末考與作業都可能出題；4.9 Exceptions 在 2025 Final 與 HW4-3 有考，保留供參考）。答案須寫在答案紙上並附計算過程。</span>
     </div>
 
     <!-- Section 0: Vocabulary -->
@@ -500,8 +501,98 @@
             <tr><td><code>Load-Use Hazard</code><span class="zh">載入-使用危障</span></td><td><code>lw</code> followed immediately by a dependent instruction (1 stall even with forwarding)<span class="zh"><code>lw</code> 緊接著使用其結果的指令，即使有 forwarding 仍須 stall 1 cycle</span></td></tr>
             <tr><td><code>Double Data Hazard</code><span class="zh">雙重資料危障</span></td><td>Both EX &amp; MEM hazards match; must pick newer <code>EX/MEM</code><span class="zh">同時符合 EX 與 MEM hazard，須優先使用較新的 <code>EX/MEM</code></span></td></tr>
             <tr><td><code>Flush</code><span class="zh">清除 (沖刷)</span></td><td>Zero out control signals to turn wrong-path/post-exception instructions into NOPs<span class="zh">將錯誤路徑或例外後的指令控制訊號清 0 變成 NOP</span></td></tr>
+            <tr><td><code>Significand / Fraction / Bias</code><span class="zh">有效數 / 小數欄 / 偏移值</span></td><td><code>Significand = 1 + Fraction</code> (hidden bit 1); Single Bias = <code>127</code>, Double = <code>1023</code><span class="zh">正規化有效數含隱藏位元 1；單精度偏移 127、雙精度 1023</span></td></tr>
+            <tr><td><code>Denormalized / Gradual Underflow</code><span class="zh">非正規化數 / 漸進下溢</span></td><td><code>E = 0, F ≠ 0</code> → hidden bit becomes 0, exponent is <code>1 − Bias</code><span class="zh">指數全 0 且小數非 0 時，隱藏位元變 0，用來表示極小數</span></td></tr>
+            <tr><td><code>Guard / Round / Sticky (G, R, S) &amp; ulp</code><span class="zh">保護 / 捨入 / 黏著位元與末位單位</span></td><td>Extra bits for IEEE 754 round-to-nearest-even: <code>RoundUp = G ∧ (R ∨ S ∨ LSB)</code><span class="zh">精確捨入用額外 3 位元；ulp 為有效位元最後一位的單位量</span></td></tr>
+            <tr><td><code>Associativity Failure</code><span class="zh">浮點數結合律失效</span></td><td><code>(A + B) + C ≠ A + (B + C)</code> due to finite precision &amp; rounding<span class="zh">因有限位元與捨入，浮點數加法不保證滿足結合律</span></td></tr>
           </tbody>
         </table>
+      </div>
+    </section>
+
+    <!-- Section 3.5: Floating Point -->
+    <section class="card" id="sec35">
+      <h2>3.5 Floating Point — IEEE 754, FP Adder, Rounding &amp; Associativity<span class="zh">第 3.5 節：浮點數表示法、浮點加法器硬體、捨入與結合律失效（Q3 必考重點）</span></h2>
+
+      <h3>3.5.1 IEEE 754 Format &amp; Value Formula<span class="zh">IEEE 754 格式與還原公式</span></h3>
+      <div class="warn-box">
+        <strong>Normalized Formula:</strong> <code>x = (−1)^S × (1 + Fraction) × 2^(Exponent − Bias)</code>
+        <span class="zh">正規化浮點數公式：S=0 表正數、S=1 表負數；Significand = <code>1.Fraction</code>（隱藏前導 1）；真實指數 = <code>Exponent − Bias</code>。</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Format<span class="zh">格式</span></th><th>Sign (S)</th><th>Exponent (E)</th><th>Fraction (F)</th><th>Bias</th><th>Normalized Range<span class="zh">正規化範圍</span></th><th>Relative Precision<span class="zh">有效位數</span></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Single (binary32)</strong><span class="zh">單精度 (32-bit)</span></td>
+              <td>1 bit</td><td>8 bits</td><td>23 bits</td><td><strong>127</strong></td>
+              <td><code>1.0 × 2⁻¹²⁶</code> (~1.2×10⁻³⁸) ～ <code>(2 − 2⁻²³) × 2¹²⁷</code> (~3.4×10³⁸)</td>
+              <td><code>2⁻²³</code> ≈ 6~7 位十進位</td>
+            </tr>
+            <tr>
+              <td><strong>Double (binary64)</strong><span class="zh">雙精度 (64-bit)</span></td>
+              <td>1 bit</td><td>11 bits</td><td>52 bits</td><td><strong>1023</strong></td>
+              <td><code>1.0 × 2⁻¹⁰²²</code> (~2.2×10⁻³⁰⁸) ～ <code>(2 − 2⁻⁵²) × 2¹⁰²³</code> (~1.8×10³⁰⁸)</td>
+              <td><code>2⁻⁵²</code> ≈ 15~16 位十進位</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.5.2 Special Encodings Table (Denormalized / Zero / Inf / NaN)<span class="zh">特殊值對照表（考場必背）</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Single E (8-bit)</th><th>Double E (11-bit)</th><th>Fraction</th><th>Object Represented<span class="zh">代表物件</span></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>0</code> (00000000)</td><td><code>0</code></td><td><code>0</code></td><td><code>±0.0</code>（有 +0 與 −0 兩種）</td></tr>
+            <tr><td><code>0</code></td><td><code>0</code></td><td><strong>Nonzero</strong></td><td><strong>± Denormalized Number</strong>: <code>(−1)^S × (0 + F) × 2^(1−Bias)</code>（最小正數 <code>1.0 × 2⁻¹⁴⁹</code>，漸進下溢）</td></tr>
+            <tr><td><code>1 ~ 254</code></td><td><code>1 ~ 2046</code></td><td>Anything</td><td><strong>± Normalized Number</strong>: <code>(−1)^S × (1 + F) × 2^(E−Bias)</code></td></tr>
+            <tr><td><code>255</code> (11111111)</td><td><code>2047</code></td><td><code>0</code></td><td><strong>± Infinity (∞)</strong>（除以 0 或溢位）</td></tr>
+            <tr><td><code>255</code></td><td><code>2047</code></td><td><strong>Nonzero</strong></td><td><strong>NaN (Not a Number)</strong>（如 0/0、∞−∞）</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3.5.3 Floating-Point Addition (4 Steps) &amp; Hardware (Q3 Q4 必考圖)<span class="zh">浮點數加法 4 步驟與硬體方塊圖</span></h3>
+      <ol>
+        <li><strong>Compare &amp; Align:</strong> Subtract exponents in <strong>Small ALU</strong>; shift the significand of the <strong>smaller exponent</strong> right by the difference.<span class="zh">比較指數差（Small ALU），把「指數較小」那一方的 Significand 往右移以對齊小數點。</span></li>
+        <li><strong>Add Significands:</strong> Add the aligned significands in the <strong>Big ALU</strong>.<span class="zh">在 Big ALU 中將對齊後的有效數相加。</span></li>
+        <li><strong>Normalize &amp; Check Over/Underflow:</strong> Shift result left or right until <code>1.xxx</code>, and increment/decrement exponent accordingly.<span class="zh">正規化（左移或右移至 <code>1.xxx</code>），並對指數做加 1 或減 1，檢查是否溢位/下溢。</span></li>
+        <li><strong>Round &amp; Renormalize:</strong> Round to 23-bit fraction (Round-to-nearest-even); if rounding causes carry-out (<code>10.00...</code>), renormalize once more.<span class="zh">捨入至 23-bit 小數；若進位造成不再正規化，需再正規化一次。</span></li>
+      </ol>
+      <img class="slide-img" src="img/ca03_fp_adder.png" alt="CA03 FP Adder Hardware" />
+      <div class="img-cap">講義 CA03 p.67：浮點數加法器硬體 4 步驟（對照 Q3 Q4：M1=Exponent difference、M2=Increment/Decrement exponent、M3=Rounding hardware，缺少的控制線為 <code>Control → Shift left or right</code>）。</div>
+      <img class="slide-img" src="img/q3_p3_img1.png" alt="Q3 Q4 Completed FP Adder Reference" />
+      <div class="img-cap">115 Q3 Q4 解答圖：紅字標示 M1 / M2 / M3 與補上的 <code>Control → Normalization Shifter</code> 控制線。</div>
+
+      <h3>3.5.4 Floating-Point Multiplication (5 Steps)<span class="zh">浮點數乘法 5 步驟</span></h3>
+      <ul>
+        <li><strong>1. Add Exponents:</strong> <code>E_biased = E1 + E2 − Bias</code>（兩個 biased 指數相加後要<strong>減掉一次 Bias</strong>，才不會重複加兩次 127！）。</li>
+        <li><strong>2. Multiply Significands</strong> → <strong>3. Normalize</strong>（最多右移 1 位並指數 +1）→ <strong>4. Round &amp; Renormalize</strong> → <strong>5. Sign = S1 XOR S2</strong>。</li>
+      </ul>
+
+      <h3>3.5.5 Accurate Arithmetic: Guard (G), Round (R), Sticky (S) Bits<span class="zh">精確捨入：Guard / Round / Sticky 位元（Round to nearest, ties to even）</span></h3>
+      <div class="warn-box">
+        <strong>Rounding Rule Formula:</strong> <code>RoundUp = G ∧ (R ∨ S ∨ LSB)</code>
+        <span class="zh">單精度 23-bit 小數後方額外保留 3 個位元：<strong>G</strong>（第 24 位）、<strong>R</strong>（第 25 位）、<strong>S</strong>（第 25 位之後所有位元做 OR）。<br>
+        • <code>GR = 00</code> 或 <code>01</code> → 直接捨去<br>
+        • <code>GR = 11</code> → 直接進位<br>
+        • <code>GR = 10</code> 且 <code>S = 1</code>（大於 0.5 ulp）→ 進位<br>
+        • <code>GR = 10</code> 且 <code>S = 0</code>（剛好 0.5 ulp，平手）→ 看 <strong>LSB（第 23 位）</strong>：<code>LSB = 0</code>（偶數）捨去，<code>LSB = 1</code>（奇數）進位成偶數！</span>
+      </div>
+      <img class="slide-img" src="img/ca03_rounding.png" alt="CA03 Guard Round Sticky Rounding" />
+      <div class="img-cap">講義 CA03 p.70：IEEE 754 預設捨入模式（Round to nearest, ties to even）與 G / R / S 判斷表。</div>
+
+      <h3>3.5.6 Non-Associativity Trap (Q3 Q8 必考)<span class="zh">浮點數結合律失效（為什麼 (A+B)+C ≠ A+(B+C)？）</span></h3>
+      <div class="warn-box">
+        <strong>Spacing (ulp) Formula at magnitude <code>2^k</code>:</strong> <code>ulp = 2^(k − 23)</code> (for binary32)
+        <span class="zh">範例（115 Q3 Q8）：設 <code>A = −2²⁵</code>, <code>B = 2²⁵</code>, <code>C = 1.0</code>。<br>
+        • <code>(A + B) + C = 0 + 1.0 = <strong>1.0</strong></code><br>
+        • <code>A + (B + C)</code>：在 <code>B = 2²⁵</code> 附近，相鄰兩浮點數間距 <code>ulp = 2^(25−23) = 4</code>。因為 <code>C = 1.0 &lt; 4/2 = 2</code>，所以 <code>B + C</code> 捨入後仍為 <code>2²⁵</code>，最後 <code>−2²⁵ + 2²⁵ = <strong>0</strong></code>！</span>
       </div>
     </section>
 

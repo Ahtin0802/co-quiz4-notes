@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2025 CO Quiz 4 考古題詳解 (Ch 4.1–4.7)</title>
+  <title>CO Final Exam 考古題 &amp; 作業全詳解 (Q3 + Q4 + 2025 Final + HW4-2/4-3)</title>
   <style>
     :root {
       --bg: #ffffff;
@@ -239,8 +239,8 @@
   <header>
     <div class="header-top">
       <div class="title-wrap">
-        <h1>2025 CO Quiz 4 &amp; 作業全題型詳解</h1>
-        <div class="sub">全範圍 (Q1–Q10 + HW4-1/4-2/4-3 + 講義例題)</div>
+        <h1>CO Final Exam 考古題 &amp; 作業全詳解</h1>
+        <div class="sub">115 Q3 + 2025 Final + 2025 Q4 + 115 HW4-2/4-3 + 講義例題</div>
       </div>
       <div class="btn-group">
         <button class="pill-btn" id="quizBtn" onclick="toggleQuiz()">隱藏答案</button>
@@ -248,18 +248,11 @@
       </div>
     </div>
     <nav class="quick-nav">
-      <a class="home-pill" href="index.html">← 回衝刺筆記</a>
-      <a href="#q1">Q1</a>
-      <a href="#q2">Q2</a>
-      <a href="#q3">Q3 例外</a>
-      <a href="#q4">Q4 填空</a>
-      <a href="#q5">Q5</a>
-      <a href="#q6">Q6 溢位圖</a>
-      <a href="#q7">Q7 2-bit</a>
-      <a href="#q8">Q8</a>
-      <a href="#q9">Q9 分支</a>
-      <a href="#q10">Q10</a>
-      <a href="#hw43">HW4-3</a>
+      <a class="home-pill" href="index.html">← 回期末衝刺筆記</a>
+      <a href="#q3-115" style="border-color:var(--accent);font-weight:700;">⭐ 115 Q3 (3.5-4.4)</a>
+      <a href="#final-2025" style="border-color:var(--accent);font-weight:700;">⭐ 2025 Final</a>
+      <a href="#hw43-115" style="border-color:var(--accent);font-weight:700;">⭐ 115 HW4-3</a>
+      <a href="#q1">2025 Q4 (Q1–Q10)</a>
       <a href="#hw115">115 HW4-2</a>
       <a href="#ca04-ex">講義例題</a>
     </nav>
@@ -267,8 +260,259 @@
 
   <main>
     <div class="banner">
-      <strong>使用方式：</strong>收錄 <code>2025_CO_Q4</code> (Q1–Q10 全部)、<code>2025_HW4_3</code>、<code>115_HW4_2</code> 與 <code>CA04</code> 講義例題。點右上角「<strong>隱藏答案</strong>」可模糊所有詳解！
+      <strong>期末考全收錄：</strong><code>115_CO_Q3</code>（Ch 3.5–4.4）、<code>2025_CO_Final</code>（Q1–Q10）、<code>115_CO_HW4_3</code>（Q1–Q9 完整詳解）、<code>2025_CO_Q4</code>、<code>115_HW4_2</code> 與 <code>CA04</code> 例題。點右上角「<strong>隱藏答案</strong>」可模糊所有詳解自測！
     </div>
+
+    <!-- ==================== 115 CO Q3 ==================== -->
+    <section class="card" id="q3-115">
+      <h2>⭐ 115 CO Quiz 3 完整詳解 (Ch 3.5 Floating Point &amp; Ch 4.1–4.4 Single-Cycle)</h2>
+
+      <h3>Q3-1 (10%). Single-Cycle Clock Cycle Time (含 Control 與 AND Gate 延遲)</h3>
+      <img class="slide-img" src="img/q3_p1_img1.png" alt="115 Q3 Figure 1 Single-Cycle Datapath" />
+      <div class="q-en">
+        <code>I-Mem=150, Adder=80, MUX=60, ALU=150, Control=250, ALU-Ctrl=40, Regs=120, D-Mem=180, SignExt=30, AND=50, Shift2=10</code>.<br>
+        (a) Only <code>add</code> and <code>beq</code> supported → clock cycle time &amp; critical instruction(s)?<br>
+        (b) All instructions (<code>add, sub, beq, lw, sw</code>) supported → clock cycle time?
+        <span class="zh">題意：考量資料路徑與控制路徑並聯抵達時間（取 max），求 (a) 只支援 add/beq、(b) 支援全部 5 種指令的最小時脈週期。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解 (注意 Control=250 成為瓶頸！)</div>
+        <div class="ans-body">
+          • <code>I-Mem = 150</code> → <code>Reg Read = 150+120 = 270</code>；同時 <code>Control = 150+250 = 400</code>，<code>ALU Control = 400+40 = 440</code>。<br>
+          • <code>ALUSrc MUX = max(270, 400) + 60 = 460</code> → <code>ALU / Zero = max(270, 460, 440) + 150 = 610</code>。<br>
+          • <strong>(a) Only add &amp; beq</strong>: <code>AND = max(400, 610) + 50 = 660</code> → <code>PC MUX = max(270, 660) + 60 = <strong>720 ps</strong></code>（<code>add</code> 寫回 <code>610+60=670</code>，但 AND gate 仍等輸入，故 <strong>720 ps，both add and beq</strong>）。<br>
+          • <strong>(b) All instructions</strong>: <code>lw = max(610, 400) + 180(D-Mem) + 60(WB MUX) = <strong>850 ps (lw)</strong></code>（<code>sw = 610+180 = 790 ps</code>）。
+        </div>
+      </div>
+
+      <h3>Q3-2 &amp; Q3-3 (16%). IEEE 754 Single-Precision 解碼與編碼</h3>
+      <div class="q-en">
+        <strong>Q2:</strong> Decode IEEE 754 binary32 <code>0xC1D50000</code>.<br>
+        <strong>Q3:</strong> (a) Convert <code>0.84375</code> to IEEE 754 binary32 (8-digit hex). (b) Convert <code>110.11011₂</code> to decimal.
+        <span class="zh">題意：Q2 把 16 進位 <code>0xC1D50000</code> 還原成十進位；Q3 把 <code>0.84375</code> 轉成 IEEE 754 單精度 16 進位，並將 <code>110.11011₂</code> 轉十進位。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q2 (<code>0xC1D50000</code>)</strong>: 展開 32-bit = <code>1 | 10000011 | 10101010000000000000000</code>。<br>
+          　<code>S = 1</code>（負）、<code>E = 131</code> → 真實指數 <code>131 − 127 = 4</code>、Significand = <code>1.1010101₂</code>。<br>
+          　左移 4 位 = <code>−11010.101₂ = −(16+8+2 + 0.5+0.125) = <strong>−26.625</strong></code>。<br>
+          • <strong>Q3(a) (<code>0.84375</code>)</strong>: <code>0.84375 = 27/32 = 16/32 + 8/32 + 2/32 + 1/32 = 0.11011₂ = 1.1011₂ × 2⁻¹</code>。<br>
+          　<code>S = 0</code>、<code>E = −1 + 127 = 126 = 01111110₂</code>、<code>F = 1011000...0</code> → <code>0011 1111 0101 1000 0000...</code> = <strong><code>0x3F580000</code></strong>。<br>
+          • <strong>Q3(b) (<code>110.11011₂</code>)</strong>: 整數 <code>110₂ = 6</code>，小數 <code>0.11011₂ = 0.84375</code> → <strong><code>6.84375</code></strong>。
+        </div>
+      </div>
+
+      <h3>Q3-4 (18%). Floating-Point Adder 硬體方塊 (M1/M2/M3) 與資料追蹤</h3>
+      <img class="slide-img" src="img/q3_p3_img1.png" alt="115 Q3 Q4 Completed FP Adder" />
+      <div class="q-en">
+        (a) Give function, inputs, outputs, control signals of <code>M1, M2, M3</code>.<br>
+        (b) Identify the missing control connection in Figure 2.<br>
+        (c) Trace <code>A = 1.5</code> and <code>B = (1 + 2⁻¹¹) × 2⁻¹</code> to final binary32 hex.
+        <span class="zh">題意：寫出浮點加法器中 M1/M2/M3 的功能與輸出入、找出缺少的控制連線，並追蹤 A + B 的完整加法過程至 16 進位結果。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> <code>M1</code>: Exponent difference (Small ALU → Control, no ctrl); <code>M2</code>: Increment/decrement exponent (selected exp → M3, ctrl: inc/dec); <code>M3</code>: Rounding hardware (adjusted exp &amp; normalized significand → final result, ctrl: round/renormalize).<br>
+          • <strong>(b) Missing connection:</strong> <code>Control → Shift left or right (normalization shifter)</code>。<br>
+          • <strong>(c) Trace:</strong> <code>A = 1.5 = 1.1₂ × 2⁰</code> (<code>E=127</code>)；<code>B = (1+2⁻¹¹)×2⁻¹</code> (<code>E=126</code>)。<br>
+          　對齊：B 指數較小，右移 <code>1</code> 位 → <code>0.5 + 2⁻¹²</code>；相加 = <code>1.5 + 0.5 + 2⁻¹² = 2 + 2⁻¹² = 10.000000000001₂ × 2⁰</code>。<br>
+          　正規化（右移 1 位、指數 +1）：unbiased exp = <code>1</code> (<code>E=128=10000000₂</code>)、significand = <code>1 + 2⁻¹³</code>（第 13 位小數為 1）→ <strong><code>0x40000400</code></strong>。
+        </div>
+      </div>
+
+      <h3>Q3-5 / Q3-6 / Q3-7 / Q3-10 (42%). BEQ / ADD / LW / SW Datapath Tracing &amp; Decoding</h3>
+      <div class="q-en">
+        <strong>Q5:</strong> <code>beq $s1,$s2,Target</code>, <code>PC=0x00400020</code>, <code>R[$s1]=R[$s2]=7</code>, <code>imm=+3</code>.<br>
+        <strong>Q7:</strong> <code>lw $t0, 12($s1)</code> &amp; <code>sw $t0, 16($s1)</code> with <code>R[$s1]=100, R[$t0]=42, Mem[112]=29</code>.<br>
+        <strong>Q10:</strong> Decode <code>0000 0001 0100 0101 0100 0000 0010 0000</code> (<code>r10=8, r5=10</code>).
+        <span class="zh">題意：Q5 算 BEQ 跳躍位址；Q6/Q7 追蹤 add/lw/sw 的 ALU 輸入、輸出與控制訊號；Q10 解碼 R-type 機器碼並算寫回值。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q5 (BEQ):</strong> ALU=<code>SUB</code>, Result=<code>0</code>, <code>Zero=1</code>, <strong>Taken</strong>；<code>PC+4 = 0x00400024</code>, shifted offset = <code>3×4 = 0x0C</code> → Target = Next PC = <strong><code>0x00400030</code></strong>。<br>
+          • <strong>Q7 (LW/SW):</strong> <code>lw</code>: ALU=<code>100+12=112</code>, WB=<code>29</code>, <code>ALUSrc=1, MemRead=1, RegWrite=1</code>；<code>sw</code>: ALU=<code>100+16=116</code>, MemWriteData=<code>42</code>, <code>ALUSrc=1, MemWrite=1, RegWrite=0</code>。<br>
+          • <strong>Q10 (R-type):</strong> <code>op=0, rs=10, rt=5, rd=8, funct=32 (add)</code> → <code>ReadData1=8, ReadData2=10, ALU=18, WriteReg=r8, WriteData=18</code>。
+        </div>
+      </div>
+
+      <h3>Q3-8 &amp; Q3-9 (22%). FP Associativity 與 Instruction Mix 使用率</h3>
+      <div class="q-en">
+        <strong>Q8:</strong> <code>A = −2²⁵, B = 2²⁵, C = 1.0</code> (binary32). Find <code>(A+B)+C</code> vs <code>A+(B+C)</code> &amp; explain using spacing.<br>
+        <strong>Q9:</strong> Mix: <code>ALU R=24%, ALU I=28%, lw=25%, sw=10%, beq=11%, j=2%</code>. Find RegWrite, D-Mem, SignExt, MemtoReg+RegWrite %.
+        <span class="zh">題意：Q8 說明浮點數結合律為何失效；Q9 計算各硬體元件使用率百分比。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q8:</strong> <code>(A+B)+C = 0+1 = <strong>1</strong></code>；<code>A+(B+C) = −2²⁵ + 2²⁵ = <strong>0</strong></code>。原因：在 <code>B = 2²⁵</code> 處，binary32 間距 <code>ulp = 2^(25−23) = 4</code>，加 <code>1</code> 小於半個間距 (<code>2</code>)，故 <code>B+C</code> 捨入回 <code>B</code>！<br>
+          • <strong>Q9:</strong> (a) <code>RegWrite=1</code>: <code>24+28+25 = <strong>77%</strong></code>；(b) D-Mem: <code>25+10 = <strong>35%</strong></code>；(c) Sign-Extend: <code>28+25+10+11 = <strong>74%</strong></code>；(d) <code>RegWrite=1 &amp; MemtoReg=1</code> (only <code>lw</code>): <strong><code>25%</code></strong>。
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2025 CO FINAL ==================== -->
+    <section class="card" id="final-2025">
+      <h2>⭐ 2025 CO Final 期末考完整詳解 (Q1–Q10)</h2>
+
+      <h3>Final Q1 &amp; Q2 (18%). Pipeline Stage Latency 與 Single-Cycle Critical Path</h3>
+      <img class="slide-img" src="img/final_p1_img1.png" alt="2025 Final Figure 5" />
+      <div class="q-en">
+        <strong>Q1:</strong> <code>IF=300, ID=400, EX=500, MEM=700, WB=600 ps</code>. Find Pipeline/Non-pipeline clock, LW latency, and split 1 stage.<br>
+        <strong>Q2:</strong> <code>I-Mem=300, Add=80, ALU=100, Ctrl=200, ALUCtrl=50, Regs=275, D-Mem=300, SignExt=10, AND=60, Shift2=10, Mux=10</code> (ignore RegWrite). Critical paths for <code>sw</code>, <code>add</code>, and all 5 instructions?
+        <span class="zh">題意：Q1 算 Pipeline 時脈、LW 延遲與拆最慢階段後的新時脈；Q2 算 Single-Cycle 下 sw、add 與全指令集的關鍵路徑時間。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q1:</strong> Pipe clock = <code>700 ps</code>, Non-pipe = <code>2500 ps</code>；LW latency: Pipe = <code>5×700 = 3500 ps</code>, Non-pipe = <code>2500 ps</code>；拆最慢的 <strong>MEM</strong> (變 350 ps) → 新時脈 = <strong><code>600 ps</code></strong> (受 WB 限制)。<br>
+          • <strong>Q2:</strong> <code>sw = 300+275+10+100+300 = <strong>985 ps</strong></code>；<code>add = 300+275+10+100+10 = <strong>695 ps</strong></code>；全指令集 (<code>lw</code>) = <code>300+275+10+100+300+10 = <strong>995 ps</strong></code>。
+        </div>
+      </div>
+
+      <h3>Final Q3 &amp; Q5 (23%). Pipeline 數值追蹤 (Cycles 1–7) 與 Cycle 3 控制訊號</h3>
+      <img class="slide-img" src="img/final_p2_img1.jpeg" alt="2025 Final Figure 6" />
+      <img class="slide-img" src="img/final_p4_img1.png" alt="2025 Final Figure 7" />
+      <div class="q-en">
+        <strong>Q3 (Fig 6):</strong> <code>8004: lw r1,16(r1); 8008: sub r2,r2,r3; 8012: add r3,r4,r5; 8016: beq r4,r0,loop</code> (<code>r0=12, r1=40, r2=2, r3=5, r4=3, r5=1</code>, Mem=0). Fill (a)–(e) for Cycles 1–7.<br>
+        <strong>Q5 (Fig 7):</strong> Cycle 3 for <code>1:add $s1,$t1,$t2; 2:sub $s4,$s5,$s6; 3:lw $s4,0($s1)</code>. Fill (a)–(h).
+        <span class="zh">題意：Q3 追蹤前 7 拍管線各接腳數值（沒用到的填 X）；Q5 填出第 3 拍 IF/ID/EX 的指令與 <code>sub</code> 產生的控制訊號。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q3 關鍵數值：</strong>C2: <code>(a)=40, (b)=16</code>；C3: <code>(a)=2, (c)=16</code>；C4: <code>(a)=3, (c)=5</code>；C5: <code>(a)=3, (b)=−4</code> (往回跳 4 條指令到 8004：<code>8020 + (−4)×4 = 8004</code>!), <code>(c)=1, (e)=0 (Mem讀出)</code>；C6: <code>(c)=12, (d)=8004, (e)=2−5=−3</code>；C7: <code>(e)=3+1=4</code>。<br>
+          • <strong>Q5 (Cycle 3):</strong> <code>(a) lw $s4, 0($s1)</code> [IF], <code>(b) sub $s4, $s5, $s6</code> [ID], <code>(c) add $s1, $t1, $t2</code> [EX]；控制訊號（R-type）：<code>(d) WB=[RegWrite,MemtoReg]=<strong>10</strong></code>, <code>(e) M=[Br,MR,MW]=<strong>000</strong></code>, <code>(f) RegDst=<strong>1</strong></code>, <code>(g) ALUOp=<strong>10</strong></code>, <code>(h) ALUSrc=<strong>0</strong></code>。
+        </div>
+      </div>
+
+      <h3>Final Q4 &amp; Q6 (14%). Branch Predictor 準確率與是非題</h3>
+      <div class="q-en">
+        <strong>Q4:</strong> Pattern <code>T, T, NT, NT, NT, T, NT, T, T, T</code>. (1) Always-T / Always-NT? (2) 2-bit first 6 (start top-left ST)? (3) 2-bit repeating forever (start bottom-left SNT)?<br>
+        <strong>Q6:</strong> True/False on 1-bit/2-bit predictors &amp; delay slots.
+        <span class="zh">題意：Q4 算靜態與 2-bit 分支預測器命中率；Q6 判斷分支預測是非題並訂正錯項。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q4(1):</strong> Always-T = <code>6/10 = <strong>60%</strong></code>；Always-NT = <code>4/10 = <strong>40%</strong></code>。<br>
+          • <strong>Q4(2) (ST 開始前 6 次):</strong> <code>C, C, I, I, C, I</code> → <code>3/6 = <strong>50%</strong></code>。<br>
+          • <strong>Q4(3) (SNT 開始無限循環):</strong> 第 1 輪結束後回到 ST，第 2 輪起進入穩態循環 <code>C, C, I, I, C, I, C, I, I, C</code> → <code>5/10 = <strong>50%</strong></code>。<br>
+          • <strong>Q6:</strong> True: <code>(a)(b)(d)(e)</code>；<strong>False: <code>(c)</code></strong>（2-bit predictor 只需<strong>連續錯 2 次</strong>就會翻轉預測，不是第 3 次！）。
+        </div>
+      </div>
+
+      <h3>Final Q7, Q8, Q9, Q10 (50%). 溢位圖、相依性重排、Branch 移至 ID 與例外處理</h3>
+      <img class="slide-img" src="img/final_p5_img1.png" alt="2025 Final Q7 Overflow Exception" />
+      <div class="q-en">
+        <strong>Q7:</strong> <code>30: add $11,$11,$3</code> overflows in EX at C6 → fill (a)–(e).<br>
+        <strong>Q8:</strong> <code>I1:add $s1; I2:sub $s1,$s1,$s2; I3:lw $s2,0($s1); I4:add $t1,$s1,$s2; I5:sub $t3,$t2,$s2; I6:sw $s1,0($t3); I7:or $t4,$t2,$s1</code>.<br>
+        <strong>Q9:</strong> Predict-NT on taken <code>beq</code> at MEM vs ID.<br>
+        <strong>Q10:</strong> Exceptions &amp; stages for <code>and, or, add, slt, lw</code>; True/False; C6 state when <code>add</code> overflows.
+        <span class="zh">題意：Q7 填溢位時管線內指令/暫存器/Flush；Q8 找 RAW/WAR/WAW、有無 Forwarding 危障並重排消 Load-Use；Q9 比較 MEM vs ID 分支懲罰；Q10 列例外階段與 C6 狀態。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">詳解</div>
+        <div class="ans-body">
+          • <strong>Q7:</strong> <code>(a) 0000 0000 0000 0000 1110 0000 1010 1000</code> (<code>slt $7,$5,$9</code> 機器碼), <code>(b) $11</code>, <code>(c) $3</code>, <code>(d) ID.Flush (1)</code>, <code>(e) IF.Flush (1)</code>。<br>
+          • <strong>Q8:</strong> C5 表：<code>IF = add $t1,$s1,$s2</code>, <code>ID = NOP (stalled)</code>；With FW 唯一危障 = <strong><code>$s2 (I3, I4)</code> Load-Use</strong>；重排把獨立的 <strong><code>I7 (or $t4,$t2,$s1)</code></strong> 插到 <code>I3</code> 與 <code>I4</code> 中間即可 0 stall！<br>
+          • <strong>Q9:</strong> MEM 決定 → Flush <code>and, or, add</code> (<strong>3 cycles</strong>)；ID 決定 → Flush <code>and</code> (<strong>1 cycle</strong>)，每次 taken 省 <strong>2 cycles</strong>。<br>
+          • <strong>Q10:</strong> 全部都有 IF (misaligned/page fault)；<code>add</code> 多 EX (overflow)；<code>lw</code> 多 MEM (data misaligned/page fault)。T/F: <code>(a)T (b)F (c)T (d)T</code>（(b) 錯在前面在 MEM/WB 的指令要完成，不可 flush！）。C6 狀態：EX=<code>nop</code>, MEM=<code>nop</code>, WB=<code>or $16</code>, WriteReg=<code>$16</code>, PC=<code>0x80000180</code>。
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 115 CO HW4-3 ==================== -->
+    <section class="card" id="hw43-115">
+      <h2>⭐ 115 CO HW4-3 完整題目與解答 (Q1–Q9 必練新作業)</h2>
+
+      <h3>HW4-3 Q1 (20%). Pipeline Register 位元寬度 + Cycle 6 控制訊號表</h3>
+      <div class="q-en">
+        (a) Break down data widths: <code>IF/ID=64, ID/EX=128, EX/MEM=97, MEM/WB=64</code>.<br>
+        (b) Divide 9 control bits into EX/M/WB &amp; compute total widths (data + reg# + ctrl).<br>
+        (c) Cycle 6 for <code>I1:lw, I2:sub, I3:beq(NT), I4:sw, I5:slt, I6:or</code> (start <code>0x00400000</code>).
+        <span class="zh">題意：拆解 4 個管線暫存器位元數、加上暫存器編號與 9 位元控制訊號後的總寬度，並填寫 Cycle 6 的控制表與 PC 更新來源。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q1 完整解答</div>
+        <div class="ans-body">
+          • <strong>(a) Data widths:</strong> <code>IF/ID = PC+4(32) + Instr(32) = 64</code>；<code>ID/EX = PC+4(32) + RD1(32) + RD2(32) + SignExt(32) = 128</code>；<code>EX/MEM = BranchTarget(32) + Zero(1) + ALUResult(32) + RD2(32) = 97</code>；<code>MEM/WB = MemData(32) + ALUResult(32) = 64</code>。<br>
+          • <strong>(b) Control &amp; Total widths:</strong> EX(4 bits, +1 cycle): <code>RegDst, ALUOp1, ALUOp0, ALUSrc</code>；M(3 bits, +2 cycles): <code>Branch, MemRead, MemWrite</code>；WB(2 bits, +3 cycles): <code>RegWrite, MemtoReg</code>。<br>
+          　Total: <code>ID/EX = 128 + 10(rt,rd) + 9 = <strong>147</strong></code>；<code>EX/MEM = 97 + 5 + 5 = <strong>107</strong></code>；<code>MEM/WB = 64 + 5 + 2 = <strong>71</strong></code>。<br>
+          • <strong>(c) Cycle 6:</strong> IF=<code>I6(or)</code>, ID=<code>I5(slt)</code>, EX=<code>I4(sw)</code>, MEM=<code>I3(beq)</code>, WB=<code>I2(sub)</code>。<br>
+          　Ctrl(ID=<code>slt</code>): <code>1, 10, 0, 0, 0, 0, 1, 0</code> | <code>ID/EX(sw)</code>: <code>X, 00, 1, 0, 0, 1, 0, X</code> | <code>EX/MEM(beq)</code>: <code>1, 0, 0, 0, X</code> | <code>MEM/WB(sub)</code>: <code>1, 0</code>。<br>
+          　EX ALU control: C5(<code>beq</code>)=<code>01 → 0110</code>, C6(<code>sw</code>)=<code>00 → 0010</code>, C7(<code>slt</code>)=<code>10 → 0111</code> (uses <code>funct = I[5:0]</code>)。<br>
+          　C6 PC: <code>Zero=0, PCSrc=0</code> → Next PC = <strong><code>0x00400018</code></strong> (from IF <strong>PC+4 Adder</strong>, PC MUX input <strong>0</strong>)。
+        </div>
+      </div>
+
+      <h3>HW4-3 Q2 (20%). Full Forwarding 暫存器數值追蹤 (Double Data Hazard)</h3>
+      <div class="q-en">
+        <code>I1: add $8,$2,$3; I2: sub $8,$8,$4; I3: or $9,$8,$5; I4: and $10,$9,$8</code> (init: <code>$2=12,$3=5,$4=3,$5=1,$8=6,$9=2,$10=0</code>). Trace Cycles 5 &amp; 6.
+        <span class="zh">題意：追蹤有完整 Forwarding 時第 5、6 拍的暫存器數值、ForwardA/B、ALU 結果與最終暫存器值（考 Double Data Hazard）。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q2 完整解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> Total = <strong>8 cycles</strong> (0 stalls)。C5: EX=<code>I3</code>, MEM=<code>I2</code>, WB=<code>I1</code>；C6: EX=<code>I4</code>, MEM=<code>I3</code>, WB=<code>I2</code>。<br>
+          • <strong>(b) Cycle 5 (EX=<code>I3 or $9,$8,$5</code>):</strong> <code>RD1=6, RD2=1, EX/MEM=14, MEM/WB=17</code> → 雙重危障取最新 <code>EX/MEM</code>：<strong><code>FwdA=10, FwdB=00</code></strong> → ALU = <code>14 | 1 = <strong>15</strong></code>, Dest=<code>9</code>。<br>
+          • <strong>(b) Cycle 6 (EX=<code>I4 and $10,$9,$8</code>):</strong> <code>RD1=2, RD2=17</code>（C5 ID 讀到 I1 剛寫回的 17!）, <code>EX/MEM=15, MEM/WB=14</code> → <strong><code>FwdA=10, FwdB=01</code></strong> → ALU = <code>15 &amp; 14 = <strong>14</strong></code>, Dest=<code>10</code>。<br>
+          • <strong>(d) Final:</strong> <code>$8=14, $9=15, $10=14</code>（<code>I4</code> 在 ID 讀到的是 <code>I1</code> 的 17，但 <code>I2</code> 更新成 14 還沒寫回，靠 C6 <code>MEM/WB→EX</code> 轉發才拿到正確的 14）。
+        </div>
+      </div>
+
+      <h3>HW4-3 Q3 &amp; Q4 (25%). Load-Use 偵測表 (C3–C10) 與指令重排</h3>
+      <div class="q-en">
+        <strong>Q3:</strong> <code>I1:lw $8,0($2); I2:lw $9,0($8); I3:add $10,$9,$8; I4:lw $11,4($10); I5:sub $8,$11,$9</code>.<br>
+        <strong>Q4:</strong> <code>I1:lw $12,0($6); I2:add $13,$12,$7; I3:sw $13,8($6); I4:lw $14,4($6); I5:sub $15,$14,$7; I6:sw $15,12($6)</code>.
+        <span class="zh">題意：Q3 找所有相依、3 次 Load-Use stall 並填 C3–C10 控制表；Q4 重排 6 條指令消除所有 Load-Use stall。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q3 &amp; Q4 完整解答</div>
+        <div class="ans-body">
+          • <strong>Q3(a):</strong> RAW: <code>(I1,I2,$8),(I1,I3,$8),(I2,I3,$9),(I2,I5,$9),(I3,I4,$10),(I4,I5,$11)</code>；WAR: <code>(I2,I5,$8),(I3,I5,$8)</code>；WAW: <code>(I1,I5,$8)</code>。<br>
+          • <strong>Q3(b):</strong> 3 stalls: <code>(I1,I2,$8)</code>, <code>(I2,I3,$9)</code>, <code>(I4,I5,$11)</code> → EX cycles: <code>I1=3, I2=5, I3=7, I4=8, I5=10</code>，Total = <strong>12 cycles</strong>。<br>
+          • <strong>Q3(c) C3–C10:</strong> C3(<code>I1</code>): <code>0,0,1 | 00,N/A</code>；C4(<code>bubble</code>): <code>1,1,0 | N/A,N/A</code>；C5(<code>I2</code>): <code>0,0,1 | 01,N/A</code>；C6(<code>bubble</code>): <code>1,1,0 | N/A,N/A</code>；C7(<code>I3</code>): <code>1,1,0 | 01,00</code>；C8(<code>I4</code>): <code>0,0,1 | 10,N/A</code>；C9(<code>bubble</code>): <code>1,1,0 | N/A,N/A</code>；C10(<code>I5</code>): <code>1,1,0 | 01,00</code>。<br>
+          • <strong>Q3(d) No FW:</strong> 原條件只檢查 <code>ID/EX.MemRead</code>，不夠！無 FW 時必須同時檢查 <code>ID/EX.RegWrite</code> 與 <code>EX/MEM.RegWrite</code> 對應的 <code>RegisterRd</code> 是否等於 <code>IF/ID.Rs/Rt</code>（例如 <code>I3→I4</code> 在無 FW 時需停 2 拍）。<br><br>
+          • <strong>Q4:</strong> 原本 2 stalls (<code>12 cycles</code>) → 重排 <strong><code>I1, I4, I2, I5, I3, I6</code></strong> → <strong>0 stalls (<code>10 cycles</code>)</strong>。
+        </div>
+      </div>
+
+      <h3>HW4-3 Q5 &amp; Q6 (32%). Forwarding 加速比 + Branch 在 ID/EX/MEM 比較</h3>
+      <div class="q-en">
+        <strong>Q5:</strong> <code>EX→1st:10%, MEM→1st:25%, EX→2nd:15%, MEM→2nd:5%</code>; No FW=<code>250ps</code>, Full FW=<code>300ps</code>.<br>
+        <strong>Q6:</strong> Compare Branch in ID (<code>220ps</code>) vs EX (<code>200ps</code>) vs MEM (<code>200ps</code>); 20% branches, 60% taken; ID comparator &amp; branch data hazards (Cases A/B/C).
+        <span class="zh">題意：Q5 算有無 Forwarding 的 CPI、Stall 比例與加速比；Q6 比較分支移至 ID/EX/MEM 的懲罰、CPI、時脈權衡與分支前資料危障。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q5 &amp; Q6 完整解答</div>
+        <div class="ans-body">
+          • <strong>Q5:</strong> No FW: <code>S = 0.1(2)+0.25(2)+0.15(1)+0.05(1) = 0.90</code> → <code>CPI=<strong>1.90</strong></code>, Stall=<code><strong>47.37%</strong></code>；Full FW: 只有 <code>MEM→1st</code> 停 1 拍 → <code>S=0.25, CPI=<strong>1.25</strong></code>, Stall=<code><strong>20.00%</strong></code>。<br>
+          　Speedup = <code>(1.90×250)/(1.25×300) = 475/375 = <strong>1.27</strong></code>（Full FW 較快）。<br><br>
+          • <strong>Q6(a)(b):</strong> Penalty: ID=<strong>1</strong> (<code>9 cyc</code>), EX=<strong>2</strong> (<code>10 cyc</code>), MEM=<strong>3</strong> (<code>11 cyc</code>)；Target = <code>0x0040010C + 0x18 = <strong>0x00400124</strong></code>。<br>
+          • <strong>Q6(c):</strong> <code>CPI_MEM=1.36 (272ps)</code>, <code>CPI_EX=1.24 (248ps)</code>, <code>CPI_ID=1.12 (246.4ps)</code>；Speedup(ID/MEM) = <code>272/246.4 = <strong>1.10</strong></code>。<br>
+          • <strong>Q6(d):</strong> ID 等號比較器用 <strong>32 個 XOR + 1 個 NOR</strong>（無進位鏈，比 ALU 減法快）；Branch in ID 資料危障：Case A (<code>add→beq</code>) = <strong>1 stall</strong>、Case B (<code>lw→beq</code>) = <strong>2 stalls</strong>、Case C (<code>lw→add→beq</code>) = <strong>1 stall</strong>。
+        </div>
+      </div>
+
+      <h3>HW4-3 Q7, Q8, Q9 (18%). 1-bit vs 2-bit Predictor、Precise Exception 與 Dual Issue</h3>
+      <div class="q-en">
+        <strong>Q7:</strong> <code>T, T, T, NT, T, T, T, NT</code> (20% branches, penalty=2).<br>
+        <strong>Q8:</strong> <code>0x00400008: add</code> overflows in EX (handler <code>0x80000180</code>).<br>
+        <strong>Q9:</strong> Static Dual Issue scheduling for <code>I1:lw $8, I2:add $9, I3:sw $9, I4:lw $10, I5:sub $11, I6:sw $11</code>.
+        <span class="zh">題意：Q7 比較 1-bit 與 2-bit 命中率及 CPI；Q8 寫出精確例外 (Precise Exception) 處理；Q9 排程靜態雙發射並算 IPC。</span>
+      </div>
+      <div class="ans-box" onclick="reveal(this)">
+        <div class="ans-tag">Q7, Q8 &amp; Q9 完整解答</div>
+        <div class="ans-body">
+          • <strong>Q7:</strong> 1-bit (init T) = <code>5/8 = <strong>62.5%</strong></code>, <code>CPI = 1 + 0.2×0.375×2 = <strong>1.15</strong></code>；2-bit (init <code>11</code>) = <code>6/8 = <strong>75.0%</strong></code>, <code>CPI = 1 + 0.2×0.25×2 = <strong>1.10</strong></code>（迴圈偶發一次 NT 不會翻轉預測）。<br>
+          • <strong>Q8:</strong> 偵測於 C5 (WB=<code>sub</code>, MEM=<code>and</code>, EX=<code>add</code>, ID=<code>sw</code>, IF=<code>or</code>)；允許 <code>sub, and</code> 完成，清除 <code>add, sw, or</code>；<code>EPC = 0x00400008</code>，Next PC = <code>0x80000180</code>。Precise exception = 例外前指令全完成、例外及之後指令不改架構狀態。<br>
+          • <strong>Q9 (Dual Issue):</strong> 最少 <strong>5 cycles</strong> → C1:(<code>NOP, I1</code>), C2:(<code>NOP, I4</code>), C3:(<code>I2, NOP</code>), C4:(<code>I5, I3</code>), C5:(<code>NOP, I6</code>) → <code>IPC = 6/5 = <strong>1.2</strong></code>（受限於 Load-Use、RAW 與每拍最多 1 ALU + 1 Load/Store）。
+        </div>
+      </div>
+    </section>
 
     <!-- Q1 -->
     <section class="card" id="q1">
