@@ -1067,7 +1067,248 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
 
     <!-- Section 7: 畫圖題必考攻略 -->
     <section class="card" id="sec7">
-      <h2>6. Diagram Guide (Original Slides &amp; Past Exam)<span class="zh">畫圖題必考攻略（講義與考古題原圖直接看）</span></h2>
+      <h2>6. Diagram Guide &amp; Interactive Drawing Animations<span class="zh">畫圖題必考攻略與互動動畫（先跑動畫理解，再對照原圖背！）</span></h2>
+
+      <!-- Interactive Drawing Lab -->
+      <div class="sim-box" id="drawLab">
+        <div class="sim-controls" id="drawTabs">
+          <button class="sim-btn active" onclick="selectDrawTab('fp', this)">1. FP Adder (3.5)</button>
+          <button class="sim-btn" onclick="selectDrawTab('c5', this)">2. Cycle 5 畫線題</button>
+          <button class="sim-btn" onclick="selectDrawTab('brid', this)">3. Branch in ID + Flush</button>
+          <button class="sim-btn" onclick="selectDrawTab('bp2', this)">4. 2-Bit 預測器狀態機</button>
+        </div>
+
+        <!-- Panel 1: FP Adder 4-Step Animation -->
+        <div id="draw-fp" class="draw-panel">
+          <div class="sim-controls">
+            <button class="sim-btn" id="fpPlayBtn" onclick="toggleFpPlay()">▶ 自動播放</button>
+            <button class="sim-btn" onclick="stepFp(-1)">◀ 上一步</button>
+            <button class="sim-btn" onclick="stepFp(1)">下一步 ▶</button>
+            <button class="sim-btn" onclick="resetFp()">重置</button>
+            <span id="fpStepLabel" style="font-size:0.8rem;font-weight:700;margin-left:4px;">Step 1 / 4</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg viewBox="0 0 740 240" width="100%" style="min-width:560px;height:auto;">
+              <!-- Wires -->
+              <path id="fpw-exp" class="wire" d="M 105 48 L 165 48" />
+              <path id="fpw-m1" class="wire" d="M 245 48 L 305 48 L 305 110" />
+              <path id="fpw-align" class="wire" d="M 105 155 L 165 155" />
+              <path id="fpw-to-alu" class="wire" d="M 265 155 L 330 155" />
+              <path id="fpw-alu-norm" class="wire" d="M 415 155 L 475 155" />
+              <path id="fpw-ctrl-norm" class="wire" d="M 355 110 L 520 110 L 520 130" />
+              <path id="fpw-exp-m2" class="wire" d="M 205 70 L 205 95 L 475 95 L 475 68" />
+              <path id="fpw-m2-m3" class="wire" d="M 555 48 L 620 48 L 620 100" />
+              <path id="fpw-norm-m3" class="wire" d="M 565 155 L 620 155 L 620 140" />
+              <path id="fpw-renorm" class="wire" d="M 650 140 L 650 205 L 520 205 L 520 180" />
+
+              <!-- Input Boxes -->
+              <rect id="fpb-inA" class="unit-box" x="15" y="26" width="90" height="44" />
+              <text class="svg-lbl" x="60" y="45">Exponents</text>
+              <text class="svg-sub" x="60" y="60">A:127, B:126</text>
+
+              <rect id="fpb-inB" class="unit-box" x="15" y="133" width="90" height="44" />
+              <text class="svg-lbl" x="60" y="152">Significands</text>
+              <text class="svg-sub" x="60" y="167">A:1.5, B:1+2⁻¹¹</text>
+
+              <!-- Step 1: Small ALU / M1 & Shift Right -->
+              <rect id="fpb-m1" class="unit-box" x="165" y="26" width="80" height="44" />
+              <text class="svg-lbl" x="205" y="45">Small ALU</text>
+              <text class="svg-sub" x="205" y="60">M1: E_diff=1</text>
+
+              <rect id="fpb-shr" class="unit-box" x="165" y="133" width="100" height="44" />
+              <text class="svg-lbl" x="215" y="152">Shift Right</text>
+              <text class="svg-sub" x="215" y="167">B &gt;&gt; 1 對齊</text>
+
+              <!-- Control -->
+              <rect id="fpb-ctrl" class="unit-box" x="265" y="95" width="90" height="30" />
+              <text class="svg-lbl" x="310" y="114">Control</text>
+
+              <!-- Step 2: Big ALU -->
+              <rect id="fpb-alu" class="unit-box" x="330" y="133" width="85" height="44" />
+              <text class="svg-lbl" x="372" y="152">Big ALU</text>
+              <text class="svg-sub" x="372" y="167">2 + 2⁻¹²</text>
+
+              <!-- Step 3: M2 & Normalize -->
+              <rect id="fpb-m2" class="unit-box" x="475" y="26" width="80" height="44" />
+              <text class="svg-lbl" x="515" y="45">M2: Exp ±1</text>
+              <text class="svg-sub" x="515" y="60">127 → 128</text>
+
+              <rect id="fpb-norm" class="unit-box" x="475" y="133" width="90" height="44" />
+              <text class="svg-lbl" x="520" y="152">Normalize</text>
+              <text class="svg-sub" x="520" y="167">Shift L/R</text>
+
+              <!-- Step 4: M3 Rounding -->
+              <rect id="fpb-m3" class="unit-box" x="595" y="100" width="125" height="44" />
+              <text class="svg-lbl" x="657" y="119">M3: Rounding</text>
+              <text class="svg-sub" x="657" y="134">0x40000400</text>
+
+              <text class="svg-sub" x="440" y="104" style="fill:#fbbf24;">★ Q3 Q4 缺線: Control → Normalize</text>
+              <text class="svg-sub" x="585" y="220">若進位則回頭 Renormalize</text>
+            </svg>
+          </div>
+          <div class="sim-status" id="fpStatus"></div>
+        </div>
+
+        <!-- Panel 2: Cycle 5 Active Datapath Drawing -->
+        <div id="draw-c5" class="draw-panel" style="display:none;">
+          <div class="sim-controls">
+            <button class="sim-btn" id="c5PlayBtn" onclick="toggleC5Play()">▶ 自動播放畫線</button>
+            <button class="sim-btn" onclick="stepC5(-1)">◀ 上一筆</button>
+            <button class="sim-btn" onclick="stepC5(1)">下一筆 ▶</button>
+            <button class="sim-btn" onclick="resetC5()">重置</button>
+            <span id="c5StepLabel" style="font-size:0.8rem;font-weight:700;margin-left:4px;">Step 1 / 5</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg viewBox="0 0 760 220" width="100%" style="min-width:560px;height:auto;">
+              <!-- Stage Labels -->
+              <text class="stage-pill" x="65" y="20" fill="#94a3b8">IF (EMPTY!)</text>
+              <text class="stage-pill" x="205" y="20" fill="#fbbf24">ID: sub</text>
+              <text class="stage-pill" x="355" y="20" fill="#34d399">EX: add</text>
+              <text class="stage-pill" x="515" y="20" fill="#38bdf8">MEM: sw</text>
+              <text class="stage-pill" x="670" y="20" fill="#fb923c">WB: lw</text>
+
+              <!-- Pipeline Regs -->
+              <rect class="pipe-reg" x="125" y="32" width="12" height="150" />
+              <rect class="pipe-reg" x="275" y="32" width="12" height="150" />
+              <rect class="pipe-reg" x="425" y="32" width="12" height="150" />
+              <rect class="pipe-reg" x="585" y="32" width="12" height="150" />
+              <text class="svg-sub" x="131" y="196">IF/ID</text>
+              <text class="svg-sub" x="281" y="196">ID/EX</text>
+              <text class="svg-sub" x="431" y="196">EX/MEM</text>
+              <text class="svg-sub" x="591" y="196">MEM/WB</text>
+
+              <!-- Units -->
+              <rect id="c5u-if" class="unit-box" x="25" y="65" width="80" height="75" />
+              <text class="svg-lbl" x="65" y="100">I-Mem</text>
+              <text class="svg-sub" x="65" y="116">(不畫線!)</text>
+
+              <rect id="c5u-id" class="unit-box" x="160" y="65" width="90" height="75" />
+              <text class="svg-lbl" x="205" y="98">RegFile</text>
+              <text class="svg-sub" x="205" y="114">讀 $s1,$s2</text>
+
+              <rect id="c5u-ex" class="unit-box" x="315" y="65" width="80" height="75" />
+              <text class="svg-lbl" x="355" y="98">ALU</text>
+              <text class="svg-sub" x="355" y="114">$t6 + $t7</text>
+
+              <rect id="c5u-mem" class="unit-box" x="470" y="65" width="90" height="75" />
+              <text class="svg-lbl" x="515" y="98">D-Mem</text>
+              <text class="svg-sub" x="515" y="114">MemWrite=1</text>
+
+              <rect id="c5u-wb" class="unit-box" x="630" y="75" width="75" height="55" />
+              <text class="svg-lbl" x="667" y="100">WB MUX</text>
+              <text class="svg-sub" x="667" y="115">寫回 $t0</text>
+
+              <!-- Wires per stage -->
+              <path id="c5w-id" class="wire" d="M 137 102 L 160 102 M 250 85 L 275 85 M 250 118 L 275 118" />
+              <path id="c5w-ex" class="wire" d="M 287 85 L 315 85 M 287 118 L 315 118 M 395 102 L 425 102" />
+              <path id="c5w-mem" class="wire" d="M 437 90 L 470 90 M 437 120 L 470 120" />
+              <path id="c5w-wb" class="wire" d="M 597 102 L 630 102 M 705 102 L 735 102 L 735 208 L 205 208 L 205 140" />
+            </svg>
+          </div>
+          <div class="sim-status" id="c5Status"></div>
+        </div>
+
+        <!-- Panel 3: Branch in ID + IF.Flush Animation -->
+        <div id="draw-brid" class="draw-panel" style="display:none;">
+          <div class="sim-controls">
+            <button class="sim-btn" id="brPlayBtn" onclick="toggleBrPlay()">▶ 自動播放</button>
+            <button class="sim-btn" onclick="stepBr(-1)">◀ 上一步</button>
+            <button class="sim-btn" onclick="stepBr(1)">下一步 ▶</button>
+            <button class="sim-btn" onclick="resetBr()">重置</button>
+            <span id="brStepLabel" style="font-size:0.8rem;font-weight:700;margin-left:4px;">Step 1 / 4</span>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg viewBox="0 0 740 230" width="100%" style="min-width:560px;height:auto;">
+              <!-- Wires -->
+              <path id="brw-pc" class="wire" d="M 75 125 L 115 125" />
+              <path id="brw-ifid" class="wire" d="M 205 125 L 245 125" />
+              <path id="brw-reg-cmp" class="wire" d="M 365 115 L 430 115 M 365 140 L 430 140" />
+              <path id="brw-addr" class="wire" d="M 260 125 L 260 190 L 320 190 M 420 190 L 470 190 L 470 175" />
+              <path id="brw-target-pc" class="wire" d="M 470 65 L 470 30 L 45 30 L 45 100" />
+              <path id="brw-flush" class="wire" d="M 505 125 L 555 125 L 555 15 L 252 15 L 252 55" />
+
+              <!-- Units -->
+              <rect id="bru-pc" class="unit-box" x="15" y="100" width="60" height="50" />
+              <text class="svg-lbl" x="45" y="129">PC</text>
+
+              <rect id="bru-imem" class="unit-box" x="115" y="95" width="90" height="60" />
+              <text class="svg-lbl" x="160" y="122">I-Mem</text>
+              <text class="svg-sub" x="160" y="138" id="br-if-lbl">抓取下一條</text>
+
+              <rect class="pipe-reg" id="bru-ifid" x="245" y="55" width="14" height="130" />
+              <text class="svg-sub" x="252" y="202">IF/ID</text>
+
+              <rect id="bru-reg" class="unit-box" x="285" y="95" width="80" height="60" />
+              <text class="svg-lbl" x="325" y="122">Registers</text>
+              <text class="svg-sub" x="325" y="138">beq 讀 rs,rt</text>
+
+              <rect id="bru-cmp" class="unit-box" x="430" y="95" width="75" height="60" />
+              <text class="svg-lbl" x="467" y="122">Eq (=)</text>
+              <text class="svg-sub" x="467" y="138">XOR+NOR</text>
+
+              <rect id="bru-shf" class="unit-box" x="320" y="172" width="100" height="36" />
+              <text class="svg-lbl" x="370" y="194">SignExt &lt;&lt; 2</text>
+
+              <rect id="bru-add" class="unit-box" x="430" y="45" width="85" height="38" />
+              <text class="svg-lbl" x="472" y="68">Target Adder</text>
+
+              <rect id="bru-flush-box" class="unit-box" x="580" y="95" width="140" height="60" />
+              <text class="svg-lbl" x="650" y="120">IF.Flush = 1</text>
+              <text class="svg-sub" x="650" y="138">清掉 IF/ID (只罰1拍!)</text>
+            </svg>
+          </div>
+          <div class="sim-status" id="brStatus"></div>
+        </div>
+
+        <!-- Panel 4: 2-Bit Branch Predictor Interactive State Machine -->
+        <div id="draw-bp2" class="draw-panel" style="display:none;">
+          <div class="sim-controls">
+            <button class="sim-btn" onclick="feedBp2('T')" style="font-weight:700;">+ 輸入 Taken (T)</button>
+            <button class="sim-btn" onclick="feedBp2('NT')" style="font-weight:700;">+ 輸入 Not Taken (NT)</button>
+            <button class="sim-btn" onclick="runBp2Preset('final2025')">▶ 跑 2025 Final Q4</button>
+            <button class="sim-btn" onclick="runBp2Preset('hw43')">▶ 跑 115 HW4-3 Q7</button>
+            <button class="sim-btn" onclick="resetBp2(3)">重置左上(ST)</button>
+            <button class="sim-btn" onclick="resetBp2(0)">重置左下(SNT)</button>
+          </div>
+          <div class="sim-svg-wrap">
+            <svg viewBox="0 0 680 215" width="100%" style="min-width:500px;height:auto;">
+              <!-- Transition arrows -->
+              <path id="bpw-32" class="wire" d="M 225 50 L 445 50" />
+              <path id="bpw-23" class="wire" d="M 445 72 L 225 72" />
+              <path id="bpw-21" class="wire" d="M 520 92 L 520 132" />
+              <path id="bpw-12" class="wire" d="M 500 132 L 500 92" />
+              <path id="bpw-10" class="wire" d="M 445 155 L 225 155" />
+              <path id="bpw-01" class="wire" d="M 225 177 L 445 177" />
+
+              <!-- Labels on arrows -->
+              <text class="svg-sub" x="335" y="44">NT (猜錯1次 → 降級)</text>
+              <text class="svg-sub" x="335" y="86">T (猜對 → 回到強預測)</text>
+              <text class="svg-sub" x="572" y="116">NT (連錯2次翻轉!)</text>
+              <text class="svg-sub" x="455" y="116">T (翻轉!)</text>
+              <text class="svg-sub" x="335" y="149">NT (猜對 → 回到強不跳)</text>
+              <text class="svg-sub" x="335" y="191">T (猜錯1次 → 升級)</text>
+
+              <!-- 4 States (matches Fig 4.63 layout) -->
+              <rect id="bps-3" class="unit-box" x="75" y="30" width="150" height="58" />
+              <text class="svg-lbl" x="150" y="54">11: Strong Taken</text>
+              <text class="svg-sub" x="150" y="72">左上 · 預測 T</text>
+
+              <rect id="bps-2" class="unit-box" x="445" y="30" width="150" height="58" />
+              <text class="svg-lbl" x="520" y="54">10: Weak Taken</text>
+              <text class="svg-sub" x="520" y="72">右上 · 預測 T</text>
+
+              <rect id="bps-1" class="unit-box" x="445" y="132" width="150" height="58" />
+              <text class="svg-lbl" x="520" y="156">00: Weak Not Taken</text>
+              <text class="svg-sub" x="520" y="174">右下 · 預測 NT</text>
+
+              <rect id="bps-0" class="unit-box" x="75" y="132" width="150" height="58" />
+              <text class="svg-lbl" x="150" y="156">01: Strong Not Taken</text>
+              <text class="svg-sub" x="150" y="174">左下 · 預測 NT</text>
+            </svg>
+          </div>
+          <div class="sim-status" id="bp2Status"></div>
+        </div>
+      </div>
 
       <h3>Diagram A: Active Datapath at End of Cycle 5 (2025 Q4 Q1 &amp; CA04 p.165)<span class="zh">Cycle 5 結束時的 Active Datapath 畫線題</span></h3>
       <img class="slide-img" src="img/q4_q1_cycle5.png" alt="2025 Q4 Q1 Cycle 5 Active Datapath" loading="lazy" />
@@ -1486,6 +1727,188 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
       document.getElementById('pipeSignals').innerHTML = sigHtml;
     }
     renderPipe();
+
+    // ==================== Interactive Drawing Animation Lab ====================
+    let fpTimer = null, c5Timer = null, brTimer = null, bpTimer = null;
+    function stopAllDrawTimers() {
+      [fpTimer, c5Timer, brTimer, bpTimer].forEach(t => { if (t) clearInterval(t); });
+      fpTimer = c5Timer = brTimer = bpTimer = null;
+      const ids = [['fpPlayBtn','▶ 自動播放'],['c5PlayBtn','▶ 自動播放畫線'],['brPlayBtn','▶ 自動播放']];
+      ids.forEach(([id, txt]) => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+    }
+    function selectDrawTab(key, btn) {
+      stopAllDrawTimers();
+      document.querySelectorAll('#drawTabs .sim-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.draw-panel').forEach(p => p.style.display = 'none');
+      document.getElementById('draw-' + key).style.display = 'block';
+    }
+
+    // --- 1. FP Adder 4-Step Animation ---
+    let fpIdx = 0;
+    const fpSteps = [
+      {
+        boxes: ['fpb-inA','fpb-inB','fpb-m1','fpb-shr','fpb-ctrl'],
+        wires: [['fpw-exp','active'],['fpw-m1','fwd-ex'],['fpw-align','active']],
+        desc: '<strong>Step 1 — Compare &amp; Align (比較指數並對齊小數點):</strong> Small ALU (<strong>M1</strong>) 計算指數差 <code>127 − 126 = 1</code>，把指數較小的 B 有效數右移 1 位：<code>B → 0.5 + 2⁻¹²</code>。'
+      },
+      {
+        boxes: ['fpb-shr','fpb-alu'],
+        wires: [['fpw-to-alu','active']],
+        desc: '<strong>Step 2 — Add Significands (有效數相加):</strong> Big ALU 將對齊後的 A 與 B 相加：<code>1.5 + (0.5 + 2⁻¹²) = 2 + 2⁻¹² = 10.000000000001₂ × 2⁰</code>。'
+      },
+      {
+        boxes: ['fpb-alu','fpb-ctrl','fpb-norm','fpb-m2'],
+        wires: [['fpw-alu-norm','active'],['fpw-ctrl-norm','fwd-ex'],['fpw-exp-m2','fwd-mem']],
+        desc: '<strong>Step 3 — Normalize &amp; Adjust Exp (正規化 + 調整指數):</strong> ★ <strong>Q3 Q4 缺少的控制線</strong> <code>Control → Normalize</code> 啟動！右移 1 位變成 <code>1 + 2⁻¹³</code>，同時 <strong>M2</strong> 將指數 <code>127 → 128</code> (unbiased = 1)。'
+      },
+      {
+        boxes: ['fpb-norm','fpb-m2','fpb-m3'],
+        wires: [['fpw-m2-m3','active'],['fpw-norm-m3','active'],['fpw-renorm','fwd-mem']],
+        desc: '<strong>Step 4 — Round &amp; Renormalize (M3 捨入):</strong> <strong>M3</strong> 進行 Round-to-nearest-even（本題精確無進位，若進位則沿虛線回頭 Renormalize），輸出最終結果 <strong><code>0x40000400</code></strong>！'
+      }
+    ];
+    function renderFp() {
+      const s = fpSteps[fpIdx];
+      document.getElementById('fpStepLabel').textContent = `Step ${fpIdx + 1} / ${fpSteps.length}`;
+      ['fpb-inA','fpb-inB','fpb-m1','fpb-shr','fpb-ctrl','fpb-alu','fpb-m2','fpb-norm','fpb-m3'].forEach(id => {
+        document.getElementById(id).classList.toggle('active', s.boxes.includes(id));
+      });
+      ['fpw-exp','fpw-m1','fpw-align','fpw-to-alu','fpw-alu-norm','fpw-ctrl-norm','fpw-exp-m2','fpw-m2-m3','fpw-norm-m3','fpw-renorm'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','fwd-ex','fwd-mem','stall');
+        const hit = s.wires.find(w => w[0] === id);
+        if (hit) el.classList.add(hit[1]);
+      });
+      document.getElementById('fpStatus').innerHTML = s.desc;
+    }
+    function stepFp(d) { fpIdx = (fpIdx + d + fpSteps.length) % fpSteps.length; renderFp(); }
+    function resetFp() { stopAllDrawTimers(); fpIdx = 0; renderFp(); }
+    function toggleFpPlay() {
+      if (fpTimer) { stopAllDrawTimers(); return; }
+      document.getElementById('fpPlayBtn').textContent = '⏸ 暫停';
+      fpTimer = setInterval(() => stepFp(1), 1600);
+    }
+
+    // --- 2. Cycle 5 Active Datapath Drawing ---
+    let c5Idx = 0;
+    const c5Steps = [
+      { boxes: ['c5u-wb'], wires: [['c5w-wb','fwd-ex']], desc: '<strong>第 1 筆 — WB 階段 (<code>lw $t0, 10($t1)</code>):</strong> 從 <code>MEM/WB</code> 經過最右邊 WB MUX，一路拉回 <code>RegFile</code> 寫入 <code>$t0</code>（<code>RegWrite=1, MemtoReg=1</code>）。' },
+      { boxes: ['c5u-wb','c5u-mem'], wires: [['c5w-wb','fwd-ex'],['c5w-mem','active']], desc: '<strong>第 2 筆 — MEM 階段 (<code>sw $t3, 20($t4)</code>):</strong> 從 <code>EX/MEM</code> 送出位址與寫入資料 <code>$t3</code> 進入 <code>Data Memory</code>（<code>MemWrite=1</code>），<strong>不往右連到 MEM/WB</strong>！' },
+      { boxes: ['c5u-wb','c5u-mem','c5u-ex'], wires: [['c5w-wb','fwd-ex'],['c5w-mem','active'],['c5w-ex','fwd-mem']], desc: '<strong>第 3 筆 — EX 階段 (<code>add $t5, $t6, $t7</code>):</strong> 從 <code>ID/EX</code> 送出兩個暫存器值進 <code>ALU</code> 相加，結果寫入 <code>EX/MEM</code>（<code>ALUSrc=0</code>）。' },
+      { boxes: ['c5u-wb','c5u-mem','c5u-ex','c5u-id'], wires: [['c5w-wb','fwd-ex'],['c5w-mem','active'],['c5w-ex','fwd-mem'],['c5w-id','fwd-ex']], desc: '<strong>第 4 筆 — ID 階段 (<code>sub $s0, $s1, $s2</code>):</strong> 從 <code>IF/ID</code> 讀取 <code>$s1, $s2</code> 送進 <code>ID/EX</code>。' },
+      { boxes: ['c5u-wb','c5u-mem','c5u-ex','c5u-id'], stallBox: 'c5u-if', wires: [['c5w-wb','fwd-ex'],['c5w-mem','active'],['c5w-ex','fwd-mem'],['c5w-id','fwd-ex']], desc: '<strong>★ 考場扣分地雷檢查：IF 階段保持空白！</strong> 因為題目只有 4 條指令，Cycle 5 時已經沒有第 5 條指令在 IF，所以 <code>PC / I-Mem</code> <strong>絕對不能畫線</strong>！' }
+    ];
+    function renderC5() {
+      const s = c5Steps[c5Idx];
+      document.getElementById('c5StepLabel').textContent = `Step ${c5Idx + 1} / ${c5Steps.length}`;
+      ['c5u-if','c5u-id','c5u-ex','c5u-mem','c5u-wb'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','stall');
+        if (s.stallBox === id) el.classList.add('stall');
+        else if (s.boxes.includes(id)) el.classList.add('active');
+      });
+      ['c5w-id','c5w-ex','c5w-mem','c5w-wb'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','fwd-ex','fwd-mem','stall');
+        const hit = s.wires.find(w => w[0] === id);
+        if (hit) el.classList.add(hit[1]);
+      });
+      document.getElementById('c5Status').innerHTML = s.desc;
+    }
+    function stepC5(d) { c5Idx = (c5Idx + d + c5Steps.length) % c5Steps.length; renderC5(); }
+    function resetC5() { stopAllDrawTimers(); c5Idx = 0; renderC5(); }
+    function toggleC5Play() {
+      if (brTimer || c5Timer) { stopAllDrawTimers(); return; }
+      document.getElementById('c5PlayBtn').textContent = '⏸ 暫停';
+      c5Timer = setInterval(() => stepC5(1), 1500);
+    }
+
+    // --- 3. Branch in ID + IF.Flush Animation ---
+    let brIdx = 0;
+    const brSteps = [
+      { boxes: ['bru-pc','bru-imem'], wires: [['brw-pc','active'],['brw-ifid','active']], ifLbl: '抓錯: and', desc: '<strong>Step 1 — Predict Not Taken:</strong> <code>beq</code> 進入 ID 階段，同時 IF 階段已經先抓了下一條指令 <code>and</code> 進來。' },
+      { boxes: ['bru-reg','bru-cmp','bru-shf','bru-add'], wires: [['brw-reg-cmp','active'],['brw-addr','fwd-mem']], ifLbl: 'and 在 IF', desc: '<strong>Step 2 — 提早在 ID 階段比較 + 算目標位址:</strong> <code>Equality Test (=)</code>（32 XOR + NOR）立刻比對 <code>rs == rt</code>，同時 <code>Target Adder</code> 算出跳躍目標位址！' },
+      { boxes: ['bru-cmp','bru-add','bru-pc','bru-flush-box'], stallBox: 'bru-ifid', wires: [['brw-target-pc','fwd-ex'],['brw-flush','stall']], ifLbl: 'and 被清成 NOP!', desc: '<strong>Step 3 — Taken! 觸發 <code>IF.Flush = 1</code>:</strong> 目標位址送回 <code>PC</code>，同時橘線 <code>IF.Flush</code> 把 <code>IF/ID</code> 裡剛抓錯的 <code>and</code> 清成 0（NOP）。' },
+      { boxes: ['bru-pc','bru-imem'], wires: [['brw-pc','fwd-mem'],['brw-ifid','fwd-mem']], ifLbl: '抓取 Target: lw', desc: '<strong>Step 4 — 下個週期直接抓目標指令:</strong> 總共只清掉 <strong>1 條</strong>指令，Branch Penalty 從 <strong>3 cycles 降為 1 cycle</strong>（每次 Taken 省 2 拍）！' }
+    ];
+    function renderBr() {
+      const s = brSteps[brIdx];
+      document.getElementById('brStepLabel').textContent = `Step ${brIdx + 1} / ${brSteps.length}`;
+      document.getElementById('br-if-lbl').textContent = s.ifLbl;
+      ['bru-pc','bru-imem','bru-ifid','bru-reg','bru-cmp','bru-shf','bru-add','bru-flush-box'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','stall');
+        if (s.stallBox === id) el.classList.add('stall');
+        else if (s.boxes.includes(id)) el.classList.add('active');
+      });
+      ['brw-pc','brw-ifid','brw-reg-cmp','brw-addr','brw-target-pc','brw-flush'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','fwd-ex','fwd-mem','stall');
+        const hit = s.wires.find(w => w[0] === id);
+        if (hit) el.classList.add(hit[1]);
+      });
+      document.getElementById('brStatus').innerHTML = s.desc;
+    }
+    function stepBr(d) { brIdx = (brIdx + d + brSteps.length) % brSteps.length; renderBr(); }
+    function resetBr() { stopAllDrawTimers(); brIdx = 0; renderBr(); }
+    function toggleBrPlay() {
+      if (brTimer) { stopAllDrawTimers(); return; }
+      document.getElementById('brPlayBtn').textContent = '⏸ 暫停';
+      brTimer = setInterval(() => stepBr(1), 1600);
+    }
+
+    // --- 4. 2-Bit Branch Predictor Interactive State Machine ---
+    let bpState = 3, bpHist = [], bpLastWire = null;
+    const bpNames = ['01 (Strong NT)', '00 (Weak NT)', '10 (Weak T)', '11 (Strong T)'];
+    function renderBp2() {
+      [0,1,2,3].forEach(i => document.getElementById('bps-' + i).classList.toggle('active', i === bpState));
+      ['bpw-32','bpw-23','bpw-21','bpw-12','bpw-10','bpw-01'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('active','fwd-ex','stall');
+        if (bpLastWire && bpLastWire[0] === id) el.classList.add(bpLastWire[1]);
+      });
+      const total = bpHist.length;
+      const correct = bpHist.filter(x => x.ok).length;
+      const acc = total ? ((correct / total) * 100).toFixed(1) + '%' : '—';
+      const chips = bpHist.map(x => `<span class="sig-chip ${x.ok ? 'ok' : 'warn'}">${x.act}:${x.ok ? 'C' : 'I'}</span>`).join('');
+      document.getElementById('bp2Status').innerHTML =
+        `<div><strong>目前狀態：</strong><code>${bpNames[bpState]}</code> ｜ <strong>累計準確率：</strong><code>${correct} / ${total} (${acc})</code></div>` +
+        `<div class="sig-row">${chips || '<span class="sig-chip">點上方按鈕手動輸入 T / NT，或自動跑考古題！</span>'}</div>`;
+    }
+    function feedBp2(act) {
+      const pred = bpState >= 2 ? 'T' : 'NT';
+      const ok = pred === act;
+      const prev = bpState;
+      if (act === 'T') bpState = Math.min(3, bpState + 1);
+      else bpState = Math.max(0, bpState - 1);
+      const wireMap = { '3->2':'bpw-32', '2->3':'bpw-23', '2->1':'bpw-21', '1->2':'bpw-12', '1->0':'bpw-10', '0->1':'bpw-01' };
+      const wid = wireMap[`${prev}->${bpState}`];
+      bpLastWire = wid ? [wid, ok ? 'active' : 'stall'] : null;
+      bpHist.push({ act, ok });
+      renderBp2();
+    }
+    function resetBp2(initState) {
+      stopAllDrawTimers();
+      bpState = initState;
+      bpHist = [];
+      bpLastWire = null;
+      renderBp2();
+    }
+    function runBp2Preset(kind) {
+      stopAllDrawTimers();
+      const seq = kind === 'final2025'
+        ? ['T','T','NT','NT','NT','T','NT','T','T','T']
+        : ['T','T','T','NT','T','T','T','NT'];
+      resetBp2(3);
+      let k = 0;
+      bpTimer = setInterval(() => {
+        if (k >= seq.length) { stopAllDrawTimers(); return; }
+        feedBp2(seq[k++]);
+      }, 750);
+    }
+
+    renderFp(); renderC5(); renderBr(); renderBp2();
   </script>
 </body>
 </html>
