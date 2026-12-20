@@ -447,6 +447,65 @@
       margin-top: 2px;
       font-weight: 400;
     }
+    .search-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.88rem;
+      box-sizing: border-box;
+    }
+    .search-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .search-chip {
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .search-chip:hover { border-color: var(--accent); font-weight: 700; }
+    .bit-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin: 8px 0;
+    }
+    .bit-cell {
+      width: 24px;
+      height: 28px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      color: var(--text);
+    }
+    .bit-cell.sign { border-color: #ef4444; background: rgba(239,68,68,0.14); }
+    .bit-cell.exp { border-color: #3b82f6; background: rgba(59,130,246,0.14); }
+    .bit-cell.frac { border-color: #10b981; background: rgba(16,185,129,0.14); }
+    .bit-sep { width: 6px; }
   </style>
 </head>
 <body>
@@ -480,6 +539,12 @@
     <div class="banner">
       <strong>Final Exam Scope: Ch 3.5 (Floating Point) → Ch 4.8 (Control Hazards &amp; Branch Prediction).</strong> Q3, Q4, 2025 Final &amp; HW4-1/4-2/4-3 are all high-probability sources!
       <span class="zh">期末考全英出題，範圍 3.5 至 4.8（Q3、Q4、2025 期末考與作業都可能出題；4.9 Exceptions 在 2025 Final 與 HW4-3 有考，保留供參考）。答案須寫在答案紙上並附計算過程。</span>
+    </div>
+
+    <!-- Quick Search & Knowledge Node Jump (inspired by rduan.org) -->
+    <div class="search-bar">
+      <input id="nodeSearch" class="search-input" type="text" placeholder="🔍 搜尋知識節點（輸入 16-bit、FP16、Forwarding、Stall、Branch、ulp、Flush...）" oninput="filterNodes()" />
+      <div class="search-chips" id="nodeChips"></div>
     </div>
 
     <!-- Section 0: Vocabulary -->
@@ -526,13 +591,19 @@
           </thead>
           <tbody>
             <tr>
-              <td><strong>Single (binary32)</strong><span class="zh">單精度 (32-bit)</span></td>
+              <td><strong>Half (binary16 / FP16)</strong><span class="zh">半精度 (16-bit)</span></td>
+              <td>1 bit</td><td>5 bits</td><td>10 bits</td><td><strong>15</strong></td>
+              <td><code>1.0 × 2⁻¹⁴</code> (~6.10×10⁻⁵) ～ <code>(2 − 2⁻¹⁰) × 2¹⁵</code> (= <strong>65,504</strong>)</td>
+              <td><code>2⁻¹⁰</code> ≈ 3~4 位十進位</td>
+            </tr>
+            <tr>
+              <td><strong>Single (binary32 / FP32)</strong><span class="zh">單精度 (32-bit)</span></td>
               <td>1 bit</td><td>8 bits</td><td>23 bits</td><td><strong>127</strong></td>
               <td><code>1.0 × 2⁻¹²⁶</code> (~1.2×10⁻³⁸) ～ <code>(2 − 2⁻²³) × 2¹²⁷</code> (~3.4×10³⁸)</td>
               <td><code>2⁻²³</code> ≈ 6~7 位十進位</td>
             </tr>
             <tr>
-              <td><strong>Double (binary64)</strong><span class="zh">雙精度 (64-bit)</span></td>
+              <td><strong>Double (binary64 / FP64)</strong><span class="zh">雙精度 (64-bit)</span></td>
               <td>1 bit</td><td>11 bits</td><td>52 bits</td><td><strong>1023</strong></td>
               <td><code>1.0 × 2⁻¹⁰²²</code> (~2.2×10⁻³⁰⁸) ～ <code>(2 − 2⁻⁵²) × 2¹⁰²³</code> (~1.8×10³⁰⁸)</td>
               <td><code>2⁻⁵²</code> ≈ 15~16 位十進位</td>
@@ -540,19 +611,32 @@
           </tbody>
         </table>
       </div>
+      <div class="img-cap" style="margin-top:2px;">補充：AI 常用之 <code>bfloat16 (BF16)</code> 為 <code>1S + 8E + 7F (Bias = 127)</code>，指數範圍與 FP32 相同但小數精度較低；標準 IEEE 754 16-bit 則為上表之 <strong>Half (binary16 / FP16, 1S+5E+10F, Bias=15)</strong>。</div>
 
-      <h3>3.5.2 Special Encodings Table (Denormalized / Zero / Inf / NaN)<span class="zh">特殊值對照表（考場必背）</span></h3>
+      <!-- Interactive IEEE 754 16-bit / 32-bit Bit-Level Decoder -->
+      <div class="sim-box" style="margin-top:10px;">
+        <div class="sim-controls">
+          <button class="sim-btn active" id="ieee16Btn" onclick="setIeeeMode(16)">16-bit (FP16 / Bias=15)</button>
+          <button class="sim-btn" id="ieee32Btn" onclick="setIeeeMode(32)">32-bit (FP32 / Bias=127)</button>
+          <span id="ieeePresets" style="display:inline-flex;flex-wrap:wrap;gap:6px;"></span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">點擊任意位元翻轉 0 / 1（紅=Sign、藍=Exponent、綠=Fraction）：</div>
+        <div id="ieeeBitGrid" class="bit-grid"></div>
+        <div class="sim-status" id="ieeeDecodeOut"></div>
+      </div>
+
+      <h3>3.5.2 Special Encodings Table (Denormalized / Zero / Inf / NaN)<span class="zh">特殊值對照表（16 / 32 / 64-bit 考場必背）</span></h3>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Single E (8-bit)</th><th>Double E (11-bit)</th><th>Fraction</th><th>Object Represented<span class="zh">代表物件</span></th></tr>
+            <tr><th>Half E (5-bit)</th><th>Single E (8-bit)</th><th>Double E (11-bit)</th><th>Fraction</th><th>Object Represented<span class="zh">代表物件</span></th></tr>
           </thead>
           <tbody>
-            <tr><td><code>0</code> (00000000)</td><td><code>0</code></td><td><code>0</code></td><td><code>±0.0</code>（有 +0 與 −0 兩種）</td></tr>
-            <tr><td><code>0</code></td><td><code>0</code></td><td><strong>Nonzero</strong></td><td><strong>± Denormalized Number</strong>: <code>(−1)^S × (0 + F) × 2^(1−Bias)</code>（最小正數 <code>1.0 × 2⁻¹⁴⁹</code>，漸進下溢）</td></tr>
-            <tr><td><code>1 ~ 254</code></td><td><code>1 ~ 2046</code></td><td>Anything</td><td><strong>± Normalized Number</strong>: <code>(−1)^S × (1 + F) × 2^(E−Bias)</code></td></tr>
-            <tr><td><code>255</code> (11111111)</td><td><code>2047</code></td><td><code>0</code></td><td><strong>± Infinity (∞)</strong>（除以 0 或溢位）</td></tr>
-            <tr><td><code>255</code></td><td><code>2047</code></td><td><strong>Nonzero</strong></td><td><strong>NaN (Not a Number)</strong>（如 0/0、∞−∞）</td></tr>
+            <tr><td><code>0</code> (00000)</td><td><code>0</code> (00000000)</td><td><code>0</code></td><td><code>0</code></td><td><code>±0.0</code>（有 +0 與 −0 兩種）</td></tr>
+            <tr><td><code>0</code></td><td><code>0</code></td><td><code>0</code></td><td><strong>Nonzero</strong></td><td><strong>± Denormalized</strong>: <code>(−1)^S × (0 + F) × 2^(1−Bias)</code>（16-bit 最小正數 <code>2⁻²⁴</code>；32-bit <code>2⁻¹⁴⁹</code>）</td></tr>
+            <tr><td><code>1 ~ 30</code></td><td><code>1 ~ 254</code></td><td><code>1 ~ 2046</code></td><td>Anything</td><td><strong>± Normalized</strong>: <code>(−1)^S × (1 + F) × 2^(E−Bias)</code></td></tr>
+            <tr><td><code>31</code> (11111)</td><td><code>255</code> (11111111)</td><td><code>2047</code></td><td><code>0</code></td><td><strong>± Infinity (∞)</strong>（除以 0 或溢位）</td></tr>
+            <tr><td><code>31</code></td><td><code>255</code></td><td><code>2047</code></td><td><strong>Nonzero</strong></td><td><strong>NaN (Not a Number)</strong>（如 0/0、∞−∞）</td></tr>
           </tbody>
         </table>
       </div>
@@ -1923,6 +2007,114 @@ if (<span class="blank" onclick="reveal(this)">MEM/WB.RegWrite</span> && (MEM/WB
     }
 
     renderFp(); renderC5(); renderBr(); renderBp2();
+
+    // ==================== Knowledge Node Quick Search (rduan.org style) ====================
+    const knowledgeNodes = [
+      { label: 'IEEE 754 16-bit (FP16)', keys: '16-bit fp16 half binary16 bias 15 浮點', href: '#sec35' },
+      { label: 'FP Adder & Guard/Round/Sticky', keys: 'fp adder rounding guard sticky ulp 結合律 associativity', href: '#sec35' },
+      { label: 'Single-Cycle & Control Signals', keys: 'single cycle datapath control critical path lw sw beq', href: '#sec1' },
+      { label: 'Pipeline 基礎 & Stage 切分', keys: 'pipeline latency throughput stage split 管線', href: '#sec2' },
+      { label: 'Forwarding & Load-Use Stall', keys: 'forwarding hazard load-use stall raw war waw forwarda', href: '#sec3' },
+      { label: 'Branch in ID & 2-Bit Predictor', keys: 'branch id flush 2-bit predictor taken nt delay slot', href: '#sec5' },
+      { label: 'Exceptions (4.9)', keys: 'exception epc cause overflow flush 例外', href: '#sec6' },
+      { label: '畫圖題互動動畫', keys: 'draw animation cycle 5 畫圖 動畫 2-bit fp adder', href: '#sec7' },
+      { label: '全英簡答模板', keys: 'template english 英文 模板', href: '#sec4' },
+      { label: '考場英文破題法', keys: 'exam decoding 看不懂 關鍵字', href: '#sec8' }
+    ];
+    function filterNodes() {
+      const q = (document.getElementById('nodeSearch').value || '').trim().toLowerCase();
+      const hits = q ? knowledgeNodes.filter(n => n.label.toLowerCase().includes(q) || n.keys.includes(q)) : knowledgeNodes;
+      document.getElementById('nodeChips').innerHTML = hits.length
+        ? hits.map(n => `<a class="search-chip" href="${n.href}">${n.label}</a>`).join('')
+        : '<span style="font-size:0.78rem;color:var(--muted);">找不到對應節點，試試輸入 16-bit、Forwarding、Branch</span>';
+    }
+    filterNodes();
+
+    // ==================== Interactive IEEE 754 16-bit / 32-bit Decoder ====================
+    let ieeeMode = 16;
+    let ieeeBits = [];
+    const ieeePresetMap = {
+      16: [
+        { lbl: '0x3C00 (1.0)', hex: '3C00' },
+        { lbl: '0xC200 (-3.0)', hex: 'C200' },
+        { lbl: '0x5140 (42.0)', hex: '5140' },
+        { lbl: '0x7BFF (Max 65504)', hex: '7BFF' },
+        { lbl: '0x0001 (Min Denorm)', hex: '0001' },
+        { lbl: '0x7C00 (+∞)', hex: '7C00' }
+      ],
+      32: [
+        { lbl: '0xC1D50000 (Q3 Q2)', hex: 'C1D50000' },
+        { lbl: '0x3F580000 (Q3 Q3)', hex: '3F580000' },
+        { lbl: '0x40000400 (Q3 Q4)', hex: '40000400' }
+      ]
+    };
+    function loadIeeeHex(hex) {
+      const val = parseInt(hex, 16) >>> 0;
+      ieeeBits = [];
+      for (let i = ieeeMode - 1; i >= 0; i--) ieeeBits.push((val >>> i) & 1);
+      renderIeee();
+    }
+    function setIeeeMode(bits) {
+      ieeeMode = bits;
+      document.getElementById('ieee16Btn').classList.toggle('active', bits === 16);
+      document.getElementById('ieee32Btn').classList.toggle('active', bits === 32);
+      document.getElementById('ieeePresets').innerHTML = ieeePresetMap[bits]
+        .map(p => `<button class="sim-btn" onclick="loadIeeeHex('${p.hex}')">${p.lbl}</button>`).join('');
+      loadIeeeHex(ieeePresetMap[bits][0].hex);
+    }
+    function toggleIeeeBit(idx) {
+      ieeeBits[idx] ^= 1;
+      renderIeee();
+    }
+    function renderIeee() {
+      const expLen = ieeeMode === 16 ? 5 : 8;
+      const fracLen = ieeeMode === 16 ? 10 : 23;
+      const bias = ieeeMode === 16 ? 15 : 127;
+      const maxE = (1 << expLen) - 1;
+
+      let gridHtml = '';
+      ieeeBits.forEach((b, i) => {
+        const cls = i === 0 ? 'sign' : (i <= expLen ? 'exp' : 'frac');
+        if (i === 1 || i === 1 + expLen) gridHtml += '<span class="bit-sep"></span>';
+        gridHtml += `<button class="bit-cell ${cls}" onclick="toggleIeeeBit(${i})" title="Bit ${ieeeMode - 1 - i}">${b}</button>`;
+      });
+      document.getElementById('ieeeBitGrid').innerHTML = gridHtml;
+
+      const s = ieeeBits[0];
+      const eStr = ieeeBits.slice(1, 1 + expLen).join('');
+      const fStr = ieeeBits.slice(1 + expLen).join('');
+      const E = parseInt(eStr, 2);
+      const F = parseInt(fStr, 2);
+      let hex = '';
+      for (let i = 0; i < ieeeMode; i += 4) hex += parseInt(ieeeBits.slice(i, i + 4).join(''), 2).toString(16).toUpperCase();
+
+      let kind = '', formula = '', dec = '';
+      const signStr = s ? '−' : '+';
+      if (E === 0 && F === 0) {
+        kind = 'Zero (±0.0)'; formula = `${signStr}0`; dec = `${signStr}0.0`;
+      } else if (E === 0) {
+        kind = 'Denormalized (Hidden bit = 0)';
+        const fracVal = F / Math.pow(2, fracLen);
+        const val = fracVal * Math.pow(2, 1 - bias);
+        formula = `(${s ? '-1' : '+1'}) × (0.${fStr}₂) × 2^(${1 - bias})`;
+        dec = `${signStr}${Number(val.toPrecision(8))}`;
+      } else if (E === maxE && F === 0) {
+        kind = 'Infinity (±∞)'; formula = `E=${maxE}, F=0`; dec = `${signStr}∞`;
+      } else if (E === maxE) {
+        kind = 'NaN (Not a Number)'; formula = `E=${maxE}, F≠0`; dec = 'NaN';
+      } else {
+        kind = 'Normalized (Hidden bit = 1)';
+        const fracVal = F / Math.pow(2, fracLen);
+        const unb = E - bias;
+        const val = (1 + fracVal) * Math.pow(2, unb);
+        formula = `(${s ? '-1' : '+1'}) × (1.${fStr.replace(/0+$/, '') || '0'}₂) × 2^(${E}−${bias}=${unb})`;
+        dec = `${signStr}${Number(val.toPrecision(8))}`;
+      }
+      document.getElementById('ieeeDecodeOut').innerHTML =
+        `<div><strong>Hex:</strong> <code>0x${hex}</code> ｜ <strong>Type:</strong> <code>${kind}</code> ｜ <strong>Decimal:</strong> <code>${dec}</code></div>` +
+        `<div style="margin-top:4px;font-size:0.8rem;">S=<code>${s}</code>, E=<code>${eStr} (${E})</code>, Bias=<code>${bias}</code> → <code>${formula}</code></div>`;
+    }
+    setIeeeMode(16);
   </script>
 </body>
 </html>
