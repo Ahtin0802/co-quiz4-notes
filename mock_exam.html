@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO Final Exam 高擬真模擬測驗 (Ch 3.5 – 4.8)</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --text: #09090b;
+      --muted: #52525b;
+      --border: #d4d4d8;
+      --accent: #09090b;
+      --code-bg: #18181b;
+      --inv-text: #ffffff;
+    }
+    body.dark {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-2: #171717;
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --accent: #fafafa;
+      --code-bg: #09090b;
+      --inv-text: #000000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-top {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 { margin: 0; font-size: 1.05rem; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
+    .btn-group { display: flex; gap: 8px; flex-shrink: 0; }
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pill-btn.active { background: var(--accent); color: var(--inv-text); border-color: var(--accent); }
+    .quick-nav {
+      max-width: 960px;
+      margin: 8px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .quick-nav a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; }
+    .banner {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 0.86rem;
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .q-en {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+    .zh {
+      display: block;
+      font-size: 0.84em;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 400;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-2);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-size: 0.86em;
+    }
+    pre {
+      background: var(--code-bg);
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      margin: 8px 0;
+    }
+    .scratch-pad {
+      width: 100%;
+      min-height: 76px;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px 10px;
+      font-family: ui-monospace, Consolas, sans-serif;
+      font-size: 0.84rem;
+      resize: vertical;
+      margin-bottom: 8px;
+    }
+    .ans-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .ans-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .ans-body {
+      font-size: 0.86rem;
+      line-height: 1.6;
+      transition: filter 0.2s;
+    }
+    body.hide-ans .ans-body {
+      filter: blur(6px);
+      user-select: none;
+    }
+    .ans-box.revealed .ans-body {
+      filter: none !important;
+      user-select: text !important;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin: 8px 0;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 440px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-2); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+  </style>
+</head>
+<body class="hide-ans">
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>CO Final Exam 高擬真模擬考 (Set B)</h1>
+        <div class="sub">Ch 3.5 – 4.8 全英題型 · 先在作答框寫完，再點解答對答案</div>
+      </div>
+      <div class="btn-group">
+        <button class="pill-btn active" id="ansBtn" onclick="toggleAns()">隱藏答案中</button>
+        <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">黑底</button>
+      </div>
+    </div>
+    <nav class="quick-nav">
+      <a href="index.html" style="font-weight:700;">← 回衝刺筆記</a>
+      <a href="past_exam.html">📝 考古題詳解</a>
+      <a href="#mq1">Q1 浮點數</a>
+      <a href="#mq2">Q2 單週期</a>
+      <a href="#mq3">Q3 管線寬度</a>
+      <a href="#mq4">Q4 Hazard</a>
+      <a href="#mq5">Q5 Speedup</a>
+      <a href="#mq6">Q6 Branch</a>
+      <a href="#mq7">Q7 預測器</a>
+      <a href="#mq8">Q8 Dual Issue</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="banner">
+      <strong>模擬考規則：</strong>題目預設隱藏解答（模糊遮罩）。建議先在每題下方的虛線框打字或紙筆計算，完成後<strong>點擊下方「參考解答」方塊</strong>即可單獨掀開對答案！
+    </div>
+
+    <!-- Q1 -->
+    <section class="card" id="mq1">
+      <h2>Q1 (15%). IEEE 754 16-bit (FP16), Rounding &amp; Non-Associativity (Ch 3.5)</h2>
+      <div class="q-en">
+        <strong>(a) (5%)</strong> Decode the IEEE 754 <strong>16-bit half-precision (Bias = 15)</strong> hex value <code>0xC580</code> into Sign (<code>S</code>), Biased Exponent (<code>E</code>), Fraction (<code>F</code>), and decimal value.<br>
+        <strong>(b) (5%)</strong> Convert decimal <code>-11.25</code> into IEEE 754 <strong>16-bit (FP16)</strong> 4-digit hex.<br>
+        <strong>(c) (5%)</strong> In binary32, let <code>A = -2^24</code>, <code>B = 2^24</code>, <code>C = 0.75</code>. Compute <code>(A + B) + C</code> vs. <code>A + (B + C)</code> and explain using the <code>ulp</code> spacing near <code>B</code>.
+        <span class="zh">題意：(a) 把 16-bit <code>0xC580</code> 轉成十進位；(b) 把 <code>-11.25</code> 轉成 16-bit 十六進位；(c) 比較單精度下 <code>(A+B)+C</code> 與 <code>A+(B+C)</code> 並用 ulp 間距解釋。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q1 參考解答</div>
+        <div class="ans-body">
+          • <strong>(a) <code>0xC580</code>:</strong> <code>1 | 10001 | 0110000000</code> → <code>S = 1</code>, <code>E = 17</code> (unbiased = <code>17 − 15 = 2</code>), <code>F = 0110000000₂</code> → <code>-1.011₂ × 2² = -101.1₂ = <strong>-5.5</strong></code>.<br>
+          • <strong>(b) <code>-11.25</code>:</strong> <code>11.25 = 1011.01₂ = 1.01101₂ × 2³</code> → <code>S = 1</code>, <code>E = 3 + 15 = 18 = 10010₂</code>, <code>F = 0110100000</code> → <code>1100 1001 1010 0000</code> = <strong><code>0xC9A0</code></strong>.<br>
+          • <strong>(c) Associativity:</strong> <code>(A+B)+C = 0 + 0.75 = <strong>0.75</strong></code>. Near <code>B = 2^24</code>, <code>ulp = 2^(24−23) = 2</code>. Since <code>C = 0.75 &lt; 2/2 = 1</code>, <code>B + C</code> rounds back to <code>2^24</code>, so <code>A + (B + C) = <strong>0</strong></code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Q2 -->
+    <section class="card" id="mq2">
+      <h2>Q2 (12%). Single-Cycle Critical Path (含 Control Path 瓶頸) &amp; Utilization (Ch 4.1–4.4)</h2>
+      <div class="q-en">
+        Given latencies: <code>I-Mem=150, Regs=120, MUX=50, ALU=150, D-Mem=200, Control=300, ALUCtrl=40, SignExt=30, Shift2=10, Adder=80, AND=50 ps</code>.<br>
+        <strong>(a) (6%)</strong> Find the clock cycle time if only <code>add</code> and <code>beq</code> are supported (careful: check when <code>Control</code> + <code>AND</code> finishes!). Then find the clock cycle time for all 5 instructions (<code>add, sub, beq, lw, sw</code>).<br>
+        <strong>(b) (6%)</strong> Instruction mix: <code>ALU R=30%, ALU I=20%, lw=25%, sw=10%, beq=10%, j=5%</code>. Find Register Write-port utilization, Data Memory utilization, and Sign-Extend utilization.
+        <span class="zh">題意：(a) 注意 Control=300 ps 很慢，需同時比較資料路徑與控制路徑並聯後何時抵達；求僅支援 add/beq 與全指令集的時脈週期。(b) 算 3 個元件使用率。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q2 參考解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> <code>I-Mem = 150</code> → <code>RegRead = 270</code>; meanwhile <code>Control = 150 + 300 = 450</code>, <code>ALUCtrl = 490</code>.<br>
+          　<code>ALUSrc MUX = max(270, 450) + 50 = 500</code> → <code>ALU = max(270, 500, 490) + 150 = 650</code>.<br>
+          　Only <code>add &amp; beq</code>: <code>AND = max(450, 650) + 50 = 700</code> → <code>PC MUX = max(270, 700) + 50 = <strong>750 ps</strong></code> (<code>add</code> WB = <code>650+50=700</code>, so 750 ps).<br>
+          　All 5 (<code>lw</code>): <code>max(650, 450) + 200(D-Mem) + 50(WB MUX) = <strong>900 ps (lw)</strong></code>.<br>
+          • <strong>(b)</strong> RegWrite = <code>30 + 20 + 25 = <strong>75%</strong></code> | D-Mem = <code>25 + 10 = <strong>35%</strong></code> | Sign-Extend = <code>20 + 25 + 10 + 10 = <strong>65%</strong></code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Q3 -->
+    <section class="card" id="mq3">
+      <h2>Q3 (13%). Pipeline Timing, Register Widths &amp; Cycle 5 Control (Ch 4.5–4.6)</h2>
+      <div class="q-en">
+        <strong>(a) (5%)</strong> Stages: <code>IF=200, ID=300, EX=250, MEM=450, WB=200 ps</code>. Find pipelined clock, non-pipelined clock, 1 <code>lw</code> latency in both, and new pipelined clock after splitting the slowest stage in half.<br>
+        <strong>(b) (8%)</strong> Execute <code>I1: lw $8, 4($2)</code>; <code>I2: sub $9, $3, $4</code>; <code>I3: beq $5, $6, 2</code>; <code>I4: sw $7, 8($2)</code>; <code>I5: add $10, $11, $12</code> (<code>I1</code> fetched at Cycle 1). At <strong>Cycle 5</strong>, list the instruction in each stage, and give the 9 control bits in <code>ID/EX</code> (for <code>I4: sw</code>) and 5 control bits in <code>EX/MEM</code> (for <code>I3: beq</code>).
+        <span class="zh">題意：(a) 計算管線時脈、LW 延遲與拆最慢階段後的新時脈。(b) 追蹤第 5 拍各階段指令，並寫出 ID/EX 與 EX/MEM 內的控制訊號值。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q3 參考解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> Pipe = <code>450 ps</code> | Non-pipe = <code>1400 ps</code> | LW latency: Pipe = <code>2250 ps</code>, Non-pipe = <code>1400 ps</code> | Split <strong>MEM</strong> (450→225) → New clock = <strong><code>300 ps</code></strong> (limited by ID).<br>
+          • <strong>(b) Cycle 5 stages:</strong> <code>IF = I5 (add)</code>, <code>ID = I4 (sw)</code>? Wait: C1=I1(IF), C2=I2(IF), C3=I3(IF), C4=I4(IF), C5=I5(IF) → <code>IF=I5(add), ID=I4(sw), EX=I3(beq), MEM=I2(sub), WB=I1(lw)</code>!<br>
+          　Wait: what is in <code>ID/EX</code> at the beginning of Cycle 5? <code>I3 (beq)</code> is in EX, so <code>ID/EX</code> holds <code>I3 (beq)</code>: <code>RegDst=X, ALUOp=01, ALUSrc=0 | Branch=1, MemRead=0, MemWrite=0 | RegWrite=0, MemtoReg=X</code>.<br>
+          　And <code>EX/MEM</code> holds <code>I2 (sub)</code>: <code>Branch=0, MemRead=0, MemWrite=0 | RegWrite=1, MemtoReg=0</code>. (Control unit in ID outputs for <code>I4 sw</code>: <code>X, 00, 1 | 0, 0, 1 | 0, X</code>.)
+        </div>
+      </div>
+    </section>
+
+    <!-- Q4 -->
+    <section class="card" id="mq4">
+      <h2>Q4 (15%). Data Hazards: Only EX/MEM vs. Only MEM/WB &amp; Reordering (Ch 4.7)</h2>
+      <div class="q-en">
+        Consider the sequence:
+        <pre>I1: lw  $s0, 0($t0)
+I2: add $s1, $s0, $t1
+I3: sub $s2, $s1, $s0
+I4: lw  $s3, 4($t0)
+I5: add $s4, $s3, $t2</pre>
+        <strong>(a) (5%)</strong> How many <code>nop</code>s are needed under: (1) No forwarding, (2) Full forwarding, (3) <strong>Only EX/MEM→EX</strong> forwarding, (4) <strong>Only MEM/WB→EX</strong> forwarding?<br>
+        <strong>(b) (5%)</strong> With full forwarding + hazard detection, what are <code>ForwardA</code> &amp; <code>ForwardB</code> when <code>I2</code> and <code>I3</code> are in EX?<br>
+        <strong>(c) (5%)</strong> Reorder <code>I1–I5</code> to achieve <strong>0 stalls</strong> under full forwarding.
+        <span class="zh">題意：(a) 比較無前遞、完整前遞、僅 EX/MEM、僅 MEM/WB 四種情況各需插幾個 nop；(b) 寫出 I2、I3 在 EX 時的 ForwardA/B；(c) 重排 I1–I5 消除所有 Stall。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q4 參考解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> Dependencies: <code>I1→I2($s0)</code> [lw gap 1], <code>I1→I3($s0)</code> [lw gap 2], <code>I2→I3($s1)</code> [ALU gap 1], <code>I4→I5($s3)</code> [lw gap 1].<br>
+          　(1) <strong>No FW:</strong> 2 nops before I2 (makes I1→I3 gap 4 → 0, and I2→I3 gap 1 → +2 nops before I3) + 2 nops before I5 = <strong>6 nops</strong>.<br>
+          　(2) <strong>Full FW:</strong> 1 stall before I2 + 1 stall before I5 = <strong>2 stalls (nops)</strong>.<br>
+          　(3) <strong>Only EX/MEM:</strong> 2 nops before I2 (lw) → then I2→I3 is gap 1 (0 nop via EX/MEM!) + 2 nops before I5 (lw) = <strong>4 nops</strong>.<br>
+          　(4) <strong>Only MEM/WB:</strong> 1 nop before I2 (lw→gap 2 via MEM/WB) → then I2→I3 is gap 1 (needs 1 nop via MEM/WB!) + 1 nop before I5 (lw) = <strong>3 nops</strong>.<br>
+          • <strong>(b)</strong> <code>I2</code> (after 1 stall) in EX: <code>FwdA=01 ($s0 from I1 MEM/WB), FwdB=00</code>. <code>I3</code> in EX: <code>FwdA=10 ($s1 from I2 EX/MEM), FwdB=00 ($s0 already in RF)</code>.<br>
+          • <strong>(c) Reorder (0 stalls):</strong> <code>I1 (lw $s0) → I4 (lw $s3) → I2 (add $s1) → I5 (add $s4) → I3 (sub $s2)</code> → <strong>0 stalls</strong>!
+        </div>
+      </div>
+    </section>
+
+    <!-- Q5 -->
+    <section class="card" id="mq5">
+      <h2>Q5 (10%). Forwarding Speedup Calculation (Ch 4.7)</h2>
+      <div class="q-en">
+        Suppose a program has: <code>EX → 1st: 15%</code>, <code>MEM → 1st: 20%</code>, <code>EX → 2nd: 10%</code>, <code>MEM → 2nd: 10%</code>, <code>None: 45%</code>. Ideal CPI = 1. Clock cycle time: No FW = <code>200 ps</code>, Full FW = <code>250 ps</code>.<br>
+        Calculate <code>CPI</code>, <code>Stall %</code> for both processors, and the <strong>Speedup</strong> of Full Forwarding over No Forwarding.
+        <span class="zh">題意：計算無前遞與完整前遞的 CPI、Stall 比例與 Speedup，判斷哪個比較快。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q5 參考解答</div>
+        <div class="ans-body">
+          • <strong>No FW:</strong> <code>S = 0.15(2) + 0.20(2) + 0.10(1) + 0.10(1) = 0.90</code> → <code>CPI = <strong>1.90</strong></code>, Stall % = <code>0.90/1.90 = <strong>47.37%</strong></code>.<br>
+          • <strong>Full FW:</strong> Only <code>MEM→1st</code> stalls 1 cycle → <code>S = 0.20(1) = 0.20</code> → <code>CPI = <strong>1.20</strong></code>, Stall % = <code>0.20/1.20 = <strong>16.67%</strong></code>.<br>
+          • <strong>Speedup:</strong> <code>(1.90 × 200) / (1.20 × 250) = 380 / 300 = <strong>1.27</strong></code> → <strong>Full forwarding is 1.27× faster</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Q6 -->
+    <section class="card" id="mq6">
+      <h2>Q6 (13%). Control Hazards: Branch in ID vs. EX vs. MEM (Ch 4.8)</h2>
+      <div class="q-en">
+        <code>0x00400200: add $t0, $t1, $t2</code>; <code>0x00400204: beq $s0, $s1, 5</code> (taken); <code>0x00400208: sub</code>; <code>0x0040020C: or</code>; <code>0x00400210: and</code>; Target: <code>sw</code>.<br>
+        <strong>(a) (4%)</strong> Find the branch target address in hex.<br>
+        <strong>(b) (5%)</strong> If <code>add</code> is fetched at Cycle 1, find the total execution cycles (ending when <code>sw</code> finishes WB) when branch is resolved in <strong>ID</strong>, <strong>EX</strong>, and <strong>MEM</strong>.<br>
+        <strong>(c) (4%)</strong> In a program with <code>25%</code> branches (<code>60%</code> taken), clock = <code>200 ps</code> (MEM) vs. <code>215 ps</code> (ID). Which design has better average instruction execution time?
+        <span class="zh">題意：(a) 算目標位址；(b) 算 ID/EX/MEM 三種設計的總週期；(c) 比較 MEM (200ps) 與 ID (215ps) 的平均指令執行時間。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q6 參考解答</div>
+        <div class="ans-body">
+          • <strong>(a)</strong> <code>Target = (0x00400204 + 4) + (5 &lt;&lt; 2) = 0x00400208 + 0x14 = <strong>0x0040021C</strong></code>.<br>
+          • <strong>(b)</strong> 3 useful instrs (<code>add, beq, sw</code>) → <code>3 + 4 + Penalty</code>: <strong>ID</strong> = <code>3+4+1 = <strong>8 cycles</strong></code>; <strong>EX</strong> = <code>3+4+2 = <strong>9 cycles</strong></code>; <strong>MEM</strong> = <code>3+4+3 = <strong>10 cycles</strong></code>.<br>
+          • <strong>(c)</strong> Taken fraction = <code>0.25 × 0.60 = 0.15</code>:<br>
+          　MEM: <code>CPI = 1 + 0.15(3) = 1.45</code> → <code>1.45 × 200 = <strong>290 ps/instr</strong></code>.<br>
+          　ID: <code>CPI = 1 + 0.15(1) = 1.15</code> → <code>1.15 × 215 = <strong>247.25 ps/instr</strong></code> → <strong>ID is faster</strong> (<code>290 / 247.25 ≈ 1.17×</code>).
+        </div>
+      </div>
+    </section>
+
+    <!-- Q7 -->
+    <section class="card" id="mq7">
+      <h2>Q7 (12%). Dynamic Branch Predictor (1-bit vs. 2-bit) &amp; CPI (Ch 4.8)</h2>
+      <div class="q-en">
+        Actual branch outcomes: <code>NT, T, T, T, NT, T, T, NT</code>.<br>
+        <strong>(a) (4%)</strong> Trace a <strong>1-bit predictor</strong> (initial = <code>T</code>) and compute its accuracy.<br>
+        <strong>(b) (5%)</strong> Trace a <strong>2-bit saturating-counter predictor</strong> (<code>00=SNT, 01=WNT, 10=WT, 11=ST</code>, initial = <code>10</code>) and compute its accuracy.<br>
+        <strong>(c) (3%)</strong> If branches = <code>20%</code>, penalty = <code>2 cycles</code>, ideal CPI = <code>1</code>, find CPI for the 2-bit predictor.
+        <span class="zh">題意：對序列 <code>NT, T, T, T, NT, T, T, NT</code> 追蹤 1-bit（初始 T）與 2-bit（初始 10）的預測、C/I、準確率與 CPI。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q7 參考解答</div>
+        <div class="ans-body">
+          • <strong>(a) 1-bit (init T):</strong> Pred = <code>T, NT, T, T, T, NT, T, T</code> | C/I = <code>I, I, C, C, I, I, C, I</code> → <strong><code>3/8 = 37.5%</code></strong>.<br>
+          • <strong>(b) 2-bit (init <code>10</code>):</strong><br>
+          　#1 <code>10:T/NT(I→01)</code> | #2 <code>01:NT/T(I→10)</code> | #3 <code>10:T/T(C→11)</code> | #4 <code>11:T/T(C→11)</code> | #5 <code>11:T/NT(I→10)</code> | #6 <code>10:T/T(C→11)</code> | #7 <code>11:T/T(C→11)</code> | #8 <code>11:T/NT(I→10)</code>.<br>
+          　Correct = 4/8 → <strong><code>50.0%</code></strong>.<br>
+          • <strong>(c) CPI (2-bit):</strong> <code>1 + 0.20 × 0.50 × 2 = <strong>1.20</strong></code>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Q8 -->
+    <section class="card" id="mq8">
+      <h2>Q8 (10%). Static Dual-Issue Scheduling &amp; IPC (Ch 4.10 / HW4-3 Q9)</h2>
+      <div class="q-en">
+        Schedule into minimum legal Static Dual-Issue packets (<code>1 ALU/Branch</code> + <code>1 Load/Store</code> per cycle; no RAW in same packet; <code>lw</code> needs 1-cycle gap; ALU forwards to next-cycle <code>sw</code>):
+        <pre>I1: lw  $t0, 0($s0)
+I2: lw  $t1, 4($s0)
+I3: add $t2, $t0, $t1
+I4: sw  $t2, 8($s0)
+I5: sub $t3, $t2, $s1
+I6: sw  $t3, 12($s0)</pre>
+        Give the schedule and compute the average <code>IPC</code>.
+        <span class="zh">題意：將 I1–I6 排進最少拍數的雙發射封包（左 ALU/Branch、右 Load/Store）並計算平均 IPC。</span>
+      </div>
+      <textarea class="scratch-pad" placeholder="在此輸入你的計算過程與答案..."></textarea>
+      <div class="ans-box" onclick="this.classList.toggle('revealed')">
+        <div class="ans-tag">點擊查看 Q8 參考解答</div>
+        <div class="ans-body">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Cycle</th><th>ALU / Branch Slot</th><th>Load / Store Slot</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><code>NOP</code></td><td><code>I1: lw $t0, 0($s0)</code></td></tr>
+                <tr><td>2</td><td><code>NOP</code></td><td><code>I2: lw $t1, 4($s0)</code></td></tr>
+                <tr><td>3</td><td><code>NOP</code></td><td><code>NOP</code> *(waiting 1-cycle gap after <code>I2 lw</code>)*</td></tr>
+                <tr><td>4</td><td><code>I3: add $t2, $t0, $t1</code></td><td><code>NOP</code></td></tr>
+                <tr><td>5</td><td><code>I5: sub $t3, $t2, $s1</code></td><td><code>I4: sw $t2, 8($s0)</code></td></tr>
+                <tr><td>6</td><td><code>NOP</code></td><td><code>I6: sw $t3, 12($s0)</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          • Total = <strong>6 cycles</strong> → <code>IPC = 6 / 6 = <strong>1.0</strong></code>. (Note why Cycle 3 is needed: <code>I3</code> uses <code>$t1</code> loaded by <code>I2</code> in Cycle 2, so <code>I3</code> cannot issue in Cycle 3!)
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleTheme() {
+      document.body.classList.toggle('dark');
+      document.getElementById('themeBtn').textContent = document.body.classList.contains('dark') ? '白底' : '黑底';
+    }
+    function toggleAns() {
+      document.body.classList.toggle('hide-ans');
+      const hidden = document.body.classList.contains('hide-ans');
+      const btn = document.getElementById('ansBtn');
+      btn.classList.toggle('active', hidden);
+      btn.textContent = hidden ? '隱藏答案中' : '顯示全部答案';
+      if (hidden) document.querySelectorAll('.ans-box').forEach(b => b.classList.remove('revealed'));
+    }
+  </script>
+</body>
+</html>
